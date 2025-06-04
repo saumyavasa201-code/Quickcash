@@ -1,6 +1,13 @@
 package com.example.group10.validator;
 
+import com.example.group10.models.Role;
+
 public class CredentialValidator {
+
+    final String AT_LEAST_ONE_NUMBER = ".*[0-9].*";
+    final String AT_LEAST_ONE_CAPITAL = ".*[A-Z].*";
+    final String AT_LEAST_ONE_SYMBOL = ".*[\\~|\\`|\\!|\\@|\\#|\\$|\\%|\\^|\\&|\\*|\\(|\\)|\\_|\\-|\\+|\\=|\\{|\\[|\\}|\\]|\\||\\\\|\\:|\\;|\\\"|\\'|\\<|\\,|\\>|\\.|\\?|\\/].*";
+    final String HAS_ONE_DOT = "\\.";
 
     /**
      * Checks if an email address string is valid. An email is valid if it has
@@ -11,12 +18,12 @@ public class CredentialValidator {
      */
     public boolean isValidEmailAddress(String emailAddress) {
         String[] splitEmail = emailAddress.split("@");
-        if(splitEmail.length != 2){
+        if (splitEmail.length != 2) {
             return false;
         }
         String emailSuffix = splitEmail[1];
-        String[] splitSuffix = emailSuffix.split("\\.");
-        if(splitSuffix.length != 2){
+        String[] splitSuffix = emailSuffix.split(HAS_ONE_DOT);
+        if (splitSuffix.length != 2) {
             return false;
         }
         return true;
@@ -30,13 +37,10 @@ public class CredentialValidator {
      * @return True if the password is valid, false if not
      */
     public boolean isValidPassword(String password) {
-        if(password.length() < 8){
-            return false;
-        }
-        if(!password.matches("(?=.*[0-9].*)(?=.*[A-Z].*).*[\\~|\\`|\\!|\\@|\\#|\\$|\\%|\\^|\\&|\\*|\\(|\\)|\\_|\\-|\\+|\\=|\\{|\\[|\\}|\\]|\\||\\\\|\\:|\\;|\\\"|\\'|\\<|\\,|\\>|\\.|\\?|\\/].*")){
-            return false;
-        }
-        return true;
+        return password.length() >= 8 &&
+                password.matches(AT_LEAST_ONE_NUMBER) &&
+                password.matches(AT_LEAST_ONE_CAPITAL) &&
+                password.matches(AT_LEAST_ONE_SYMBOL);
     }
 
     /**
@@ -46,6 +50,7 @@ public class CredentialValidator {
      * @return True if the role is valid, false if not
      */
     public boolean isValidRole(String role) {
-        return (role.equals("Employee") || role.equals("Employer"));
+        return (role.equalsIgnoreCase(Role.EMPLOYEE.name()) ||
+                role.equalsIgnoreCase(Role.EMPLOYER.name()));
     }
 }

@@ -3,6 +3,7 @@ package com.example.group10;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+import com.example.group10.models.Role;
 import com.example.group10.validator.CredentialValidator;
 
 import org.junit.Assert;
@@ -33,21 +34,33 @@ public class ValidatorUnitTest {
     }
 
     @Test
-    public void checkIfPasswordIsNotValid() {
-        //Not enough characters
+    public void checkIfPasswordWithNotEnoughCharactersIsNotValid() {
         assertFalse(validator.isValidPassword("Pass12!"));
-        //No capitalized character
+    }
+
+    @Test
+    public void checkIfPasswordWithNoCapitalizedLetterIsNotValid() {
         assertFalse(validator.isValidPassword("pass123!"));
-        //No symbol
+    }
+
+    @Test
+    public void checkIfPasswordWithNoSymbolIsNotValid() {
         assertFalse(validator.isValidPassword("Pass1234"));
-        //No number
+    }
+
+    @Test
+    public void checkIfPasswordWithNoNumberIsNotValid() {
         assertFalse(validator.isValidPassword("Pass!!!!"));
     }
 
     @Test
-    public void checkIfRoleIsValid() {
-        assertTrue(validator.isValidRole("Employer"));
-        assertTrue(validator.isValidRole("Employee"));
+    public void checkIfEmployeeRoleIsValid() {
+        assertTrue(validator.isValidRole(Role.EMPLOYEE.name()));
+    }
+
+    @Test
+    public void checkIfEmployerRoleIsValid() {
+        assertTrue(validator.isValidRole(Role.EMPLOYER.name()));
     }
 
     @Test
