@@ -22,6 +22,18 @@
             </intent-filter>
         </activity>
         <activity
+            android:name=".DashboardActivity"
+            android:exported="false">
+        </activity>
+        <activity
+            android:name=".ResetPasswordPlaceholderActivity"
+            android:exported="false">
+        </activity>
+        <activity
+            android:name=".CreateAccountPlaceholderActivity"
+            android:exported="false">
+        </activity>
+        <activity
             android:name=".FirebaseDemo"
             android:exported="false">
         </activity>
