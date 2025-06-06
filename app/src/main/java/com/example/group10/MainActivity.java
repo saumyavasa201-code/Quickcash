@@ -15,6 +15,8 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.example.group10.auth.Authenticator;
+import com.example.group10.auth.DatabaseService;
+import com.example.group10.auth.FirebaseService;
 import com.example.group10.auth.FirebaseAuthenticator;
 import com.example.group10.auth.OnAuthenticationCompleteListener;
 import com.example.group10.models.Role;
@@ -36,8 +38,9 @@ public class MainActivity extends AppCompatActivity {
             return insets;
         });
 
-        // Initialize the authenticator
-        authenticator = new FirebaseAuthenticator();
+        // NEW: Create the service first, then inject it into the authenticator
+        DatabaseService databaseService = new FirebaseService();
+        authenticator = new FirebaseAuthenticator(databaseService); // NEW WAY
 
         // Get references to the EditText views from the layout
         emailEditText = findViewById(R.id.emailEditField);

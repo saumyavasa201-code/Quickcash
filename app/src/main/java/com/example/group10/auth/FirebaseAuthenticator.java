@@ -16,12 +16,11 @@ import com.google.firebase.database.ValueEventListener;
  */
 public class FirebaseAuthenticator implements Authenticator {
 
-    private final DatabaseReference databaseReference;
+    private final DatabaseService databaseService;
 
-    public FirebaseAuthenticator() {
-        // TODO: Replace with our actual Firebase URL
-        FirebaseDatabase database = FirebaseDatabase.getInstance("https:");
-        databaseReference = database.getReference("users");
+    // NEW: The authenticator now depends on the service interface
+    public FirebaseAuthenticator(DatabaseService databaseService) {
+        this.databaseService = databaseService;
     }
 
     /**
