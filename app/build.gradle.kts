@@ -46,4 +46,6 @@ dependencies {
     androidTestImplementation(libs.junit.v113)
     androidTestImplementation(libs.uiautomator)
     androidTestImplementation(libs.rules)
+    testImplementation("org.mockito:mockito-core:4.5.1")
+    testImplementation("org.mockito:mockito-inline:4.5.1")
 }
