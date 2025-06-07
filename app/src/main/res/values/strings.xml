@@ -3,6 +3,7 @@
     <string name="EMAIL_ADDRESS_INVALID">Email address is invalid</string>
     <string name="EMAIL_ADDRESS_NOT_FOUND">No account with that email address has been found</string>
     <string name="EMAIL_ADDRESS_EMPTY">Email address is empty</string>
+    <string name="ACCOUNT_DOES_NOT_EXIST">There is no account associated with this email</string>
     <string name="PASSWORD_EMPTY">Password is empty</string>
     <string name="PASSWORD_INCORRECT">Password is incorrect</string>
     <string name="ROLE_NOT_SELECTED">No role selected</string>
