@@ -5,7 +5,10 @@
     <string name="EMAIL_ADDRESS_EMPTY">Email address is empty</string>
     <string name="ACCOUNT_DOES_NOT_EXIST">There is no account associated with this email</string>
     <string name="PASSWORD_EMPTY">Password is empty</string>
+    <string name="CONFIRM_PASSWORD_EMPTY">Please confirm your password</string>
     <string name="PASSWORD_INCORRECT">Password is incorrect</string>
+    <string name="PASSWORD_INVALID">Password is incorrect</string>
+    <string name="PASSWORD_MISMATCH">Your passwords do not match</string>
     <string name="ROLE_NOT_SELECTED">No role selected</string>
     <string name="ANSWER_INCORRECT">Answer is incorrect</string>
     <string name="ANSWER_EMPTY">Answer is empty</string>
