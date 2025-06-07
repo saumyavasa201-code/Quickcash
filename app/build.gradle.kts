@@ -27,8 +27,8 @@ android {
         }
     }
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
 
     dependencies {
@@ -41,14 +41,13 @@ android {
         implementation(libs.firebase.database)
 
         testImplementation(libs.junit)
-        testImplementation("org.mockito:mockito-core:4.5.1")
-        testImplementation("org.mockito:mockito-inline:4.5.1")
+        testImplementation(libs.mockito.core)
+        testImplementation(libs.mockito.inline)
+        testImplementation(libs.mockito.android)
 
         androidTestImplementation(libs.ext.junit)
         androidTestImplementation(libs.espresso.core)
         androidTestImplementation(libs.uiautomator)
         androidTestImplementation(libs.rules)
-
-        androidTestImplementation("org.mockito:mockito-android:4.5.1")
     }
 }

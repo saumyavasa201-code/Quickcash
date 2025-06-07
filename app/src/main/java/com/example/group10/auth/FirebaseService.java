@@ -18,7 +18,8 @@ public class FirebaseService implements DatabaseService {
     private final DatabaseReference databaseReference;
 
     public FirebaseService() {
-        FirebaseDatabase database = FirebaseDatabase.getInstance("https:");
+        //TODO: Replace URL with constant in resources
+        FirebaseDatabase database = FirebaseDatabase.getInstance("https://group10userdatabase-default-rtdb.firebaseio.com");
         databaseReference = database.getReference("users");
     }
 

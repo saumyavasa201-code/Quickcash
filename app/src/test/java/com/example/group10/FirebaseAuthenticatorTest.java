@@ -13,12 +13,9 @@ import org.mockito.Captor;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 
-import com.example.group10.auth.Authenticator;
 import com.example.group10.auth.DatabaseService;
-import com.example.group10.auth.FirebaseService;
 import com.example.group10.auth.FirebaseAuthenticator;
 import com.example.group10.auth.OnAuthenticationCompleteListener;
-import com.example.group10.models.Role;
 
 @RunWith(MockitoJUnitRunner.class)
 public class FirebaseAuthenticatorTest {
