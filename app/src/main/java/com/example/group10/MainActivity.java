@@ -1,5 +1,6 @@
 package com.example.group10;
 
+import androidx.annotation.VisibleForTesting;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
@@ -26,6 +27,7 @@ public class MainActivity extends AppCompatActivity {
     private ILoginAuth authenticator;
     private EditText emailEditText;
     private EditText passwordEditText;
+    private TextView statusLabel;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -45,6 +47,7 @@ public class MainActivity extends AppCompatActivity {
         // Get references to the EditText views from the layout
         emailEditText = findViewById(R.id.emailEditField);
         passwordEditText = findViewById(R.id.passwordEditField);
+        statusLabel = findViewById(R.id.statusLabel);
 
         setupLoginButton();
         setupCreateAccountButton();
@@ -73,22 +76,23 @@ public class MainActivity extends AppCompatActivity {
                 authenticator.login(email, password, new OnAuthenticationCompleteListener() {
                     @Override
                     public void onSuccess(Role role) {
+                        statusLabel.setText("");
                         navigateToDashboard(role);
                     }
 
                     @Override
                     public void onEmailNotFound() {
-                        Toast.makeText(MainActivity.this, "Error: Email not found", Toast.LENGTH_LONG).show();
+                        statusLabel.setText(R.string.EMAIL_ADDRESS_NOT_FOUND);
                     }
 
                     @Override
                     public void onWrongPassword() {
-                        Toast.makeText(MainActivity.this, "Error: Incorrect password", Toast.LENGTH_LONG).show();
+                        statusLabel.setText(R.string.PASSWORD_INCORRECT);
                     }
 
                     @Override
                     public void onFailure(String errorMessage) {
-                        Toast.makeText(MainActivity.this, "Login Failed: " + errorMessage, Toast.LENGTH_LONG).show();
+                        statusLabel.setText("Login Failed: " + errorMessage);
                     }
                 });
             }
@@ -126,5 +130,14 @@ public class MainActivity extends AppCompatActivity {
                 MainActivity.this.startActivity(myIntent);
             }
         });
+    }
+
+    /**
+     * Injects a custom ILoginAuth implementation for testing purposes.
+     * @param authenticator The authenticator to use for this activity.
+     */
+    @VisibleForTesting
+    public void setAuthenticator(ILoginAuth authenticator) {
+        this.authenticator = authenticator;
     }
 }

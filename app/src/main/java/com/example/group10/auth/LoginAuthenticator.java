@@ -23,6 +23,25 @@ public class LoginAuthenticator implements ILoginAuth {
      */
     @Override
     public void login(String email, String password, OnAuthenticationCompleteListener listener) {
-        //TODO
+        userService.findUserByEmail(email, new IUserService.OnUserFetchedListener() {
+            @Override
+            public void onUserFound(User user) {
+                if (user.getPassword().equals(password)) {
+                    listener.onSuccess(user.getRole());
+                } else {
+                    listener.onWrongPassword();
+                }
+            }
+
+            @Override
+            public void onUserNotFound() {
+                listener.onEmailNotFound();
+            }
+
+            @Override
+            public void onError(String errorMessage) {
+                listener.onFailure(errorMessage);
+            }
+        });
     }
 }
