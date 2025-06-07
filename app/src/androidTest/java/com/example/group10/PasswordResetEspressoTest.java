@@ -6,8 +6,6 @@ import static androidx.test.espresso.action.ViewActions.typeText;
 import static androidx.test.espresso.assertion.ViewAssertions.matches;
 import static androidx.test.espresso.matcher.ViewMatchers.withId;
 import static androidx.test.espresso.matcher.ViewMatchers.withText;
-import static org.hamcrest.CoreMatchers.is;
-import static org.hamcrest.Matchers.allOf;
 
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
@@ -43,7 +41,7 @@ public class PasswordResetEspressoTest {
      */
     @Test
     public void validateEmailAddressP1(){
-        onView(withId(R.id.emailEditFieldPasswordResetP1)).perform(typeText("email.email@example"));
+        onView(withId(R.id.emailEditFieldPasswordResetP1)).perform(typeText("email"));
         onView(withId(R.id.nextButtonPasswordResetP1)).perform(click());
         onView(withId(R.id.statusLabelPasswordResetP1)).check(matches(withText(R.string.EMAIL_ADDRESS_INVALID)));
     }
@@ -74,4 +72,3 @@ public class PasswordResetEspressoTest {
     }
 
 }
-
