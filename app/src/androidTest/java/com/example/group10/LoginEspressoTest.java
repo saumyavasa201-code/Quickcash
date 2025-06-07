@@ -31,7 +31,7 @@ public class LoginEspressoTest {
     public void setup() {
         scenario = ActivityScenario.launch(MainActivity.class);
         scenario.onActivity(activity -> {
-            //Call activity set up
+            // Call activity set up
         });
     }
 
@@ -39,8 +39,6 @@ public class LoginEspressoTest {
     public void checkIfEmailIsEmpty() {
         onView(withId(R.id.emailEditField)).perform(typeText(""));
         onView(withId(R.id.passwordEditField)).perform(typeText("Pass123!@"));
-        onView(withId(R.id.roleSpinner)).perform(click());
-        onData(allOf(is(instanceOf(String.class)), is("Employer"))).perform(click());
         onView(withId(R.id.loginButton)).perform(click());
         onView(withId(R.id.statusLabel)).check(matches(withText(R.string.EMAIL_ADDRESS_EMPTY)));
     }
@@ -49,28 +47,24 @@ public class LoginEspressoTest {
     public void checkIfEmailIsInvalid() {
         onView(withId(R.id.emailEditField)).perform(typeText("testexample.com"));
         onView(withId(R.id.passwordEditField)).perform(typeText("Pass123!@"));
-        onView(withId(R.id.roleSpinner)).perform(click());
-        onData(allOf(is(instanceOf(String.class)), is("Employer"))).perform(click());
         onView(withId(R.id.loginButton)).perform(click());
         onView(withId(R.id.statusLabel)).check(matches(withText(R.string.EMAIL_ADDRESS_INVALID)));
     }
 
     @Test
     public void checkIfLoginSuccessful() {
+        // TODO: Set up with Mockito.
         onView(withId(R.id.emailEditField)).perform(typeText("test@example.com"));
         onView(withId(R.id.passwordEditField)).perform(typeText("Pass123!"));
-        onView(withId(R.id.roleSpinner)).perform(click());
-        onData(allOf(is(instanceOf(String.class)), is("Employer"))).perform(click());
         onView(withId(R.id.loginButton)).perform(click());
         onView(withId(R.id.statusLabel)).check(matches(withText("")));
     }
 
     @Test
     public void checkIfEmailDoesNotMatchInDatabase() {
+        // TODO: Set up with Mockito
         onView(withId(R.id.emailEditField)).perform(typeText("emailnotindatabase@example.com"));
         onView(withId(R.id.passwordEditField)).perform(typeText("Pass123!"));
-        onView(withId(R.id.roleSpinner)).perform(click());
-        onData(allOf(is(instanceOf(String.class)), is("Employer"))).perform(click());
         onView(withId(R.id.loginButton)).perform(click());
         onView(withId(R.id.statusLabel)).check(matches(withText(R.string.EMAIL_ADDRESS_NOT_FOUND)));
     }
@@ -79,8 +73,6 @@ public class LoginEspressoTest {
     public void checkIfPasswordIsEmpty() {
         onView(withId(R.id.emailEditField)).perform(typeText("test@example.com"));
         onView(withId(R.id.passwordEditField)).perform(typeText(""));
-        onView(withId(R.id.roleSpinner)).perform(click());
-        onData(allOf(is(instanceOf(String.class)), is("Employer"))).perform(click());
         onView(withId(R.id.loginButton)).perform(click());
         onView(withId(R.id.statusLabel)).check(matches(withText(R.string.PASSWORD_EMPTY)));
     }
@@ -89,8 +81,6 @@ public class LoginEspressoTest {
     public void checkIfPasswordIncorrect() {
         onView(withId(R.id.emailEditField)).perform(typeText("test@example.com"));
         onView(withId(R.id.passwordEditField)).perform(typeText("incorrectPass123!"));
-        onView(withId(R.id.roleSpinner)).perform(click());
-        onData(allOf(is(instanceOf(String.class)), is("Employer"))).perform(click());
         onView(withId(R.id.loginButton)).perform(click());
         onView(withId(R.id.statusLabel)).check(matches(withText(R.string.PASSWORD_INCORRECT)));
     }
