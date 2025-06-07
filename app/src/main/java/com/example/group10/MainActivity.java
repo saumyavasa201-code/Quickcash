@@ -14,16 +14,16 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-import com.example.group10.auth.Authenticator;
-import com.example.group10.auth.DatabaseService;
-import com.example.group10.auth.FirebaseService;
-import com.example.group10.auth.FirebaseAuthenticator;
+import com.example.group10.auth.ILoginAuth;
+import com.example.group10.auth.IUserService;
+import com.example.group10.auth.UserService;
+import com.example.group10.auth.LoginAuthenticator;
 import com.example.group10.auth.OnAuthenticationCompleteListener;
 import com.example.group10.models.Role;
 
 public class MainActivity extends AppCompatActivity {
 
-    private Authenticator authenticator;
+    private ILoginAuth authenticator;
     private EditText emailEditText;
     private EditText passwordEditText;
 
@@ -38,9 +38,9 @@ public class MainActivity extends AppCompatActivity {
             return insets;
         });
 
-        // NEW: Create the service first, then inject it into the authenticator
-        DatabaseService databaseService = new FirebaseService();
-        authenticator = new FirebaseAuthenticator(databaseService); // NEW WAY
+        // Create the user service, then inject it into the authenticator
+        IUserService userService = new UserService();
+        authenticator = new LoginAuthenticator(userService);
 
         // Get references to the EditText views from the layout
         emailEditText = findViewById(R.id.emailEditField);
