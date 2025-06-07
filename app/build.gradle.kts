@@ -32,22 +32,23 @@ android {
     }
 
     dependencies {
-
         implementation(libs.appcompat)
         implementation(libs.material)
         implementation(libs.activity)
         implementation(libs.constraintlayout)
-
         implementation(libs.firebase.database)
 
+        // Unit Tests
         testImplementation(libs.junit)
         testImplementation(libs.mockito.core)
         testImplementation(libs.mockito.inline)
-        testImplementation(libs.mockito.android)
 
-        androidTestImplementation(libs.ext.junit)
+        // Instrumented Tests
+        androidTestImplementation(libs.androidx.test.ext.junit)
+        androidTestImplementation(libs.androidx.test.runner)
+        androidTestImplementation(libs.androidx.test.rules)
         androidTestImplementation(libs.espresso.core)
+        androidTestImplementation(libs.mockito.android)
         androidTestImplementation(libs.uiautomator)
-        androidTestImplementation(libs.rules)
     }
 }
