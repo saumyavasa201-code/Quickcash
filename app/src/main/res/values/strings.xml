@@ -7,4 +7,6 @@
     <string name="PASSWORD_EMPTY">Password is empty</string>
     <string name="PASSWORD_INCORRECT">Password is incorrect</string>
     <string name="ROLE_NOT_SELECTED">No role selected</string>
+    <string name="ANSWER_INCORRECT">Answer is incorrect</string>
+    <string name="ANSWER_EMPTY">Answer is empty</string>
 </resources>

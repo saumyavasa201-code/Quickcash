@@ -25,7 +25,6 @@ public class PasswordResetEspressoTest {
     public void setup() {
         scenario = ActivityScenario.launch(PasswordReset.class);
         scenario.onActivity(activity -> {
-            //Call activity set up
         });
     }
 
@@ -50,7 +49,7 @@ public class PasswordResetEspressoTest {
     }
 
     /**
-     * Submits an incorrectly formatted email, checks if correct error is thrown
+     * Submits a non existing email, checks if correct error is thrown
      */
     @Test
     public void checkIfEmailExistsP1(){
