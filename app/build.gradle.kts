@@ -41,7 +41,6 @@ android {
         // Unit Tests
         testImplementation(libs.junit)
         testImplementation(libs.mockito.core)
-        testImplementation(libs.mockito.inline)
 
         // Instrumented Tests
         androidTestImplementation(libs.androidx.test.ext.junit)
