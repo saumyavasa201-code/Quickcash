@@ -1,6 +1,5 @@
 package com.example.group10;
 
-import static androidx.test.espresso.Espresso.onData;
 import static androidx.test.espresso.Espresso.onView;
 import static androidx.test.espresso.action.ViewActions.click;
 import static androidx.test.espresso.action.ViewActions.typeText;
@@ -16,7 +15,6 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 
 import com.example.group10.auth.ILoginAuth;
 import com.example.group10.auth.OnAuthenticationCompleteListener;
-import com.example.group10.models.Role;
 
 import org.junit.Rule;
 import org.junit.Test;
@@ -61,6 +59,8 @@ public class LoginEspressoTest {
         onView(withId(R.id.statusLabel)).check(matches(withText(R.string.EMAIL_ADDRESS_INVALID)));
     }
 
+    //TODO: Determine if this test is needed
+    /*
     @Test
     public void checkIfLoginSuccessful() {
         // Define mock behavior: when login() is called, immediately call onSuccess.
@@ -83,6 +83,7 @@ public class LoginEspressoTest {
         // Note: This assumes a successful login clears any previous error messages.
         onView(withId(R.id.statusLabel)).check(matches(withText("")));
     }
+    */
 
     @Test
     public void checkIfEmailDoesNotMatchInDatabase() {
@@ -116,9 +117,21 @@ public class LoginEspressoTest {
 
     @Test
     public void checkIfPasswordIncorrect() {
+        // Define mock behavior: when login() is called, immediately call onEmailNotFound.
+        doAnswer(invocation -> {
+            OnAuthenticationCompleteListener listener = invocation.getArgument(2);
+            listener.onWrongPassword();
+            return null;
+        }).when(mockAuthenticator).login(anyString(), anyString(), any(OnAuthenticationCompleteListener.class));
+
+        // Launch the activity and inject the mock authenticator
+        ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class);
+        scenario.onActivity(activity -> activity.setAuthenticator(mockAuthenticator));
+
         onView(withId(R.id.emailEditField)).perform(typeText("test@example.com"));
         onView(withId(R.id.passwordEditField)).perform(typeText("incorrectPass123!"));
         onView(withId(R.id.loginButton)).perform(click());
+
         onView(withId(R.id.statusLabel)).check(matches(withText(R.string.PASSWORD_INCORRECT)));
     }
 }

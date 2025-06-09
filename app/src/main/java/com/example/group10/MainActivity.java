@@ -7,7 +7,6 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -21,6 +20,7 @@ import com.example.group10.auth.UserService;
 import com.example.group10.auth.LoginAuthenticator;
 import com.example.group10.auth.OnAuthenticationCompleteListener;
 import com.example.group10.models.Role;
+import com.example.group10.validator.CredentialValidator;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -28,6 +28,7 @@ public class MainActivity extends AppCompatActivity {
     private EditText emailEditText;
     private EditText passwordEditText;
     private TextView statusLabel;
+    private CredentialValidator validator;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -43,6 +44,7 @@ public class MainActivity extends AppCompatActivity {
         // Create the user service, then inject it into the authenticator
         IUserService userService = new UserService();
         authenticator = new LoginAuthenticator(userService);
+        validator = new CredentialValidator();
 
         // Get references to the EditText views from the layout
         emailEditText = findViewById(R.id.emailEditField);
@@ -66,12 +68,20 @@ public class MainActivity extends AppCompatActivity {
                 String email = emailEditText.getText().toString().trim();
                 String password = passwordEditText.getText().toString().trim();
 
-                if (email.isEmpty() || password.isEmpty()) {
-                    Toast.makeText(MainActivity.this, "Email and password cannot be empty", Toast.LENGTH_SHORT).show();
+                if (email.isEmpty()) {
+                    statusLabel.setText(R.string.EMAIL_ADDRESS_EMPTY);
                     return;
                 }
 
-                Toast.makeText(MainActivity.this, "Logging in...", Toast.LENGTH_SHORT).show();
+                if (password.isEmpty()) {
+                    statusLabel.setText(R.string.PASSWORD_EMPTY);
+                    return;
+                }
+
+                if (!validator.isValidEmailAddress(email)) {
+                    statusLabel.setText(R.string.EMAIL_ADDRESS_INVALID);
+                    return;
+                }
 
                 authenticator.login(email, password, new OnAuthenticationCompleteListener() {
                     @Override
