@@ -6,21 +6,44 @@ import static org.junit.Assert.assertTrue;
 import android.content.Context;
 import android.content.Intent;
 
+import androidx.test.core.app.ActivityScenario;
 import androidx.test.core.app.ApplicationProvider;
+import androidx.test.ext.junit.rules.ActivityScenarioRule;
 import androidx.test.uiautomator.By;
 import androidx.test.uiautomator.UiDevice;
 import androidx.test.uiautomator.UiObject;
 import androidx.test.uiautomator.UiObjectNotFoundException;
 import androidx.test.uiautomator.UiSelector;
 import androidx.test.uiautomator.Until;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doAnswer;
+
+import com.example.group10.auth.ILoginAuth;
+import com.example.group10.auth.OnAuthenticationCompleteListener;
+import com.example.group10.models.Role;
 
 import org.junit.Before;
+import org.junit.Rule;
 import org.junit.Test;
+import org.mockito.Mock;
+import org.mockito.junit.MockitoJUnit;
+import org.mockito.junit.MockitoRule;
 
 public class UIAutomatorTest {
     private static final int LAUNCH_TIMEOUT = 5000;
     final String launcherPackage = "com.example.group10";
     private UiDevice device;
+
+    @Rule
+    public ActivityScenarioRule<MainActivity> activityRule =
+            new ActivityScenarioRule<>(MainActivity.class);
+
+    @Rule
+    public MockitoRule rule = MockitoJUnit.rule();
+
+    @Mock
+    private ILoginAuth mockAuthenticator;
 
     @Before
     public void setup() {
@@ -51,7 +74,16 @@ public class UIAutomatorTest {
 
     @Test
     public void checkIfMovedFromLoginToDashboard() throws UiObjectNotFoundException {
-        // TODO: Add Mockito
+        doAnswer(invocation -> {
+            OnAuthenticationCompleteListener listener = invocation.getArgument(2);
+            listener.onSuccess(Role.EMPLOYEE);
+            return null;
+        }).when(mockAuthenticator).login(anyString(), anyString(), any(OnAuthenticationCompleteListener.class));
+
+        // Launch the activity and inject the mock authenticator
+        ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class);
+        scenario.onActivity(activity -> activity.setAuthenticator(mockAuthenticator));
+
         UiObject emailBox = device.findObject(new UiSelector().text("Email"));
         emailBox.setText("test@example.com");
         UiObject passwordBox = device.findObject(new UiSelector().text("Password"));
@@ -64,26 +96,16 @@ public class UIAutomatorTest {
 
     @Test
     public void checkIfMovedFromLoginToResetPassword() throws UiObjectNotFoundException {
-        // TODO: Add Mockito
-        UiObject emailBox = device.findObject(new UiSelector().text("Email"));
-        emailBox.setText("test@example.com");
-        UiObject passwordBox = device.findObject(new UiSelector().text("Password"));
-        passwordBox.setText("Pass123!");
-        UiObject loginButton = device.findObject(new UiSelector().text("Forgot Password?"));
-        loginButton.clickAndWaitForNewWindow();
+        UiObject resetPasswordButton = device.findObject(new UiSelector().text("Forgot Password?"));
+        resetPasswordButton.clickAndWaitForNewWindow();
         UiObject resetPasswordLabel = device.findObject(new UiSelector().textContains("Reset Password"));
         assertTrue(resetPasswordLabel.exists());
     }
 
     @Test
     public void checkIfMovedFromLoginToCreateAccount() throws UiObjectNotFoundException {
-        // TODO: Add Mockito
-        UiObject emailBox = device.findObject(new UiSelector().text("Email"));
-        emailBox.setText("test@example.com");
-        UiObject passwordBox = device.findObject(new UiSelector().text("Password"));
-        passwordBox.setText("Pass123!");
-        UiObject loginButton = device.findObject(new UiSelector().text("Create Account"));
-        loginButton.clickAndWaitForNewWindow();
+        UiObject createAccountButton = device.findObject(new UiSelector().text("Create Account"));
+        createAccountButton.clickAndWaitForNewWindow();
         UiObject createAccountLabel = device.findObject(new UiSelector().textContains("Create Account Page"));
         assertTrue(createAccountLabel.exists());
     }
