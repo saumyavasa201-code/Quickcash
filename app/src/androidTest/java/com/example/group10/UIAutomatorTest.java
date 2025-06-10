@@ -1,29 +1,25 @@
 package com.example.group10;
-import static androidx.test.espresso.action.ViewActions.click;
-import static androidx.test.espresso.action.ViewActions.typeText;
-import static androidx.test.espresso.matcher.ViewMatchers.withId;
-import static androidx.test.espresso.matcher.ViewMatchers.withText;
+
 import static androidx.test.platform.app.InstrumentationRegistry.getInstrumentation;
 import static org.junit.Assert.assertTrue;
+
 import android.content.Context;
 import android.content.Intent;
+
 import androidx.test.core.app.ApplicationProvider;
-import androidx.test.espresso.Espresso;
-import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.uiautomator.By;
 import androidx.test.uiautomator.UiDevice;
 import androidx.test.uiautomator.UiObject;
 import androidx.test.uiautomator.UiObjectNotFoundException;
 import androidx.test.uiautomator.UiSelector;
 import androidx.test.uiautomator.Until;
+
 import org.junit.Before;
 import org.junit.Test;
-import org.junit.runner.RunWith;
 
 public class UIAutomatorTest {
-
     private static final int LAUNCH_TIMEOUT = 5000;
-    final String launcherPackage = "ca.dal.cs.csci3130.a2";
+    final String launcherPackage = "com.example.group10";
     private UiDevice device;
 
     @Before
@@ -39,41 +35,56 @@ public class UIAutomatorTest {
 
     @Test
     public void checkIfLandingPageIsDisplayed() {
+        UiObject title = device.findObject(new UiSelector().text("Quick Cash"));
+        assertTrue(title.exists());
         UiObject emailBox = device.findObject(new UiSelector().text("Email"));
         assertTrue(emailBox.exists());
         UiObject passwordBox = device.findObject(new UiSelector().text("Password"));
         assertTrue(passwordBox.exists());
-        UiObject roleSpinner = device.findObject(new UiSelector().text("Select your role"));
-        assertTrue(roleSpinner.exists());
+        UiObject forgetPasswordButton = device.findObject(new UiSelector().text("Forgot Password?"));
+        assertTrue(forgetPasswordButton.exists());
+        UiObject resetPasswordText = device.findObject(new UiSelector().text("Don't have an account?"));
+        assertTrue(resetPasswordText.exists());
+        UiObject createAccountButton = device.findObject(new UiSelector().text("Create Account"));
+        assertTrue(createAccountButton.exists());
+    }
+
+    @Test
+    public void checkIfMovedFromLoginToDashboard() throws UiObjectNotFoundException {
+        // TODO: Add Mockito
+        UiObject emailBox = device.findObject(new UiSelector().text("Email"));
+        emailBox.setText("test@example.com");
+        UiObject passwordBox = device.findObject(new UiSelector().text("Password"));
+        passwordBox.setText("Pass123!");
         UiObject loginButton = device.findObject(new UiSelector().text("Login"));
-        assertTrue(loginButton.exists());
-        UiObject forgotPasswordButton = device.findObject(new UiSelector().text("Forgot Password?"));
-        assertTrue(forgotPasswordButton.exists());
-        UiObject CreateNewAccountButton = device.findObject(new UiSelector().text("Create Account"));
-        assertTrue(CreateNewAccountButton.exists());
+        loginButton.clickAndWaitForNewWindow();
+        UiObject dashboardLabel = device.findObject(new UiSelector().textContains("Dashboard"));
+        assertTrue(dashboardLabel.exists());
     }
 
     @Test
-    public void checkIfMoved2ResetP1() throws UiObjectNotFoundException {
-        UiObject forgotPasswordButton = device.findObject(new UiSelector().text("Forgot Password?"));
-        assertTrue(forgotPasswordButton.exists());
-        forgotPasswordButton.clickAndWaitForNewWindow();
-        UiObject resetP1EmailLabel = device.findObject(new UiSelector().textContains("Enter your email"));
-        assertTrue(resetP1EmailLabel.exists());
+    public void checkIfMovedFromLoginToResetPassword() throws UiObjectNotFoundException {
+        // TODO: Add Mockito
+        UiObject emailBox = device.findObject(new UiSelector().text("Email"));
+        emailBox.setText("test@example.com");
+        UiObject passwordBox = device.findObject(new UiSelector().text("Password"));
+        passwordBox.setText("Pass123!");
+        UiObject loginButton = device.findObject(new UiSelector().text("Forgot Password?"));
+        loginButton.clickAndWaitForNewWindow();
+        UiObject resetPasswordLabel = device.findObject(new UiSelector().textContains("Reset Password"));
+        assertTrue(resetPasswordLabel.exists());
     }
 
     @Test
-    public void checkIfMoved2ResetP2() throws UiObjectNotFoundException {
-        UiObject forgotPasswordButton = device.findObject(new UiSelector().text("Forgot Password?"));
-        assertTrue(forgotPasswordButton.exists());
-        forgotPasswordButton.clickAndWaitForNewWindow();
-        UiObject resetP1EmailLabel = device.findObject(new UiSelector().textContains("Enter your email"));
-        assertTrue(resetP1EmailLabel.exists());
-        resetP1EmailLabel.setText("abc.123@dal.ca");
-        UiObject resetP1NextButton = device.findObject(new UiSelector().text("Next"));
-        assertTrue(resetP1NextButton.exists());
-        resetP1NextButton.clickAndWaitForNewWindow();
-        UiObject resetP2QuestionLabel = device.findObject(new UiSelector().textContains("Answer your security question"));
-        assertTrue(resetP2QuestionLabel.exists());
+    public void checkIfMovedFromLoginToCreateAccount() throws UiObjectNotFoundException {
+        // TODO: Add Mockito
+        UiObject emailBox = device.findObject(new UiSelector().text("Email"));
+        emailBox.setText("test@example.com");
+        UiObject passwordBox = device.findObject(new UiSelector().text("Password"));
+        passwordBox.setText("Pass123!");
+        UiObject loginButton = device.findObject(new UiSelector().text("Create Account"));
+        loginButton.clickAndWaitForNewWindow();
+        UiObject createAccountLabel = device.findObject(new UiSelector().textContains("Create Account Page"));
+        assertTrue(createAccountLabel.exists());
     }
 }
