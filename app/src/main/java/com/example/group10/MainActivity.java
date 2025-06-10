@@ -111,7 +111,7 @@ public class MainActivity extends AppCompatActivity {
         loginButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                Intent myIntent = new Intent(MainActivity.this, CreateAccountPlaceholderActivity.class);
+                Intent myIntent = new Intent(MainActivity.this, SignupActivity.class);
                 MainActivity.this.startActivity(myIntent);
             }
         });
