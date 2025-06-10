@@ -6,7 +6,6 @@ import static org.junit.Assert.assertTrue;
 import com.example.group10.models.Role;
 import com.example.group10.validator.CredentialValidator;
 
-import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 

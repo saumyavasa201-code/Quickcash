@@ -2,6 +2,7 @@ package com.example.group10.auth;
 
 import androidx.annotation.NonNull;
 
+import com.example.group10.R;
 import com.example.group10.models.User;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
@@ -11,14 +12,14 @@ import com.google.firebase.database.Query;
 import com.google.firebase.database.ValueEventListener;
 
 /**
- * An implementation of the DatabaseService that uses Firebase Realtime Database.
+ * An implementation of the IUserService that uses Firebase Realtime Database.
  */
-public class FirebaseService implements DatabaseService {
+public class UserService implements IUserService {
 
     private final DatabaseReference databaseReference;
 
-    public FirebaseService() {
-        //TODO: Replace URL with constant in resources
+    public UserService() {
+        //TODO: Convert firebase url to string. (Throwing errors when I attempt to do this)
         FirebaseDatabase database = FirebaseDatabase.getInstance("https://group10userdatabase-default-rtdb.firebaseio.com");
         databaseReference = database.getReference("users");
     }

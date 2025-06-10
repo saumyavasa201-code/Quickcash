@@ -4,7 +4,7 @@ package com.example.group10.auth;
  * Defines the contract for an authentication service.
  * Using an interface allows us to swap out implementations, used for testing.
  */
-public interface Authenticator {
+public interface ILoginAuth {
     /**
      * Authenticates a user with the given credentials.
      *
