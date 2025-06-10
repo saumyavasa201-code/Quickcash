@@ -6,7 +6,6 @@ import static org.junit.Assert.assertTrue;
 import com.example.group10.models.Role;
 import com.example.group10.validator.CredentialValidator;
 
-import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -68,7 +67,7 @@ public class ValidatorUnitTest {
         assertFalse(validator.isValidRole("Select your role"));
     }
 
-    //SIGNup name validator tests
+    //Signup validator tests
     @Test
     public void checkIfNameIsValid(){ assertTrue(validator.isValidName("Saumya"));}
 
@@ -79,6 +78,25 @@ public class ValidatorUnitTest {
     public void checkIfNameWithLeadingCharacterIsNotValid(){assertFalse(validator.isValidName("!Saumya"));}
 
     @Test
-    public void checkIfNamewithInvalidCharacterIsNotValid(){assertFalse(validator.isValidName("Sau!mya"));}
+    public void checkIfNameWithInvalidCharacterIsNotValid(){assertFalse(validator.isValidName("Sau!mya"));}
 
+    @Test
+    public void checkIfSecurityQuestionIsValid() {
+    assertTrue(validator.isValidSecurityQuestion("What city were you born in?"));
+    }
+
+    @Test
+    public void checkIfEmptySecurityQuestionIsNotValid() {
+    assertFalse(validator.isValidSecurityQuestion(""));
+    }
+
+    @Test
+    public void checkIfSecurityAnswerIsValid() {
+    assertTrue(validator.isValidSecurityAnswer("Halifax"));
+    }
+
+    @Test
+    public void checkIfEmptySecurityAnswerIsNotValid() {
+    assertFalse(validator.isValidSecurityAnswer(""));
+    }
 }

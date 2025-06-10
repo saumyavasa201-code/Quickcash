@@ -56,7 +56,6 @@ public class CredentialValidator {
     }
 
     /**
-     * SIGN_UP check - not yet applied
      * Checks if a name string is valid. A name is valid, if it's not empty
      * or doesn't have invalid special characters (anything other than hyphen
      * or apostrophe is not allowed)
@@ -65,7 +64,26 @@ public class CredentialValidator {
      * @return True if the name is valid, false if not
      */
     public boolean isValidName(String name){
-        //return (name.matches(VALID_NAME));
-        return true;
+        if (name == null || name.trim().isEmpty()) {
+            return false;
+        }
+        return name.matches(VALID_NAME);
+    }
+    /**
+     * Checks if a security question is valid. A question is valid if it's not empty.
+    * @param question The security question to validate
+    * @return True if the question is valid, false if not
+    */
+    public boolean isValidSecurityQuestion(String question) {
+        return question != null && !question.trim().isEmpty();
+    }
+
+    /**
+    * Checks if a security answer is valid. An answer is valid if it's not empty.
+    * @param answer The security answer to validate
+    * @return True if the answer is valid, false if not
+    */
+    public boolean isValidSecurityAnswer(String answer) {
+        return answer != null && !answer.trim().isEmpty();
     }
 }

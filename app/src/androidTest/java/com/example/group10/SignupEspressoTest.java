@@ -78,4 +78,27 @@ public class SignupEspressoTest {
         onView(withId(R.id.signupButton)).perform(click());
         onView(withId(R.id.statusLabel)).check(matches(withText("")));
     }
+    @Test
+    public void checkIfSecurityQuestionIsEmpty() {
+    onView(withId(R.id.emailEditField)).perform(typeText("john.doe@dal.ca"));
+    onView(withId(R.id.passwordEditField)).perform(typeText("Password123!"));
+    onView(withId(R.id.securityQuestionEditField)).perform(typeText(""));
+    onView(withId(R.id.securityAnswerEditField)).perform(typeText("Halifax"));
+    onView(withId(R.id.roleSpinner)).perform(click());
+    onData(allOf(is(instanceOf(String.class)), is("Buyer"))).perform(click());
+    onView(withId(R.id.signupButton)).perform(click());
+    onView(withId(R.id.statusLabel)).check(matches(withText(R.string.SECURITY_QUESTION_EMPTY)));
+    }
+
+    @Test
+    public void checkIfSecurityAnswerIsEmpty() {
+    onView(withId(R.id.emailEditField)).perform(typeText("john.doe@dal.ca"));
+    onView(withId(R.id.passwordEditField)).perform(typeText("Password123!"));
+    onView(withId(R.id.securityQuestionEditField)).perform(typeText("What city were you born in?"));
+    onView(withId(R.id.securityAnswerEditField)).perform(typeText(""));
+    onView(withId(R.id.roleSpinner)).perform(click());
+    onData(allOf(is(instanceOf(String.class)), is("Buyer"))).perform(click());
+    onView(withId(R.id.signupButton)).perform(click());
+    onView(withId(R.id.statusLabel)).check(matches(withText(R.string.SECURITY_ANSWER_EMPTY)));
+    }
 }
