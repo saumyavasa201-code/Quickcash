@@ -6,6 +6,7 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -92,6 +93,7 @@ public class PasswordResetP3 extends AppCompatActivity implements View.OnClickLi
 
         if (errorMessage.isEmpty()) {
             // small delay to test if error message is empty before moving to next page
+            Toast.makeText(this, "Success! Your password has been changed.", Toast.LENGTH_SHORT).show();
             view.postDelayed(this::resetPasswordButton, 500);
         }
     }
