@@ -1,6 +1,6 @@
 package com.example.group10;
 
-import com.example.group10.auth.Authenticator;
+import com.example.group10.auth.ILoginAuth;
 import com.example.group10.auth.OnAuthenticationCompleteListener;
 import com.example.group10.models.Role;
 
@@ -21,7 +21,7 @@ import static org.mockito.Mockito.verify;
 public class LoginAuthUnitTest {
 
     @Mock
-    private Authenticator mockAuthenticator;
+    private ILoginAuth mockAuthenticator;
 
     @Mock
     private OnAuthenticationCompleteListener mockListener;
