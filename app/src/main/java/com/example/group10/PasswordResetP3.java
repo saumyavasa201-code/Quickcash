@@ -1,6 +1,11 @@
 package com.example.group10;
 
+import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -8,7 +13,11 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-public class PasswordResetP3 extends AppCompatActivity {
+import com.example.group10.validator.CredentialValidator;
+
+public class PasswordResetP3 extends AppCompatActivity implements View.OnClickListener {
+
+    CredentialValidator validator;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -20,5 +29,58 @@ public class PasswordResetP3 extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+        this.setupResetPasswordButton();
+        validator = new CredentialValidator();
     }
+
+    public void setupResetPasswordButton() {
+        Button resetPasswordButton = findViewById(R.id.resetPasswordButtonPasswordResetP3);
+        resetPasswordButton.setOnClickListener(this);
+    }
+
+    protected String getNewPassword() {
+        EditText emailField = findViewById(R.id.newPasswordEditFieldPasswordResetP3);
+        return emailField.getText().toString().trim();
+    }
+
+    protected String getConfirmPassword() {
+        EditText emailField = findViewById(R.id.confirmPasswordEditFieldPasswordResetP3);
+        return emailField.getText().toString().trim();
+    }
+
+    protected void setStatusMessage(String message) {
+        TextView statusLabel = findViewById(R.id.statusLabelPasswordResetP3);
+        statusLabel.setText(message.trim());
+    }
+
+    protected void resetPasswordButton() {
+        // Handle resetting user password in database
+        Intent intent = new Intent(PasswordResetP3.this, MainActivity.class);
+        startActivity(intent);
+    }
+
+    @Override
+    public void onClick(View view) {
+        String newPassword = getNewPassword();
+        String confirmPassword = getConfirmPassword();
+
+        String errorMessage = "";
+        if (newPassword.isEmpty()) {
+            errorMessage = getResources().getString(R.string.PASSWORD_EMPTY);
+        } else if (!validator.isValidPassword(newPassword)) {
+            errorMessage = getResources().getString(R.string.PASSWORD_INVALID);
+        }else if (confirmPassword.isEmpty()) {
+            errorMessage = getResources().getString(R.string.CONFIRM_PASSWORD_EMPTY);
+        } else if (!newPassword.equals(confirmPassword)) {
+            errorMessage = getResources().getString(R.string.PASSWORD_MISMATCH);
+        }
+
+        setStatusMessage(errorMessage);
+
+        if (errorMessage.isEmpty()) {
+            // small delay to test if error message is empty before moving to next page
+            view.postDelayed(this::resetPasswordButton, 500);
+        }
+    }
+
 }
