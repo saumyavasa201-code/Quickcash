@@ -35,10 +35,6 @@
             android:exported="false">
         </activity>
         <activity
-            android:name=".ResetPasswordPlaceholderActivity"
-            android:exported="false">
-        </activity>
-        <activity
             android:name=".CreateAccountPlaceholderActivity"
             android:exported="false">
         </activity>
