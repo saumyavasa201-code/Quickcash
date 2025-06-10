@@ -31,6 +31,8 @@ public class PasswordResetP3 extends AppCompatActivity implements View.OnClickLi
         });
         this.setupResetPasswordButton();
         validator = new CredentialValidator();
+
+        setupBackButton();
     }
 
     public void setupResetPasswordButton() {
@@ -54,9 +56,20 @@ public class PasswordResetP3 extends AppCompatActivity implements View.OnClickLi
     }
 
     protected void resetPasswordButton() {
-        // Handle resetting user password in database
+        // TODO: Handle resetting user password in database
         Intent intent = new Intent(PasswordResetP3.this, MainActivity.class);
         startActivity(intent);
+    }
+
+    public void setupBackButton() {
+        TextView backButton = findViewById(R.id.backButtonPasswordResetP3);
+        backButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent myIntent = new Intent(PasswordResetP3.this, MainActivity.class);
+                PasswordResetP3.this.startActivity(myIntent);
+            }
+        });
     }
 
     @Override

@@ -31,6 +31,8 @@ public class PasswordResetP2 extends AppCompatActivity implements View.OnClickLi
         });
         this.setupNextPageButton();
         validator = new CredentialValidator();
+
+        setupBackButton();
     }
     public void setupNextPageButton() {
         Button nextPageButton = findViewById(R.id.nextButtonPasswordResetP2);
@@ -52,9 +54,15 @@ public class PasswordResetP2 extends AppCompatActivity implements View.OnClickLi
         startActivity(intent);
     }
 
-    protected void moveToLoginPage() {
-        Intent intent = new Intent(PasswordResetP2.this, MainActivity.class);
-        startActivity(intent);
+    public void setupBackButton() {
+        TextView backButton = findViewById(R.id.backButtonPasswordResetP2);
+        backButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent myIntent = new Intent(PasswordResetP2.this, MainActivity.class);
+                PasswordResetP2.this.startActivity(myIntent);
+            }
+        });
     }
 
     @Override
