@@ -84,7 +84,7 @@ public class PasswordResetP3EspressoTest {
     }
 
     /**
-     * Submits a correct passwords, checks if no error is thrown
+     * Submits correct passwords, checks if no error is thrown
      */
     @Test
     public void checkIfSuccessfulP3(){
