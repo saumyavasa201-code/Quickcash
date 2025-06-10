@@ -8,6 +8,7 @@ public class CredentialValidator {
     final String AT_LEAST_ONE_CAPITAL = ".*[A-Z].*";
     final String AT_LEAST_ONE_SYMBOL = ".*[\\~|\\`|\\!|\\@|\\#|\\$|\\%|\\^|\\&|\\*|\\(|\\)|\\_|\\-|\\+|\\=|\\{|\\[|\\}|\\]|\\||\\\\|\\:|\\;|\\\"|\\'|\\<|\\,|\\>|\\.|\\?|\\/].*";
     final String HAS_ONE_DOT = "\\.";
+    final String VALID_NAME = "^[A-Za-zÀ-ÖØ-öø-ÿ' -]{1,50}$";
 
     /**
      * Checks if an email address string is valid. An email is valid if it has
@@ -52,5 +53,19 @@ public class CredentialValidator {
     public boolean isValidRole(String role) {
         return (role.equalsIgnoreCase(Role.EMPLOYEE.name()) ||
                 role.equalsIgnoreCase(Role.EMPLOYER.name()));
+    }
+
+    /**
+     * SIGN_UP check - not yet applied
+     * Checks if a name string is valid. A name is valid, if it's not empty
+     * or doesn't have invalid special characters (anything other than hyphen
+     * or apostrophe is not allowed)
+     *
+     * @param name The name to validate
+     * @return True if the name is valid, false if not
+     */
+    public boolean isValidName(String name){
+        //return (name.matches(VALID_NAME));
+        return true;
     }
 }

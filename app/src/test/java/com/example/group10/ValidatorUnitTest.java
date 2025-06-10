@@ -67,4 +67,18 @@ public class ValidatorUnitTest {
     public void checkIfRoleIsNotValid() {
         assertFalse(validator.isValidRole("Select your role"));
     }
+
+    //SIGNup name validator tests
+    @Test
+    public void checkIfNameIsValid(){ assertTrue(validator.isValidName("Saumya"));}
+
+    @Test
+    public void checkIfEmptyNameIsNotValid(){assertFalse(validator.isValidName("     "));}
+
+    @Test
+    public void checkIfNameWithLeadingCharacterIsNotValid(){assertFalse(validator.isValidName("!Saumya"));}
+
+    @Test
+    public void checkIfNamewithInvalidCharacterIsNotValid(){assertFalse(validator.isValidName("Sau!mya"));}
+
 }
