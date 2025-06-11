@@ -73,7 +73,7 @@ public class UIAutomatorTest {
     }
 
     @Test
-    public void checkIfMovedFromLoginToDashboard() throws UiObjectNotFoundException {
+    public void checkIfMovedFromLoginToEmployeeDashboard() throws UiObjectNotFoundException {
         doAnswer(invocation -> {
             OnAuthenticationCompleteListener listener = invocation.getArgument(2);
             listener.onSuccess(Role.EMPLOYEE);
@@ -90,8 +90,52 @@ public class UIAutomatorTest {
         passwordBox.setText("Pass123!");
         UiObject loginButton = device.findObject(new UiSelector().text("Login"));
         loginButton.clickAndWaitForNewWindow();
-        UiObject dashboardLabel = device.findObject(new UiSelector().textContains("Dashboard"));
+        UiObject dashboardLabel = device.findObject(new UiSelector().textContains("Employee"));
         assertTrue(dashboardLabel.exists());
+    }
+
+    @Test
+    public void checkIfMovedFromLoginToEmployerDashboard() throws UiObjectNotFoundException {
+        doAnswer(invocation -> {
+            OnAuthenticationCompleteListener listener = invocation.getArgument(2);
+            listener.onSuccess(Role.EMPLOYER);
+            return null;
+        }).when(mockAuthenticator).login(anyString(), anyString(), any(OnAuthenticationCompleteListener.class));
+
+        // Launch the activity and inject the mock authenticator
+        ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class);
+        scenario.onActivity(activity -> activity.setAuthenticator(mockAuthenticator));
+
+        UiObject emailBox = device.findObject(new UiSelector().text("Email"));
+        emailBox.setText("test@example.com");
+        UiObject passwordBox = device.findObject(new UiSelector().text("Password"));
+        passwordBox.setText("Pass123!");
+        UiObject loginButton = device.findObject(new UiSelector().text("Login"));
+        loginButton.clickAndWaitForNewWindow();
+        UiObject dashboardLabel = device.findObject(new UiSelector().textContains("Employer"));
+        assertTrue(dashboardLabel.exists());
+    }
+
+    @Test
+    public void checkIfMovedFromEmployerDashboardToLogin() throws UiObjectNotFoundException {
+        ActivityScenario.launch(EmployerDashboardActivity.class);
+
+        UiObject logoutButton = device.findObject(new UiSelector().text("Log Out"));
+        logoutButton.clickAndWaitForNewWindow();
+
+        UiObject title = device.findObject(new UiSelector().text("Quick Cash"));
+        assertTrue(title.exists());
+    }
+
+    @Test
+    public void checkIfMovedFromEmployeeDashboardToLogin() throws UiObjectNotFoundException {
+        ActivityScenario.launch(EmployeeDashboardActivity.class);
+
+        UiObject logoutButton = device.findObject(new UiSelector().text("Log Out"));
+        logoutButton.clickAndWaitForNewWindow();
+
+        UiObject title = device.findObject(new UiSelector().text("Quick Cash"));
+        assertTrue(title.exists());
     }
 
     @Test
