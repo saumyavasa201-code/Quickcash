@@ -62,7 +62,7 @@ public class FirebaseService implements DatabaseService {
             }
         });
     }
-    //Create a new user in database reference "users"
+    // Create a new user in database reference "users"
     public void registerUser(String firstName, String lastName, String email, String password,
                              String securityQuestion, String securityAnswer, Role role) {
 

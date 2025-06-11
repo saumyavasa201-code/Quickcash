@@ -108,6 +108,41 @@ public class SignupActivity extends AppCompatActivity {
         finish();
     }
 
+    private String inputValidationButton(String emailAddress, String password,
+                                         String firstName, String lastName,
+                                         String securityQuestion, String securityAnswer,
+                                         String confirmPassword, String role){
+        String errorMessage="";
+        if(emailAddress.isEmpty()){
+            errorMessage="Email address is empty";
+        } else if(password.isEmpty()){
+            errorMessage="Password is empty";
+        } else if(firstName.isEmpty()){
+            errorMessage="First name is empty";
+        } else if(lastName.isEmpty()){
+            errorMessage="Last name is empty";
+        } else if(!credentialValidator.isValidSecurityQuestion(securityQuestion)){
+            errorMessage="Security question is empty";
+        } else if(!credentialValidator.isValidSecurityQuestion(securityAnswer)){
+            errorMessage="Security answer is empty";
+        } else if(confirmPassword.isEmpty()){
+            errorMessage="Confirm password is empty";
+        }else if (!credentialValidator.isValidEmailAddress(emailAddress)) {
+            errorMessage="Email address is invalid";
+        } else if(!credentialValidator.isValidPassword(password)){
+            errorMessage="Password is invalid";
+        } else if(!credentialValidator.isValidRole(role)){
+            errorMessage="No role selected";
+        } else if(!credentialValidator.isValidName(firstName)){
+            errorMessage="First name is invalid";
+        } else if(!credentialValidator.isValidName(lastName)){
+            errorMessage="Last name is invalid";
+        } else if(!credentialValidator.confirmPasswordmatchesPassword(confirmPassword,password)){
+            errorMessage="Confirm password and password doesn't match";
+        }
+        return errorMessage;
+    }
+
     public void setupSignupButton() {
         Button signupButton = findViewById(R.id.signupButton);
         signupButton.setOnClickListener(new View.OnClickListener() {
@@ -121,34 +156,8 @@ public class SignupActivity extends AppCompatActivity {
                 String securityQuestion = getSecurityQuestion();
                 String securityAnswer = getSecurityAnswer();
                 String confirmPassword = getConfirmPassword();
-                String errorMessage = "";
-                if(emailAddress.isEmpty()){
-                    errorMessage="Email address is empty";
-                } else if(password.isEmpty()){
-                    errorMessage="Password is empty";
-                } else if(firstName.isEmpty()){
-                    errorMessage="First name is empty";
-                } else if(lastName.isEmpty()){
-                    errorMessage="Last name is empty";
-                } else if(!credentialValidator.isValidSecurityQuestion(securityQuestion)){
-                    errorMessage="Security question is empty";
-                } else if(!credentialValidator.isValidSecurityQuestion(securityAnswer)){
-                    errorMessage="Security answer is empty";
-                } else if(confirmPassword.isEmpty()){
-                    errorMessage="Confirm password is empty";
-                }else if (!credentialValidator.isValidEmailAddress(emailAddress)) {
-                    errorMessage="Email address is invalid";
-                } else if(!credentialValidator.isValidPassword(password)){
-                    errorMessage="Password is invalid";
-                } else if(!credentialValidator.isValidRole(role)){
-                    errorMessage="No role selected";
-                } else if(!credentialValidator.isValidName(firstName)){
-                    errorMessage="First name is invalid";
-                } else if(!credentialValidator.isValidName(lastName)){
-                    errorMessage="Last name is invalid";
-                } else if(!credentialValidator.confirmPasswordmatchesPassword(confirmPassword,password)){
-                    errorMessage="Confirm password and password doesn't match";
-                }
+                String errorMessage = inputValidationButton(emailAddress,password,firstName
+                ,lastName,securityQuestion,securityAnswer, confirmPassword,role);
                 setStatusMessage(errorMessage);
                 if (!errorMessage.isEmpty()) {
                     return;
