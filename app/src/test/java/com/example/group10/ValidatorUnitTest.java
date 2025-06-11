@@ -82,21 +82,31 @@ public class ValidatorUnitTest {
 
     @Test
     public void checkIfSecurityQuestionIsValid() {
-    assertTrue(validator.isValidSecurityQuestion("What city were you born in?"));
+        assertTrue(validator.isValidSecurityQuestion("What city were you born in?"));
     }
 
     @Test
     public void checkIfEmptySecurityQuestionIsNotValid() {
-    assertFalse(validator.isValidSecurityQuestion(""));
+        assertFalse(validator.isValidSecurityQuestion(""));
     }
 
     @Test
     public void checkIfSecurityAnswerIsValid() {
-    assertTrue(validator.isValidSecurityAnswer("Halifax"));
+        assertTrue(validator.isValidSecurityAnswer("Halifax"));
     }
 
     @Test
     public void checkIfEmptySecurityAnswerIsNotValid() {
-    assertFalse(validator.isValidSecurityAnswer(""));
+        assertFalse(validator.isValidSecurityAnswer(""));
+    }
+
+    @Test
+    public void checkIfPasswordAndConfirmPasswordDontMatch(){
+        assertFalse(validator.confirmPasswordmatchesPassword("Pass@1234","Pass@5678"));
+    }
+
+    @Test
+    public void checkIfPasswordAndConfirmPasswordMatch(){
+        assertTrue(validator.confirmPasswordmatchesPassword("Pass@1234","Pass@1234"));
     }
 }
