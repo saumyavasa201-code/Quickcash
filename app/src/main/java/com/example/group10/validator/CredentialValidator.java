@@ -86,4 +86,14 @@ public class CredentialValidator {
     public boolean isValidSecurityAnswer(String answer) {
         return answer != null && !answer.trim().isEmpty();
     }
+
+    /**
+     * Checks if confirm password matches password
+     * @param confirmPassword The entry for confirm password field
+     * @param password The entry for password field
+     * @return True if both matches else return false
+     */
+    public boolean confirmPasswordmatchesPassword(String confirmPassword, String password){
+        return confirmPassword.trim().equals(password.trim());
+    }
 }

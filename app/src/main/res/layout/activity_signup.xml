@@ -11,8 +11,8 @@
         android:id="@+id/signupTitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="145dp"
-        android:layout_marginTop="60dp"
+        android:layout_marginStart="144dp"
+        android:layout_marginTop="36dp"
         android:text="SIGN UP"
         android:textSize="24sp"
         app:layout_constraintStart_toStartOf="parent"
@@ -23,7 +23,7 @@
         android:layout_width="142dp"
         android:layout_height="60dp"
         android:layout_marginStart="52dp"
-        android:layout_marginTop="124dp"
+        android:layout_marginTop="88dp"
         android:ems="10"
         android:hint="First Name"
         android:inputType="text"
@@ -36,7 +36,7 @@
         android:layout_width="142dp"
         android:layout_height="60dp"
         android:layout_marginStart="16dp"
-        android:layout_marginTop="124dp"
+        android:layout_marginTop="88dp"
         android:ems="10"
         android:hint="Last Name"
         android:inputType="text"
@@ -125,11 +125,22 @@
         android:layout_width="300dp"
         android:layout_height="60dp"
         android:layout_marginStart="52dp"
-        android:layout_marginTop="256dp"
+        android:layout_marginTop="240dp"
         android:backgroundTint="@color/group10"
         android:text="Sign up"
         android:textSize="20sp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/confirmpasswordEditField" />
+
+    <TextView
+        android:id="@+id/statusLabel"
+        android:layout_width="300dp"
+        android:layout_height="32dp"
+        android:layout_marginStart="52dp"
+        android:text=""
+        android:textSize="16sp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/signupButton"></TextView>
+
 
 </androidx.constraintlayout.widget.ConstraintLayout>
