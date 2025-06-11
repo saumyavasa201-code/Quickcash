@@ -21,13 +21,12 @@ import com.google.firebase.database.ValueEventListener;
  */
 public class FirebaseService implements DatabaseService {
 
-    private String DB_URL="https://group10userdatabase-default-rtdb.firebaseio.com/";
     private FirebaseDatabase database;
     private final DatabaseReference databaseReference;
 
     public FirebaseService() {
-        //TODO: Replace URL with constant in resources
-        database= FirebaseDatabase.getInstance(DB_URL);
+        // Updated google-services.json, so no need for url anymore
+        database= FirebaseDatabase.getInstance();
         databaseReference = database.getReference("users");
     }
 
