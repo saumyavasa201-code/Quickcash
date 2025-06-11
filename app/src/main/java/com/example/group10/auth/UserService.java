@@ -4,6 +4,7 @@ import android.util.Log;
 
 import androidx.annotation.NonNull;
 
+import com.example.group10.R;
 import com.example.group10.models.Role;
 import com.example.group10.models.User;
 import com.example.group10.util.PasswordUtility;
@@ -18,15 +19,14 @@ import com.google.firebase.database.Query;
 import com.google.firebase.database.ValueEventListener;
 
 /**
- * An implementation of the DatabaseService that uses Firebase Realtime Database.
+ * An implementation of the IUserService that uses Firebase Realtime Database.
  */
-public class FirebaseService implements DatabaseService {
+public class UserService implements IUserService {
 
     private final FirebaseDatabase database;
     private final DatabaseReference databaseReference;
 
-
-    public FirebaseService() {
+    public UserService() {
         // Updated google-services.json, so no need for url anymore
         database= FirebaseDatabase.getInstance();
         databaseReference = database.getReference("users");

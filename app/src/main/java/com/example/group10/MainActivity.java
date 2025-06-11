@@ -1,12 +1,12 @@
 package com.example.group10;
 
+import androidx.annotation.VisibleForTesting;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -14,18 +14,21 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-import com.example.group10.auth.Authenticator;
-import com.example.group10.auth.DatabaseService;
-import com.example.group10.auth.FirebaseService;
-import com.example.group10.auth.FirebaseAuthenticator;
+import com.example.group10.auth.ILoginAuth;
+import com.example.group10.auth.IUserService;
+import com.example.group10.auth.UserService;
+import com.example.group10.auth.LoginAuthenticator;
 import com.example.group10.auth.OnAuthenticationCompleteListener;
 import com.example.group10.models.Role;
+import com.example.group10.validator.CredentialValidator;
 
 public class MainActivity extends AppCompatActivity {
 
-    private Authenticator authenticator;
+    private ILoginAuth authenticator;
     private EditText emailEditText;
     private EditText passwordEditText;
+    private TextView statusLabel;
+    private CredentialValidator validator;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -38,13 +41,15 @@ public class MainActivity extends AppCompatActivity {
             return insets;
         });
 
-        // NEW: Create the service first, then inject it into the authenticator
-        DatabaseService databaseService = new FirebaseService();
-        authenticator = new FirebaseAuthenticator(databaseService); // NEW WAY
+        // Create the user service, then inject it into the authenticator
+        IUserService userService = new UserService();
+        authenticator = new LoginAuthenticator(userService);
+        validator = new CredentialValidator();
 
         // Get references to the EditText views from the layout
         emailEditText = findViewById(R.id.emailEditField);
         passwordEditText = findViewById(R.id.passwordEditField);
+        statusLabel = findViewById(R.id.statusLabel);
 
         setupLoginButton();
         setupCreateAccountButton();
@@ -63,32 +68,41 @@ public class MainActivity extends AppCompatActivity {
                 String email = emailEditText.getText().toString().trim();
                 String password = passwordEditText.getText().toString().trim();
 
-                if (email.isEmpty() || password.isEmpty()) {
-                    Toast.makeText(MainActivity.this, "Email and password cannot be empty", Toast.LENGTH_SHORT).show();
+                if (email.isEmpty()) {
+                    statusLabel.setText(R.string.EMAIL_ADDRESS_EMPTY);
                     return;
                 }
 
-                Toast.makeText(MainActivity.this, "Logging in...", Toast.LENGTH_SHORT).show();
+                if (password.isEmpty()) {
+                    statusLabel.setText(R.string.PASSWORD_EMPTY);
+                    return;
+                }
+
+                if (!validator.isValidEmailAddress(email)) {
+                    statusLabel.setText(R.string.EMAIL_ADDRESS_INVALID);
+                    return;
+                }
 
                 authenticator.login(email, password, new OnAuthenticationCompleteListener() {
                     @Override
                     public void onSuccess(Role role) {
+                        statusLabel.setText("");
                         navigateToDashboard(role);
                     }
 
                     @Override
                     public void onEmailNotFound() {
-                        Toast.makeText(MainActivity.this, "Error: Email not found", Toast.LENGTH_LONG).show();
+                        statusLabel.setText(R.string.EMAIL_ADDRESS_NOT_FOUND);
                     }
 
                     @Override
                     public void onWrongPassword() {
-                        Toast.makeText(MainActivity.this, "Error: Incorrect password", Toast.LENGTH_LONG).show();
+                        statusLabel.setText(R.string.PASSWORD_INCORRECT);
                     }
 
                     @Override
                     public void onFailure(String errorMessage) {
-                        Toast.makeText(MainActivity.this, "Login Failed: " + errorMessage, Toast.LENGTH_LONG).show();
+                        statusLabel.setText("Login Failed: " + errorMessage);
                     }
                 });
             }
@@ -126,5 +140,14 @@ public class MainActivity extends AppCompatActivity {
                 MainActivity.this.startActivity(myIntent);
             }
         });
+    }
+
+    /**
+     * Injects a custom ILoginAuth implementation for testing purposes.
+     * @param authenticator The authenticator to use for this activity.
+     */
+    @VisibleForTesting
+    public void setAuthenticator(ILoginAuth authenticator) {
+        this.authenticator = authenticator;
     }
 }
