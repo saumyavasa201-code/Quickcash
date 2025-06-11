@@ -126,7 +126,7 @@
         android:layout_height="60dp"
         android:layout_marginStart="52dp"
         android:layout_marginTop="240dp"
-        android:backgroundTint="@color/group10"
+        android:backgroundTint="@color/primary"
         android:text="Sign up"
         android:textSize="20sp"
         app:layout_constraintStart_toStartOf="parent"

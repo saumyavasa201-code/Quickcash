@@ -101,7 +101,17 @@ public class SignupActivity extends AppCompatActivity {
      * @param role The role of the logged-in user, passed to the dashboard.
      */
     private void navigateToDashboard(Role role) {
-        Intent intent = new Intent(SignupActivity.this, DashboardActivity.class);
+        Class dashboard_class;
+        if(role == Role.EMPLOYEE){
+            dashboard_class = EmployeeDashboardActivity.class;
+        }
+        else if(role == Role.EMPLOYER) {
+            dashboard_class = EmployerDashboardActivity.class;
+        }
+        else{
+            return;
+        }
+        Intent intent = new Intent(SignupActivity.this, dashboard_class);
         intent.putExtra("USER_ROLE", role.name());
         startActivity(intent);
         finish();
