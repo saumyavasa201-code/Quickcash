@@ -1,20 +1,26 @@
 [versions]
+agp = "8.10.1"
+androidxJunit = "1.1.3"
+espressoCoreVersion = "3.4.0"
+junit = "4.13.2"
+junitVersion = "1.2.1"
+espressoCore = "3.6.1"
 # Core App & Plugin Versions
-agp = "8.7.2"
-appcompat = "1.7.0"
-activity = "1.9.2"
-constraintlayout = "2.1.4"
+appcompat = "1.7.1"
+activity = "1.10.1"
+constraintlayout = "2.2.1"
 material = "1.12.0"
 googleGmsGoogleServices = "4.4.2"
 firebaseDatabase = "21.0.0"
+firebaseAuth = "23.2.1"
 
 # Testing Versions
-junit = "4.13.2"
 junitKtx = "1.2.1"
-androidxTest = "1.6.1"
+androidxTest = "1.6.2"
 espresso = "3.6.1"
 mockito = "5.12.0"
 uiautomator = "2.3.0"
+volley = "1.2.1"
 
 [libraries]
 # Core App Libraries
@@ -23,6 +29,7 @@ activity = { group = "androidx.activity", name = "activity", version.ref = "acti
 constraintlayout = { group = "androidx.constraintlayout", name = "constraintlayout", version.ref = "constraintlayout" }
 material = { group = "com.google.android.material", name = "material", version.ref = "material" }
 firebase-database = { group = "com.google.firebase", name = "firebase-database", version.ref = "firebaseDatabase" }
+firebase-auth = { group = "com.google.firebase", name = "firebase-auth", version.ref = "firebaseAuth" }
 
 # Unit Testing Libraries
 junit = { group = "junit", name = "junit", version.ref = "junit" }
@@ -35,6 +42,7 @@ androidx-test-rules = { group = "androidx.test", name = "rules", version.ref = "
 espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espresso" }
 mockito-android = { group = "org.mockito", name = "mockito-android", version.ref = "mockito" }
 uiautomator = { module = "androidx.test.uiautomator:uiautomator", version.ref = "uiautomator" }
+volley = { group = "com.android.volley", name = "volley", version.ref = "volley" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

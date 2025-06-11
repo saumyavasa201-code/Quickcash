@@ -16,10 +16,9 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-import com.example.group10.auth.Authenticator;
-import com.example.group10.auth.DatabaseService;
-import com.example.group10.auth.FirebaseService;
-import com.example.group10.auth.FirebaseAuthenticator;
+import com.android.volley.toolbox.Authenticator;
+import com.example.group10.auth.IUserService;
+import com.example.group10.auth.UserService;
 import com.example.group10.auth.OnAuthenticationCompleteListener;
 import com.example.group10.models.Role;
 import com.example.group10.validator.CredentialValidator;
@@ -27,7 +26,7 @@ import com.example.group10.validator.CredentialValidator;
 public class SignupActivity extends AppCompatActivity {
 
     CredentialValidator credentialValidator=new CredentialValidator();
-    FirebaseService firebaseService;
+    UserService firebaseService;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -39,7 +38,7 @@ public class SignupActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
-        firebaseService=new FirebaseService();
+        firebaseService=new UserService();
         this.loadRoleSpinner();
         this.setupSignupButton();
     }
