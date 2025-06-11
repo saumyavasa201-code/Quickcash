@@ -6,6 +6,7 @@ import androidx.annotation.NonNull;
 
 import com.example.group10.models.Role;
 import com.example.group10.models.User;
+import com.example.group10.util.PasswordUtility;
 import com.google.android.gms.tasks.OnCompleteListener;
 import com.google.firebase.auth.AuthResult;
 import com.google.firebase.auth.FirebaseAuth;
@@ -21,8 +22,9 @@ import com.google.firebase.database.ValueEventListener;
  */
 public class FirebaseService implements DatabaseService {
 
-    private FirebaseDatabase database;
+    private final FirebaseDatabase database;
     private final DatabaseReference databaseReference;
+
 
     public FirebaseService() {
         // Updated google-services.json, so no need for url anymore
@@ -65,8 +67,9 @@ public class FirebaseService implements DatabaseService {
                              String securityQuestion, String securityAnswer, Role role) {
 
         String userId = email.replace(".", "_"); // Firebase doesn’t like dots in keys
+        String hashedPassword= PasswordUtility.makeHash(password);
 
-        User user = new User(firstName, lastName, email, password, securityQuestion, securityAnswer, role);
+        User user = new User(firstName, lastName, email, hashedPassword, securityQuestion, securityAnswer, role);
         databaseReference.child(userId).setValue(user)
                 .addOnSuccessListener(aVoid -> {
                     Log.d("CUSTOM_AUTH", "User registered successfully.");
