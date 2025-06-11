@@ -103,6 +103,28 @@ public class UIAutomatorTest {
     }
 
     @Test
+    public void checkIfMovedFromResetPasswordP1ToResetPasswordP2() throws UiObjectNotFoundException {
+        ActivityScenario.launch(PasswordReset.class);
+        UiObject emailBox = device.findObject(new UiSelector().text("Email"));
+        emailBox.setText("test@example.com");
+        UiObject resetPasswordButton = device.findObject(new UiSelector().text("Next"));
+        resetPasswordButton.clickAndWaitForNewWindow();
+        UiObject resetPasswordLabel = device.findObject(new UiSelector().textContains("Answer security question"));
+        assertTrue(resetPasswordLabel.exists());
+    }
+
+    @Test
+    public void checkIfMovedFromResetPasswordP2ToResetPasswordP3() throws UiObjectNotFoundException {
+        ActivityScenario.launch(PasswordResetP2.class);
+        UiObject answerBox = device.findObject(new UiSelector().text("Answer"));
+        answerBox.setText("Valid answer");
+        UiObject resetPasswordButton = device.findObject(new UiSelector().text("Next"));
+        resetPasswordButton.clickAndWaitForNewWindow();
+        UiObject resetPasswordLabel = device.findObject(new UiSelector().textContains("Enter a new password below"));
+        assertTrue(resetPasswordLabel.exists());
+    }
+
+    @Test
     public void checkIfMovedFromLoginToCreateAccount() throws UiObjectNotFoundException {
         UiObject createAccountButton = device.findObject(new UiSelector().text("Create Account"));
         createAccountButton.clickAndWaitForNewWindow();

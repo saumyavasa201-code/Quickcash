@@ -40,7 +40,8 @@
         </activity>
         <activity
             android:name=".FirebaseDemo"
-            android:exported="false"></activity>
+            android:exported="false">
+        </activity>
     </application>
 
 </manifest>
