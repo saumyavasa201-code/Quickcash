@@ -35,6 +35,10 @@ public class SignupActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+        this.loadRoleSpinner();
+    }
+
+    public void loadRoleSpinner(){
         Spinner roleSpinner=(Spinner) findViewById(R.id.roleSpinner);
         //Create ArrayAdapter using string array and default spinner layout
         ArrayAdapter<CharSequence> roleAdapter=ArrayAdapter.createFromResource(this,R.array.rolesList, android.R.layout.simple_spinner_item);

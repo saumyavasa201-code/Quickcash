@@ -11,8 +11,8 @@
         android:id="@+id/signupTitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="144dp"
-        android:layout_marginTop="68dp"
+        android:layout_marginStart="145dp"
+        android:layout_marginTop="60dp"
         android:text="SIGN UP"
         android:textSize="24sp"
         app:layout_constraintStart_toStartOf="parent"
@@ -23,7 +23,7 @@
         android:layout_width="142dp"
         android:layout_height="60dp"
         android:layout_marginStart="52dp"
-        android:layout_marginTop="136dp"
+        android:layout_marginTop="124dp"
         android:ems="10"
         android:hint="First Name"
         android:inputType="text"
@@ -36,7 +36,7 @@
         android:layout_width="142dp"
         android:layout_height="60dp"
         android:layout_marginStart="16dp"
-        android:layout_marginTop="136dp"
+        android:layout_marginTop="124dp"
         android:ems="10"
         android:hint="Last Name"
         android:inputType="text"
@@ -83,23 +83,49 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/passwordEditField" />
 
+    <EditText
+        android:id="@+id/securityQuestionEditField"
+        android:layout_width="300dp"
+        android:layout_height="60dp"
+        android:layout_marginStart="52dp"
+        android:layout_marginTop="16dp"
+        android:ems="10"
+        android:hint="Security question for password retrieval"
+        android:inputType="text"
+        android:textSize="16sp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/confirmpasswordEditField" />
+
+    <EditText
+        android:id="@+id/securityAnswerEditField"
+        android:layout_width="300dp"
+        android:layout_height="60dp"
+        android:layout_marginStart="52dp"
+        android:layout_marginTop="16dp"
+        android:ems="10"
+        android:hint="Security question's answer "
+        android:inputType="text"
+        android:textSize="16sp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/securityQuestionEditField" />
+
+
     <Spinner
         android:id="@+id/roleSpinner"
         android:layout_width="300dp"
         android:layout_height="55dp"
-        android:layout_marginStart="55dp"
+        android:layout_marginStart="52dp"
         android:layout_marginTop="20dp"
         android:dropDownWidth="200dp"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/confirmpasswordEditField"></Spinner>
-
+        app:layout_constraintTop_toBottomOf="@id/securityAnswerEditField"></Spinner>
 
     <Button
         android:id="@+id/signupButton"
         android:layout_width="300dp"
         android:layout_height="60dp"
         android:layout_marginStart="52dp"
-        android:layout_marginTop="116dp"
+        android:layout_marginTop="256dp"
         android:backgroundTint="@color/group10"
         android:text="Sign up"
         android:textSize="20sp"
