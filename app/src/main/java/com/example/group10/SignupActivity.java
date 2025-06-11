@@ -154,7 +154,7 @@ public class SignupActivity extends AppCompatActivity {
                     return;
                 }
                 Role roleObject= Role.valueOf(getRole().toUpperCase());
-                //firebaseService.registerUser(firstName,lastName,emailAddress,password,securityQuestion,securityAnswer,roleObject);
+                firebaseService.registerUser(firstName,lastName,emailAddress,password,securityQuestion,securityAnswer,roleObject);
                 navigateToDashboard(roleObject);
             }
         });

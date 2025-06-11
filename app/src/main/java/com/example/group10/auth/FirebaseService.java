@@ -1,8 +1,14 @@
 package com.example.group10.auth;
 
+import android.util.Log;
+
 import androidx.annotation.NonNull;
 
+import com.example.group10.models.Role;
 import com.example.group10.models.User;
+import com.google.android.gms.tasks.OnCompleteListener;
+import com.google.firebase.auth.AuthResult;
+import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
@@ -15,11 +21,13 @@ import com.google.firebase.database.ValueEventListener;
  */
 public class FirebaseService implements DatabaseService {
 
+    private String DB_URL="https://group10userdatabase-default-rtdb.firebaseio.com/";
+    private FirebaseDatabase database;
     private final DatabaseReference databaseReference;
 
     public FirebaseService() {
         //TODO: Replace URL with constant in resources
-        FirebaseDatabase database = FirebaseDatabase.getInstance("https://group10userdatabase-default-rtdb.firebaseio.com");
+        database= FirebaseDatabase.getInstance(DB_URL);
         databaseReference = database.getReference("users");
     }
 
@@ -53,4 +61,20 @@ public class FirebaseService implements DatabaseService {
             }
         });
     }
+    //Create a new user in database reference "users"
+    public void registerUser(String firstName, String lastName, String email, String password,
+                             String securityQuestion, String securityAnswer, Role role) {
+
+        String userId = email.replace(".", "_"); // Firebase doesn’t like dots in keys
+
+        User user = new User(firstName, lastName, email, password, securityQuestion, securityAnswer, role);
+        databaseReference.child(userId).setValue(user)
+                .addOnSuccessListener(aVoid -> {
+                    Log.d("CUSTOM_AUTH", "User registered successfully.");
+                })
+                .addOnFailureListener(e -> {
+                    Log.e("CUSTOM_AUTH", "User registration failed.", e);
+                });
+    }
+
 }
