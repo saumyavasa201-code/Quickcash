@@ -2,7 +2,6 @@ package com.example.group10.auth;
 
 import androidx.annotation.NonNull;
 
-import com.example.group10.R;
 import com.example.group10.models.User;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
@@ -53,5 +52,52 @@ public class UserService implements IUserService {
                 listener.onError(error.getMessage());
             }
         });
+    }
+
+    @Override
+    public void checkIfEmailExists(String sanitizedEmail, OnResultListener listener) {
+        // Check if a user node exists for the given sanitized email
+        databaseReference.child(sanitizedEmail).addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                // Pass true if user exists, false otherwise
+                listener.onSuccess(snapshot.exists());
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+                // Handle potential errors from Firebase
+                listener.onFailure(error.getMessage());
+            }
+        });
+    }
+
+    @Override
+    public void verifySecurityAnswer(String sanitizedEmail, String answer, OnResultListener listener) {
+        // Retrieve and compare the stored security answer
+        databaseReference.child(sanitizedEmail).child("securityAnswer").addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                // Check if the given answer matches the stored one
+                boolean isCorrect = answer.equals(snapshot.getValue(String.class));
+                listener.onSuccess(isCorrect);
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+                // Handle Firebase read error
+                listener.onFailure(error.getMessage());
+            }
+        });
+    }
+
+    @Override
+    public void updatePassword(String sanitizedEmail, String newPassword, OnResultListener listener) {
+        // Attempt to update the user password in the database
+        databaseReference.child(sanitizedEmail).child("password").setValue(newPassword)
+                // Notify success
+                .addOnSuccessListener(aVoid -> listener.onSuccess(true))
+                // Notify failure
+                .addOnFailureListener(e -> listener.onFailure(e.getMessage()));
     }
 }

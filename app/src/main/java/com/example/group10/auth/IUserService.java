@@ -23,4 +23,37 @@ public interface IUserService {
      * @param listener The listener to be notified of the result.
      */
     void findUserByEmail(String email, OnUserFetchedListener listener);
+
+    /**
+     * Checks if user specified email exists in database.
+     * @param sanitizedEmail The email to search for in database.
+     * @param listener The listener to be notified of the result.
+     */
+    void checkIfEmailExists(String sanitizedEmail, OnResultListener listener);
+
+    /**
+     * Verifies that the security question was answered correctly.
+     * @param sanitizedEmail The email to search for in database.
+     * @param listener The listener to be notified of the result.
+     */
+    void verifySecurityAnswer(String sanitizedEmail, String answer, OnResultListener listener);
+
+    /**
+     * Updates user password given a new password.
+     * @param sanitizedEmail The email to search for in database.
+     * @param newPassword The new password to override the current password.
+     * @param listener The listener to be notified of the result.
+     */
+    void updatePassword(String sanitizedEmail, String newPassword, OnResultListener listener);
+
+    /**
+     * Callback interface for reporting the results of operations.
+     * onSuccess is called with a boolean result if the operation succeeds.
+     * onFailure is called with an error message if the operation fails.
+     */
+    interface OnResultListener {
+        void onSuccess(boolean result);
+
+        void onFailure(String error);
+    }
 }
