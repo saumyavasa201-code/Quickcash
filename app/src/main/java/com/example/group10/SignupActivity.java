@@ -43,6 +43,9 @@ public class SignupActivity extends AppCompatActivity {
         this.setupSignupButton();
     }
 
+    /**
+     * Load role spinner from rolesList array in values
+     */
     public void loadRoleSpinner(){
         Spinner roleSpinner=(Spinner) findViewById(R.id.roleSpinner);
         //Create ArrayAdapter using string array and default spinner layout
@@ -51,46 +54,74 @@ public class SignupActivity extends AppCompatActivity {
         roleSpinner.setAdapter(roleAdapter);
     }
 
+    /**
+     * @return Email address input as a trimmed string.
+     */
     protected String getEmailAddress() {
         EditText emailBox = findViewById(R.id.emailEditField);
         return emailBox.getText().toString().trim();
     }
 
+    /**
+     * @return Password input as a trimmed string.
+     */
     protected String getPassword() {
         EditText passwordBox = findViewById(R.id.passwordEditField);
         return passwordBox.getText().toString().trim();
     }
 
+    /**
+     * @return Confirm password input as a trimmed string.
+     */
     protected String getConfirmPassword() {
         EditText confirmPasswordBox = findViewById(R.id.confirmpasswordEditField);
         return confirmPasswordBox.getText().toString().trim();
     }
 
+    /**
+     * @return Selected role from the role spinner as a trimmed string.
+     */
     protected String getRole() {
         Spinner roleSpinner = findViewById(R.id.roleSpinner);
         return roleSpinner.getSelectedItem().toString().trim();
     }
 
+    /**
+     * @return First name input as a trimmed string.
+     */
     protected String getFirstName(){
         EditText firstName = findViewById(R.id.firstnameEditField);
         return firstName.getText().toString().trim();
     }
 
+    /**
+     * @return Last name input as a trimmed string.
+     */
     protected String getLastName(){
         EditText lastName = findViewById(R.id.lastnameEditField);
         return lastName.getText().toString().trim();
     }
 
+    /**
+     * @return Security question input as a trimmed string.
+     */
     protected String getSecurityQuestion(){
         EditText securityQuestion = findViewById(R.id.securityQuestionEditField);
         return securityQuestion.getText().toString().trim();
     }
 
+    /**
+     * @return Security answer input as a trimmed string.
+     */
     protected String getSecurityAnswer(){
         EditText securityAnswer= findViewById(R.id.securityAnswerEditField);
         return securityAnswer.getText().toString().trim();
     }
 
+    /**
+     * Sets a message on the status label TextView.
+     * @param message Status message to be displayed.
+     */
     protected void setStatusMessage(String message) {
         TextView statusLabel = findViewById(R.id.statusLabel);
         statusLabel.setText(message.trim());
@@ -117,41 +148,147 @@ public class SignupActivity extends AppCompatActivity {
         finish();
     }
 
-    private String inputValidationButton(String emailAddress, String password,
-                                         String firstName, String lastName,
-                                         String securityQuestion, String securityAnswer,
-                                         String confirmPassword, String role){
+    /**
+     * Validates first name and last name fields.
+     *
+     * @param firstName User's first name.
+     * @param lastName  User's last name.
+     * @return Error message string, empty if no error.
+     */
+    private String validateName(String firstName, String lastName){
         String errorMessage="";
-        if(emailAddress.isEmpty()){
-            errorMessage="Email address is empty";
-        } else if(password.isEmpty()){
-            errorMessage="Password is empty";
-        } else if(firstName.isEmpty()){
+        if(firstName.isEmpty()){
             errorMessage="First name is empty";
         } else if(lastName.isEmpty()){
             errorMessage="Last name is empty";
-        } else if(!credentialValidator.isValidSecurityQuestion(securityQuestion)){
-            errorMessage="Security question is empty";
-        } else if(!credentialValidator.isValidSecurityAnswer(securityAnswer)){
-            errorMessage="Security answer is empty";
-        } else if(confirmPassword.isEmpty()){
-            errorMessage="Confirm password is empty";
-        }else if (!credentialValidator.isValidEmailAddress(emailAddress)) {
-            errorMessage="Email address is invalid";
-        } else if(!credentialValidator.isValidPassword(password)){
-            errorMessage="Password is invalid";
-        } else if(!credentialValidator.isValidRole(role)){
-            errorMessage="No role selected";
         } else if(!credentialValidator.isValidName(firstName)){
             errorMessage="First name is invalid";
         } else if(!credentialValidator.isValidName(lastName)){
             errorMessage="Last name is invalid";
+        }
+        return errorMessage;
+    }
+
+    /**
+     * Validates the email address field.
+     *
+     * @param emailAddress User's email address.
+     * @return Error message string, empty if no error.
+     */
+    private String validateEMail(String emailAddress){
+        String errorMessage="";
+        if(emailAddress.isEmpty()){
+            errorMessage="Email address is empty";
+        } else if (!credentialValidator.isValidEmailAddress(emailAddress)) {
+            errorMessage="Email address is invalid";
+        }
+        return errorMessage;
+    }
+
+    /**
+     * Validates the password field.
+     *
+     * @param password User's password.
+     * @return Error message string, empty if no error.
+     */
+    private String validatePassword(String password){
+        String errorMessage="";
+        if(password.isEmpty()){
+            errorMessage="Password is empty";
+        } else if(!credentialValidator.isValidPassword(password)){
+            errorMessage="Password is invalid";
+        }
+        return errorMessage;
+    }
+
+    /**
+     * Validates the selected role.
+     *
+     * @param role User-selected role.
+     * @return Error message string, empty if no error.
+     */
+    private String validateRole(String role){
+        String errorMessage="";
+        if(!credentialValidator.isValidRole(role)){
+            errorMessage="No role selected";
+        }
+        return errorMessage;
+    }
+
+    /**
+     * Validates confirm password against original password.
+     *
+     * @param confirmPassword User's confirm password.
+     * @param password        User's original password.
+     * @return Error message string, empty if no error.
+     */
+    private String validateConfirmPassword(String confirmPassword, String password){
+        String errorMessage="";
+        if(confirmPassword.isEmpty()){
+            errorMessage="Confirm password is empty";
         } else if(!credentialValidator.confirmPasswordmatchesPassword(confirmPassword,password)){
             errorMessage="Confirm password and password doesn't match";
         }
         return errorMessage;
     }
 
+    /**
+     * Validates security question and answer fields.
+     *
+     * @param securityQuestion User's security question.
+     * @param securityAnswer   User's security answer.
+     * @return Error message string, empty if no error.
+     */
+    private String validateSecurityInformation(String securityQuestion, String securityAnswer){
+        String errorMessage="";
+        if(!credentialValidator.isValidSecurityQuestion(securityQuestion)){
+            errorMessage="Security question is empty";
+        } else if(!credentialValidator.isValidSecurityAnswer(securityAnswer)){
+            errorMessage="Security answer is empty";
+        }
+        return errorMessage;
+    }
+
+    /**
+     * Performs input validation for all form fields.
+     *
+     * @param emailAddress     User's email.
+     * @param password         User's password.
+     * @param firstName        User's first name.
+     * @param lastName         User's last name.
+     * @param securityQuestion User's security question.
+     * @param securityAnswer   User's security answer.
+     * @param confirmPassword  User's confirmed password.
+     * @param role             User's selected role.
+     * @return Error message string, empty if all fields are valid.
+     */
+    private String inputValidationButton(String emailAddress, String password,
+                                         String firstName, String lastName,
+                                         String securityQuestion, String securityAnswer,
+                                         String confirmPassword, String role){
+        String errorMessage="";
+        errorMessage = validateEMail(emailAddress);
+        if (!errorMessage.isEmpty()) return errorMessage;
+
+        errorMessage = validatePassword(password);
+        if (!errorMessage.isEmpty()) return errorMessage;
+
+        errorMessage = validateName(firstName, lastName);
+        if (!errorMessage.isEmpty()) return errorMessage;
+
+        errorMessage = validateSecurityInformation(securityQuestion, securityAnswer);
+        if (!errorMessage.isEmpty()) return errorMessage;
+
+        errorMessage = validateConfirmPassword(confirmPassword, password);
+        if (!errorMessage.isEmpty()) return errorMessage;
+
+        errorMessage = validateRole(role);
+        return errorMessage;
+    }
+
+    /**
+     * Sets up the signup button click listener to perform validation and register the user.
+     */
     public void setupSignupButton() {
         Button signupButton = findViewById(R.id.signupButton);
         signupButton.setOnClickListener(new View.OnClickListener() {
