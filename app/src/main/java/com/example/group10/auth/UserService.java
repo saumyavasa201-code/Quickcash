@@ -1,9 +1,16 @@
 package com.example.group10.auth;
 
+import android.util.Log;
+
 import androidx.annotation.NonNull;
 
 import com.example.group10.R;
+import com.example.group10.models.Role;
 import com.example.group10.models.User;
+import com.example.group10.util.PasswordUtility;
+import com.google.android.gms.tasks.OnCompleteListener;
+import com.google.firebase.auth.AuthResult;
+import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
@@ -16,11 +23,12 @@ import com.google.firebase.database.ValueEventListener;
  */
 public class UserService implements IUserService {
 
+    private final FirebaseDatabase database;
     private final DatabaseReference databaseReference;
 
     public UserService() {
-        //TODO: Convert firebase url to string. (Throwing errors when I attempt to do this)
-        FirebaseDatabase database = FirebaseDatabase.getInstance("https://group10userdatabase-default-rtdb.firebaseio.com");
+        // Updated google-services.json, so no need for url anymore
+        database= FirebaseDatabase.getInstance();
         databaseReference = database.getReference("users");
     }
 
@@ -54,4 +62,21 @@ public class UserService implements IUserService {
             }
         });
     }
+    // Create a new user in database reference "users"
+    public void registerUser(String firstName, String lastName, String email, String password,
+                             String securityQuestion, String securityAnswer, Role role) {
+
+        String userId = email.replace(".", "_"); // Firebase doesn’t like dots in keys
+        String hashedPassword= PasswordUtility.makeHash(password);
+
+        User user = new User(firstName, lastName, email, hashedPassword, securityQuestion, securityAnswer, role);
+        databaseReference.child(userId).setValue(user)
+                .addOnSuccessListener(aVoid -> {
+                    Log.d("CUSTOM_AUTH", "User registered successfully.");
+                })
+                .addOnFailureListener(e -> {
+                    Log.e("CUSTOM_AUTH", "User registration failed.", e);
+                });
+    }
+
 }

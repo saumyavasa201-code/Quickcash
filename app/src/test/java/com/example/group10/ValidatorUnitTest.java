@@ -66,4 +66,47 @@ public class ValidatorUnitTest {
     public void checkIfRoleIsNotValid() {
         assertFalse(validator.isValidRole("Select your role"));
     }
+
+    //Signup validator tests
+    @Test
+    public void checkIfNameIsValid(){ assertTrue(validator.isValidName("Saumya"));}
+
+    @Test
+    public void checkIfEmptyNameIsNotValid(){assertFalse(validator.isValidName("     "));}
+
+    @Test
+    public void checkIfNameWithLeadingCharacterIsNotValid(){assertFalse(validator.isValidName("!Saumya"));}
+
+    @Test
+    public void checkIfNameWithInvalidCharacterIsNotValid(){assertFalse(validator.isValidName("Sau!mya"));}
+
+    @Test
+    public void checkIfSecurityQuestionIsValid() {
+        assertTrue(validator.isValidSecurityQuestion("What city were you born in?"));
+    }
+
+    @Test
+    public void checkIfEmptySecurityQuestionIsNotValid() {
+        assertFalse(validator.isValidSecurityQuestion(""));
+    }
+
+    @Test
+    public void checkIfSecurityAnswerIsValid() {
+        assertTrue(validator.isValidSecurityAnswer("Halifax"));
+    }
+
+    @Test
+    public void checkIfEmptySecurityAnswerIsNotValid() {
+        assertFalse(validator.isValidSecurityAnswer(""));
+    }
+
+    @Test
+    public void checkIfPasswordAndConfirmPasswordDontMatch(){
+        assertFalse(validator.confirmPasswordmatchesPassword("Pass@1234","Pass@5678"));
+    }
+
+    @Test
+    public void checkIfPasswordAndConfirmPasswordMatch(){
+        assertTrue(validator.confirmPasswordmatchesPassword("Pass@1234","Pass@1234"));
+    }
 }
