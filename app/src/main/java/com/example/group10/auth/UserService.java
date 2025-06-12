@@ -73,6 +73,31 @@ public class UserService implements IUserService {
     }
 
     @Override
+    public void getSecurityQuestion(String sanitizedEmail, OnStringResultListener listener) {
+        // Access the user security question in the database
+        databaseReference.child("users").child(sanitizedEmail).child("securityQuestion")
+            .addListenerForSingleValueEvent(new ValueEventListener() {
+                @Override
+                public void onDataChange(@NonNull DataSnapshot snapshot) {
+                    if (snapshot.exists()) {
+                        // If found, return the security question
+                        String question = snapshot.getValue(String.class);
+                        listener.onSuccess(question != null ? question : "Security question not found.");
+                    } else {
+                        // If not found, report failure
+                        listener.onFailure("Security question not found.");
+                    }
+                }
+
+                @Override
+                public void onCancelled(@NonNull DatabaseError error) {
+                    // Handle database read failure
+                    listener.onFailure("Database error: " + error.getMessage());
+                }
+            });
+    }
+
+    @Override
     public void verifySecurityAnswer(String sanitizedEmail, String answer, OnResultListener listener) {
         // Retrieve and compare the stored security answer
         databaseReference.child(sanitizedEmail).child("securityAnswer").addListenerForSingleValueEvent(new ValueEventListener() {

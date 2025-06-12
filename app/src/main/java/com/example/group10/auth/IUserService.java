@@ -32,6 +32,23 @@ public interface IUserService {
     void checkIfEmailExists(String sanitizedEmail, OnResultListener listener);
 
     /**
+     * Ensures that the security question was retrieved correctly.
+     * @param sanitizedEmail The email to search for in database.
+     * @param listener The listener to be notified of the result.
+     */
+    void getSecurityQuestion(String sanitizedEmail, OnStringResultListener listener);
+
+    /**
+     * Callback interface for reporting the results of operations.
+     * onSuccess is called with a string result on success (storing security question).
+     * onFailure is called with an error message if the operation fails.
+     */
+    interface OnStringResultListener {
+        void onSuccess(String question);
+        void onFailure(String error);
+    }
+
+    /**
      * Verifies that the security question was answered correctly.
      * @param sanitizedEmail The email to search for in database.
      * @param listener The listener to be notified of the result.

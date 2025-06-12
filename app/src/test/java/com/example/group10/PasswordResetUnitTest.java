@@ -77,6 +77,63 @@ public class PasswordResetUnitTest {
     }
 
     /**
+     * Test Case: Successfully fetch security question for a user.
+     */
+    @Test
+    public void checkIfSecurityQuestionIsRetrievedSuccessfully() {
+        String email = "test_email_com";
+        String expectedQuestion = "Name of your first pet?";
+
+        // Mock the getSecurityQuestion method
+        doAnswer(invocation -> {
+            IUserService.OnStringResultListener listener = invocation.getArgument(1);
+            listener.onSuccess(expectedQuestion); // Simulate question found
+            return null;
+        }).when(mockRepository).getSecurityQuestion(eq(email), any());
+
+        // Simulate the usage of getSecurityQuestion
+        mockRepository.getSecurityQuestion(email, new IUserService.OnStringResultListener() {
+            @Override
+            public void onSuccess(String question) {
+                assertEquals(expectedQuestion, question);
+            }
+
+            @Override
+            public void onFailure(String error) {
+                fail("Should not fail when question is found");
+            }
+        });
+    }
+
+    /**
+     * Test Case: User exists but has no security question stored.
+     */
+    @Test
+    public void checkIfSecurityQuestionFailsToRetrieve() {
+        String email = "existing_user_no_question";
+
+        // Simulate missing security question for a valid user
+        doAnswer(invocation -> {
+            IUserService.OnStringResultListener listener = invocation.getArgument(1);
+            listener.onFailure("Security question not found"); // Simulate question not found
+            return null;
+        }).when(mockRepository).getSecurityQuestion(eq(email), any());
+
+        // Call the method under test
+        mockRepository.getSecurityQuestion(email, new IUserService.OnStringResultListener() {
+            @Override
+            public void onSuccess(String question) {
+                fail("Should not succeed when security question is missing");
+            }
+
+            @Override
+            public void onFailure(String error) {
+                assertEquals("Security question not found", error);
+            }
+        });
+    }
+
+    /**
      * Test Case: A user provides the correct answer to their security question.
      */
     @Test
