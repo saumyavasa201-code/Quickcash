@@ -132,7 +132,7 @@ public class SignupActivity extends AppCompatActivity {
             errorMessage="Last name is empty";
         } else if(!credentialValidator.isValidSecurityQuestion(securityQuestion)){
             errorMessage="Security question is empty";
-        } else if(!credentialValidator.isValidSecurityQuestion(securityAnswer)){
+        } else if(!credentialValidator.isValidSecurityAnswer(securityAnswer)){
             errorMessage="Security answer is empty";
         } else if(confirmPassword.isEmpty()){
             errorMessage="Confirm password is empty";
