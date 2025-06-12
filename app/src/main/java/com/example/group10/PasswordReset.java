@@ -8,15 +8,23 @@ import android.widget.EditText;
 import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.database.DataSnapshot;
+import com.google.firebase.database.ValueEventListener;
+import com.google.firebase.database.DatabaseError;
+
 import com.example.group10.validator.CredentialValidator;
 
 public class PasswordReset extends AppCompatActivity implements View.OnClickListener {
 
+    private DatabaseReference database;
     CredentialValidator validator;
 
     @Override
@@ -29,10 +37,11 @@ public class PasswordReset extends AppCompatActivity implements View.OnClickList
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
-        this.setupNextPageButton();
         validator = new CredentialValidator();
-
+        this.setupNextPageButton();
         setupBackButton();
+
+        database = FirebaseDatabase.getInstance().getReference("users");
     }
 
     public void setupNextPageButton() {
@@ -50,19 +59,37 @@ public class PasswordReset extends AppCompatActivity implements View.OnClickList
         statusLabel.setText(message.trim());
     }
 
-    protected void moveToNextPage() {
+    private void checkIfEmailExists(String emailAddress) {
+        String sanitizedEmail = emailAddress.replace(".", "_");
+
+        database.child(sanitizedEmail).addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
+                if (dataSnapshot.exists()) {
+                    moveToNextPage(sanitizedEmail);
+                } else {
+                    setStatusMessage("Email does not exist");
+                }
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError databaseError) {
+                setStatusMessage("Database error: " + databaseError.getMessage());
+            }
+        });
+    }
+
+    protected void moveToNextPage(String sanitizedEmail) {
         Intent intent = new Intent(PasswordReset.this, PasswordResetP2.class);
+        intent.putExtra("sanitizedEmail", sanitizedEmail);
         startActivity(intent);
     }
 
     public void setupBackButton() {
         TextView backButton = findViewById(R.id.backButtonPasswordResetP1);
-        backButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent myIntent = new Intent(PasswordReset.this, MainActivity.class);
-                PasswordReset.this.startActivity(myIntent);
-            }
+        backButton.setOnClickListener(v -> {
+            Intent myIntent = new Intent(PasswordReset.this, MainActivity.class);
+            PasswordReset.this.startActivity(myIntent);
         });
     }
 
@@ -83,8 +110,7 @@ public class PasswordReset extends AppCompatActivity implements View.OnClickList
         setStatusMessage(errorMessage);
 
         if (errorMessage.isEmpty()) {
-            // small delay to test if error message is empty before moving to next page
-            view.postDelayed(this::moveToNextPage, 500);
+            checkIfEmailExists(emailAddress);
         }
     }
 }

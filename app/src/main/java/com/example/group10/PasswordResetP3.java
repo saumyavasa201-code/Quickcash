@@ -14,11 +14,16 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.FirebaseDatabase;
+
 import com.example.group10.validator.CredentialValidator;
 
 public class PasswordResetP3 extends AppCompatActivity implements View.OnClickListener {
 
     CredentialValidator validator;
+    private DatabaseReference database;
+    private String sanitizedEmail;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -30,10 +35,12 @@ public class PasswordResetP3 extends AppCompatActivity implements View.OnClickLi
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
-        this.setupResetPasswordButton();
         validator = new CredentialValidator();
-
+        this.setupResetPasswordButton();
         setupBackButton();
+
+        database = FirebaseDatabase.getInstance().getReference("users");
+        sanitizedEmail = getIntent().getStringExtra("sanitizedEmail");
     }
 
     public void setupResetPasswordButton() {
@@ -56,20 +63,27 @@ public class PasswordResetP3 extends AppCompatActivity implements View.OnClickLi
         statusLabel.setText(message.trim());
     }
 
-    protected void resetPasswordButton() {
-        // TODO: Handle resetting user password in database
-        Intent intent = new Intent(PasswordResetP3.this, MainActivity.class);
-        startActivity(intent);
+    protected void resetPasswordInDatabase(String newPassword) {
+        if (sanitizedEmail == null || sanitizedEmail.isEmpty()) {
+            setStatusMessage("Error: user reference not found");
+            return;
+        }
+
+        database.child(sanitizedEmail).child("password").setValue(newPassword)
+            .addOnSuccessListener(aVoid -> {
+                Toast.makeText(this, "Password successfully changed", Toast.LENGTH_LONG).show();
+                Intent intent = new Intent(PasswordResetP3.this, MainActivity.class);
+                startActivity(intent);
+                finish();
+            })
+            .addOnFailureListener(e -> setStatusMessage("Failed to update password: " + e.getMessage()));
     }
 
     public void setupBackButton() {
         TextView backButton = findViewById(R.id.backButtonPasswordResetP3);
-        backButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent myIntent = new Intent(PasswordResetP3.this, MainActivity.class);
-                PasswordResetP3.this.startActivity(myIntent);
-            }
+        backButton.setOnClickListener(v -> {
+            Intent myIntent = new Intent(PasswordResetP3.this, MainActivity.class);
+            PasswordResetP3.this.startActivity(myIntent);
         });
     }
 
@@ -92,9 +106,7 @@ public class PasswordResetP3 extends AppCompatActivity implements View.OnClickLi
         setStatusMessage(errorMessage);
 
         if (errorMessage.isEmpty()) {
-            // small delay to test if error message is empty before moving to next page
-            Toast.makeText(this, "Success! Your password has been changed.", Toast.LENGTH_SHORT).show();
-            view.postDelayed(this::resetPasswordButton, 500);
+            resetPasswordInDatabase(newPassword);
         }
     }
 
