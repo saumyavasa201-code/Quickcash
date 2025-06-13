@@ -5,7 +5,7 @@ plugins {
 
 android {
     namespace = "com.example.group10"
-    compileSdk = 34
+    compileSdk = 35
 
     defaultConfig {
         applicationId = "com.example.group10"
@@ -50,4 +50,8 @@ android {
         androidTestImplementation(libs.mockito.android)
         androidTestImplementation(libs.uiautomator)
     }
+}
+dependencies {
+    implementation(libs.firebase.auth)
+    implementation(libs.volley)
 }
