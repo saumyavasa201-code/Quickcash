@@ -62,7 +62,6 @@ public class UserService implements IUserService {
             }
         });
     }
-<<<<<<< app/src/main/java/com/example/group10/auth/UserService.java
 
     @Override
     public void checkIfEmailExists(String sanitizedEmail, OnResultListener listener) {
