@@ -16,7 +16,7 @@ import static org.junit.Assert.*;
  * various scenarios that may occur during the password reset flow.
  */
 @RunWith(MockitoJUnitRunner.class)
-public class PasswordResetUnitTest {
+public class UserServiceUnitTest {
 
     @Mock
     IUserService mockRepository;
