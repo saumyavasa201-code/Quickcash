@@ -82,7 +82,7 @@ public class UserService implements IUserService {
     }
 
     @Override
-    public void getSecurityQuestion(String sanitizedEmail, OnStringResultListener listener) {
+    public void getSecurityQuestion(String sanitizedEmail, OnGetSecurityAnswerListener listener) {
         // Access the user security question in the database
         databaseReference.child("users").child(sanitizedEmail).child("securityQuestion")
             .addListenerForSingleValueEvent(new ValueEventListener() {
@@ -91,7 +91,11 @@ public class UserService implements IUserService {
                     if (snapshot.exists()) {
                         // If found, return the security question
                         String question = snapshot.getValue(String.class);
-                        listener.onSuccess(question != null ? question : "Security question not found.");
+                        if(question != null){
+                            listener.OnFoundSecurityQuestion(question);
+                        } else {
+                            listener.OnSecurityQuestionNull();
+                        }
                     } else {
                         // If not found, report failure
                         listener.onFailure("Security question not found.");
@@ -107,14 +111,22 @@ public class UserService implements IUserService {
     }
 
     @Override
-    public void verifySecurityAnswer(String sanitizedEmail, String answer, OnResultListener listener) {
+    public void verifySecurityAnswer(String sanitizedEmail, String answer, OnVerifySecurityAnswerListener listener) {
         // Retrieve and compare the stored security answer
         databaseReference.child(sanitizedEmail).child("securityAnswer").addListenerForSingleValueEvent(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
-                // Check if the given answer matches the stored one
-                boolean isCorrect = answer.equals(snapshot.getValue(String.class));
-                listener.onSuccess(isCorrect);
+                if (snapshot.exists()) {
+                    // Check if the given answer matches the stored one
+                    boolean isCorrect = answer.equals(snapshot.getValue(String.class));
+                    if (isCorrect) {
+                        listener.OnSecurityAnswerCorrect();
+                    } else {
+                        listener.OnSecurityAnswerIncorrect();
+                    }
+                } else {
+                    listener.onFailure("Security question not found");
+                }
             }
 
             @Override

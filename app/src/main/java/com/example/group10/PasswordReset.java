@@ -14,6 +14,9 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.example.group10.auth.IUserService;
+import com.example.group10.auth.UserService;
+import com.example.group10.models.User;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.DataSnapshot;
@@ -24,8 +27,9 @@ import com.example.group10.validator.CredentialValidator;
 
 public class PasswordReset extends AppCompatActivity implements View.OnClickListener {
 
-    private DatabaseReference database;
     CredentialValidator validator;
+
+    IUserService userService;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -37,11 +41,10 @@ public class PasswordReset extends AppCompatActivity implements View.OnClickList
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+        userService = new UserService();
         validator = new CredentialValidator();
-        this.setupNextPageButton();
+        setupNextPageButton();
         setupBackButton();
-
-        database = FirebaseDatabase.getInstance().getReference("users");
     }
 
     public void setupNextPageButton() {
@@ -62,19 +65,20 @@ public class PasswordReset extends AppCompatActivity implements View.OnClickList
     private void checkIfEmailExists(String emailAddress) {
         String sanitizedEmail = emailAddress.replace(".", "_");
 
-        database.child(sanitizedEmail).addListenerForSingleValueEvent(new ValueEventListener() {
+        userService.findUserByEmail(sanitizedEmail, new IUserService.OnUserFetchedListener() {
             @Override
-            public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
-                if (dataSnapshot.exists()) {
-                    moveToNextPage(sanitizedEmail);
-                } else {
-                    setStatusMessage("Email does not exist");
-                }
+            public void onUserFound(User user) {
+                moveToNextPage(sanitizedEmail);
             }
 
             @Override
-            public void onCancelled(@NonNull DatabaseError databaseError) {
-                setStatusMessage("Database error: " + databaseError.getMessage());
+            public void onUserNotFound() {
+                setStatusMessage(getResources().getString(R.string.EMAIL_ADDRESS_NOT_FOUND));
+            }
+
+            @Override
+            public void onError(String errorMessage) {
+                setStatusMessage("Error");
             }
         });
     }
@@ -104,8 +108,6 @@ public class PasswordReset extends AppCompatActivity implements View.OnClickList
         } else if (!validator.isValidEmailAddress(emailAddress)) {
             errorMessage = getResources().getString(R.string.EMAIL_ADDRESS_INVALID);
         }
-
-        //TODO: pass checkIfEmailExistsP1() in PasswordResetEspressoTest.java
 
         setStatusMessage(errorMessage);
 

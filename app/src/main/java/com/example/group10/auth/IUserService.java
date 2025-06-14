@@ -31,20 +31,27 @@ public interface IUserService {
      */
     void checkIfEmailExists(String sanitizedEmail, OnResultListener listener);
 
+    interface OnGetSecurityAnswerListener {
+        void OnFoundSecurityQuestion(String string);
+        void OnSecurityQuestionNull();
+        void onFailure(String error);
+    }
+
     /**
      * Ensures that the security question was retrieved correctly.
      * @param sanitizedEmail The email to search for in database.
      * @param listener The listener to be notified of the result.
      */
-    void getSecurityQuestion(String sanitizedEmail, OnStringResultListener listener);
+    void getSecurityQuestion(String sanitizedEmail, OnGetSecurityAnswerListener listener);
 
     /**
      * Callback interface for reporting the results of operations.
      * onSuccess is called with a string result on success (storing security question).
      * onFailure is called with an error message if the operation fails.
      */
-    interface OnStringResultListener {
-        void onSuccess(String question);
+    interface OnVerifySecurityAnswerListener {
+        void OnSecurityAnswerCorrect();
+        void OnSecurityAnswerIncorrect();
         void onFailure(String error);
     }
 
@@ -53,7 +60,7 @@ public interface IUserService {
      * @param sanitizedEmail The email to search for in database.
      * @param listener The listener to be notified of the result.
      */
-    void verifySecurityAnswer(String sanitizedEmail, String answer, OnResultListener listener);
+    void verifySecurityAnswer(String sanitizedEmail, String answer, OnVerifySecurityAnswerListener listener);
 
     /**
      * Updates user password given a new password.

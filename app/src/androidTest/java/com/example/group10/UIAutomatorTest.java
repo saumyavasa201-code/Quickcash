@@ -5,6 +5,7 @@ import static org.junit.Assert.assertTrue;
 
 import android.content.Context;
 import android.content.Intent;
+import android.util.Log;
 
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.core.app.ApplicationProvider;
@@ -20,8 +21,10 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doAnswer;
 
 import com.example.group10.auth.ILoginAuth;
+import com.example.group10.auth.IUserService;
 import com.example.group10.auth.OnAuthenticationCompleteListener;
 import com.example.group10.models.Role;
+import com.example.group10.models.User;
 
 import org.junit.Before;
 import org.junit.Rule;
@@ -44,6 +47,9 @@ public class UIAutomatorTest {
 
     @Mock
     private ILoginAuth mockAuthenticator;
+
+    @Mock
+    private IUserService mockUserService;
 
     @Before
     public void setup() {
@@ -148,7 +154,15 @@ public class UIAutomatorTest {
 
     @Test
     public void checkIfMovedFromResetPasswordP1ToResetPasswordP2() throws UiObjectNotFoundException {
-        ActivityScenario.launch(PasswordReset.class);
+        doAnswer(invocation -> {
+            IUserService.OnUserFetchedListener listener = invocation.getArgument(1);
+            listener.onUserFound(new User("test@example.com", "Pass123!", Role.EMPLOYEE));
+            return null;
+        }).when(mockUserService).findUserByEmail(anyString(), any(IUserService.OnUserFetchedListener.class));
+
+        ActivityScenario<PasswordReset> scenario = ActivityScenario.launch(PasswordReset.class);
+        scenario.onActivity(activity -> activity.userService = mockUserService);
+
         UiObject emailBox = device.findObject(new UiSelector().text("Email"));
         emailBox.setText("test@example.com");
         UiObject resetPasswordButton = device.findObject(new UiSelector().text("Next"));
@@ -158,8 +172,42 @@ public class UIAutomatorTest {
     }
 
     @Test
+    public void checkIfMovedFromResetPasswordP3ToLogin() throws UiObjectNotFoundException {
+        doAnswer(invocation -> {
+            IUserService.OnResultListener listener = invocation.getArgument(2);
+            listener.onSuccess(true);
+            return null;
+        }).when(mockUserService).updatePassword(anyString(), anyString(), any(IUserService.OnResultListener.class));
+
+        Intent intent = new Intent(ApplicationProvider.getApplicationContext(), PasswordResetP3.class);
+        intent.putExtra("sanitizedEmail", "test@example_com");
+        ActivityScenario<PasswordResetP3> scenario = ActivityScenario.launch(intent);
+        scenario.onActivity(activity -> activity.userService = mockUserService);
+
+        UiObject newPasswordEditText = device.findObject(new UiSelector().text("New Password"));
+        newPasswordEditText.setText("Pass123!");
+        UiObject confirmPasswordEditText = device.findObject(new UiSelector().text("Confirm Password"));
+        confirmPasswordEditText.setText("Pass123!");
+        UiObject resetPasswordButton = device.findObject(new UiSelector().resourceId("com.example.group10:id/resetPasswordButtonPasswordResetP3"));
+        resetPasswordButton.clickAndWaitForNewWindow();
+
+        UiObject title = device.findObject(new UiSelector().text("Quick Cash"));
+        assertTrue(title.exists());
+    }
+
+    @Test
     public void checkIfMovedFromResetPasswordP2ToResetPasswordP3() throws UiObjectNotFoundException {
-        ActivityScenario.launch(PasswordResetP2.class);
+        doAnswer(invocation -> {
+            IUserService.OnVerifySecurityAnswerListener listener = invocation.getArgument(2);
+            listener.OnSecurityAnswerCorrect();
+            return null;
+        }).when(mockUserService).verifySecurityAnswer(anyString(), anyString(), any(IUserService.OnVerifySecurityAnswerListener.class));
+
+        Intent intent = new Intent(ApplicationProvider.getApplicationContext(), PasswordResetP2.class);
+        intent.putExtra("sanitizedEmail", "test@example_com");
+        ActivityScenario<PasswordResetP2> scenario = ActivityScenario.launch(intent);
+        scenario.onActivity(activity -> activity.userService = mockUserService);
+
         UiObject answerBox = device.findObject(new UiSelector().text("Answer"));
         answerBox.setText("Valid answer");
         UiObject resetPasswordButton = device.findObject(new UiSelector().text("Next"));
@@ -172,7 +220,7 @@ public class UIAutomatorTest {
     public void checkIfMovedFromLoginToCreateAccount() throws UiObjectNotFoundException {
         UiObject createAccountButton = device.findObject(new UiSelector().text("Create Account"));
         createAccountButton.clickAndWaitForNewWindow();
-        UiObject createAccountLabel = device.findObject(new UiSelector().textContains("Create Account Page"));
+        UiObject createAccountLabel = device.findObject(new UiSelector().textContains("SIGN UP"));
         assertTrue(createAccountLabel.exists());
     }
 }

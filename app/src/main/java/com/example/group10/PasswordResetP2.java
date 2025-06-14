@@ -14,6 +14,8 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.example.group10.auth.IUserService;
+import com.example.group10.auth.UserService;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
@@ -25,7 +27,7 @@ import com.example.group10.validator.CredentialValidator;
 public class PasswordResetP2 extends AppCompatActivity implements View.OnClickListener {
 
     CredentialValidator validator;
-    private DatabaseReference database;
+    IUserService userService;
     private String sanitizedEmail;
 
     @Override
@@ -38,11 +40,11 @@ public class PasswordResetP2 extends AppCompatActivity implements View.OnClickLi
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+        userService = new UserService();
         validator = new CredentialValidator();
-        this.setupNextPageButton();
+        setupNextPageButton();
         setupBackButton();
 
-        database = FirebaseDatabase.getInstance().getReference("users");
         sanitizedEmail = getIntent().getStringExtra("sanitizedEmail");
         setSecurityQuestionText(); // Update the security question when page loads
     }
@@ -79,53 +81,48 @@ public class PasswordResetP2 extends AppCompatActivity implements View.OnClickLi
     private void setSecurityQuestionText() {
         TextView securityQuestionTextView = findViewById(R.id.securityQuestionPasswordResetP2);
 
-        database.child(sanitizedEmail).child("securityQuestion")
-            .addListenerForSingleValueEvent(new ValueEventListener() {
-                @Override
-                public void onDataChange(@NonNull DataSnapshot snapshot) {
-                    if (snapshot.exists()) {
-                        String question = snapshot.getValue(String.class);
-                        if (question != null) {
-                            securityQuestionTextView.setText(question);
-                        } else {
-                            securityQuestionTextView.setText("Security question not found");
-                        }
-                    } else {
-                        securityQuestionTextView.setText("Security question not found");
-                    }
-                }
+        userService.getSecurityQuestion(sanitizedEmail, new IUserService.OnGetSecurityAnswerListener() {
+            @Override
+            public void OnFoundSecurityQuestion(String string) {
+                securityQuestionTextView.setText(string);
+            }
 
-                @Override
-                public void onCancelled(@NonNull DatabaseError error) {
-                    securityQuestionTextView.setText("Error loading question");
-                }
-            });
+            @Override
+            public void OnSecurityQuestionNull() {
+                securityQuestionTextView.setText("No Security Question");
+            }
+
+            @Override
+            public void onFailure(String error) {
+                securityQuestionTextView.setText("Security Question Not Found");
+            }
+        });
     }
 
     @Override
     public void onClick(View view) {
         String answer = getAnswer();
 
-        database.child(sanitizedEmail).child("securityAnswer")
-            .addListenerForSingleValueEvent(new ValueEventListener() {
-                @Override
-                public void onDataChange(@NonNull DataSnapshot snapshot) {
-                    if (snapshot.exists()) {
-                        String correctAnswer = snapshot.getValue(String.class);
-                        if (correctAnswer != null && correctAnswer.equalsIgnoreCase(answer.trim())) {
-                            moveToNextPage();
-                        } else {
-                            setStatusMessage("Incorrect answer - please try again");
-                        }
-                    } else {
-                        setStatusMessage("User record not found");
-                    }
-                }
+        if(answer.isEmpty()){
+            setStatusMessage(getResources().getString(R.string.ANSWER_EMPTY));
+            return;
+        }
 
-                @Override
-                public void onCancelled(@NonNull DatabaseError error) {
-                    setStatusMessage("Database error: " + error.getMessage());
-                }
-            });
+        userService.verifySecurityAnswer(sanitizedEmail, answer.trim(), new IUserService.OnVerifySecurityAnswerListener() {
+            @Override
+            public void OnSecurityAnswerCorrect() {
+                moveToNextPage();
+            }
+
+            @Override
+            public void OnSecurityAnswerIncorrect() {
+                setStatusMessage(getResources().getString(R.string.ANSWER_INCORRECT));
+            }
+
+            @Override
+            public void onFailure(String error) {
+                setStatusMessage("Database error");
+            }
+        });
     }
 }

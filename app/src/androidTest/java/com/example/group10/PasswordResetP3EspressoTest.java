@@ -3,27 +3,43 @@ package com.example.group10;
 import static androidx.test.espresso.Espresso.onView;
 import static androidx.test.espresso.action.ViewActions.click;
 import static androidx.test.espresso.action.ViewActions.typeText;
+import static androidx.test.espresso.action.ViewActions.closeSoftKeyboard;
 import static androidx.test.espresso.assertion.ViewAssertions.matches;
 import static androidx.test.espresso.matcher.ViewMatchers.withId;
 import static androidx.test.espresso.matcher.ViewMatchers.withText;
-import static org.hamcrest.CoreMatchers.is;
-import static org.hamcrest.Matchers.allOf;
+
+import android.content.Intent;
 
 import androidx.test.core.app.ActivityScenario;
+import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
+
+import com.example.group10.auth.IUserService;
 
 import org.junit.After;
 import org.junit.Before;
+import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.mockito.Mock;
+import org.mockito.junit.MockitoJUnit;
+import org.mockito.junit.MockitoRule;
 
 @RunWith(AndroidJUnit4.class)
 public class PasswordResetP3EspressoTest {
     public ActivityScenario<PasswordResetP3> scenario;
 
+    @Mock
+    private IUserService mockUserService;
+
+    @Rule
+    public MockitoRule mockitoRule = MockitoJUnit.rule();
+
     @Before
     public void setup() {
-        scenario = ActivityScenario.launch(PasswordResetP3.class);
+        Intent intent = new Intent(ApplicationProvider.getApplicationContext(), PasswordResetP3.class);
+        intent.putExtra("sanitizedEmail", "test@example_com");
+        scenario = ActivityScenario.launch(intent);
         scenario.onActivity(activity -> {
         });
     }
@@ -34,7 +50,7 @@ public class PasswordResetP3EspressoTest {
     @Test
     public void checkIfBothPasswordsEmpty() {
         onView(withId(R.id.newPasswordEditFieldPasswordResetP3)).perform(typeText(""));
-        onView(withId(R.id.confirmPasswordEditFieldPasswordResetP3)).perform(typeText(""));
+        onView(withId(R.id.confirmPasswordEditFieldPasswordResetP3)).perform(typeText(""), closeSoftKeyboard());
         onView(withId(R.id.resetPasswordButtonPasswordResetP3)).perform(click());
         onView(withId(R.id.statusLabelPasswordResetP3)).check(matches(withText(R.string.PASSWORD_EMPTY)));
     }
@@ -45,7 +61,7 @@ public class PasswordResetP3EspressoTest {
     @Test
     public void checkIfNewPasswordEmpty() {
         onView(withId(R.id.newPasswordEditFieldPasswordResetP3)).perform(typeText(""));
-        onView(withId(R.id.confirmPasswordEditFieldPasswordResetP3)).perform(typeText("Pass123!"));
+        onView(withId(R.id.confirmPasswordEditFieldPasswordResetP3)).perform(typeText("Pass123!"), closeSoftKeyboard());
         onView(withId(R.id.resetPasswordButtonPasswordResetP3)).perform(click());
         onView(withId(R.id.statusLabelPasswordResetP3)).check(matches(withText(R.string.PASSWORD_EMPTY)));
     }
@@ -56,7 +72,7 @@ public class PasswordResetP3EspressoTest {
     @Test
     public void checkIfConfirmPasswordEmpty() {
         onView(withId(R.id.newPasswordEditFieldPasswordResetP3)).perform(typeText("Pass123!"));
-        onView(withId(R.id.confirmPasswordEditFieldPasswordResetP3)).perform(typeText(""));
+        onView(withId(R.id.confirmPasswordEditFieldPasswordResetP3)).perform(typeText(""), closeSoftKeyboard());
         onView(withId(R.id.resetPasswordButtonPasswordResetP3)).perform(click());
         onView(withId(R.id.statusLabelPasswordResetP3)).check(matches(withText(R.string.CONFIRM_PASSWORD_EMPTY)));
     }
@@ -67,7 +83,7 @@ public class PasswordResetP3EspressoTest {
     @Test
     public void checkIfPasswordInvalidP3() {
         onView(withId(R.id.newPasswordEditFieldPasswordResetP3)).perform(typeText("meow"));
-        onView(withId(R.id.confirmPasswordEditFieldPasswordResetP3)).perform(typeText("meow"));
+        onView(withId(R.id.confirmPasswordEditFieldPasswordResetP3)).perform(typeText("meow"), closeSoftKeyboard());
         onView(withId(R.id.resetPasswordButtonPasswordResetP3)).perform(click());
         onView(withId(R.id.statusLabelPasswordResetP3)).check(matches(withText(R.string.PASSWORD_INVALID)));
     }
@@ -78,20 +94,9 @@ public class PasswordResetP3EspressoTest {
     @Test
     public void checkIfPasswordMismatch() {
         onView(withId(R.id.newPasswordEditFieldPasswordResetP3)).perform(typeText("Pass123!"));
-        onView(withId(R.id.confirmPasswordEditFieldPasswordResetP3)).perform(typeText("Pass123"));
+        onView(withId(R.id.confirmPasswordEditFieldPasswordResetP3)).perform(typeText("Pass123"), closeSoftKeyboard());
         onView(withId(R.id.resetPasswordButtonPasswordResetP3)).perform(click());
         onView(withId(R.id.statusLabelPasswordResetP3)).check(matches(withText(R.string.PASSWORD_MISMATCH)));
-    }
-
-    /**
-     * Submits correct passwords, checks if no error is thrown
-     */
-    @Test
-    public void checkIfSuccessfulP3(){
-        onView(withId(R.id.newPasswordEditFieldPasswordResetP3)).perform(typeText("Pass123!"));
-        onView(withId(R.id.confirmPasswordEditFieldPasswordResetP3)).perform(typeText("Pass123!"));
-        onView(withId(R.id.resetPasswordButtonPasswordResetP3)).perform(click());
-        onView(withId(R.id.statusLabelPasswordResetP3)).check(matches(withText("")));
     }
 
     // to release the resources

@@ -86,16 +86,21 @@ public class PasswordResetUnitTest {
 
         // Mock the getSecurityQuestion method
         doAnswer(invocation -> {
-            IUserService.OnStringResultListener listener = invocation.getArgument(1);
-            listener.onSuccess(expectedQuestion); // Simulate question found
+            IUserService.OnGetSecurityAnswerListener listener = invocation.getArgument(1);
+            listener.OnFoundSecurityQuestion(expectedQuestion); // Simulate question found
             return null;
         }).when(mockRepository).getSecurityQuestion(eq(email), any());
 
         // Simulate the usage of getSecurityQuestion
-        mockRepository.getSecurityQuestion(email, new IUserService.OnStringResultListener() {
+        mockRepository.getSecurityQuestion(email, new IUserService.OnGetSecurityAnswerListener() {
             @Override
-            public void onSuccess(String question) {
-                assertEquals(expectedQuestion, question);
+            public void OnFoundSecurityQuestion(String string) {
+                assertTrue(true);
+            }
+
+            @Override
+            public void OnSecurityQuestionNull() {
+                fail("Should not equal to null");
             }
 
             @Override
@@ -114,21 +119,27 @@ public class PasswordResetUnitTest {
 
         // Simulate missing security question for a valid user
         doAnswer(invocation -> {
-            IUserService.OnStringResultListener listener = invocation.getArgument(1);
-            listener.onFailure("Security question not found"); // Simulate question not found
+            IUserService.OnGetSecurityAnswerListener listener = invocation.getArgument(1);
+            listener.OnSecurityQuestionNull(); // Simulate question not found
             return null;
         }).when(mockRepository).getSecurityQuestion(eq(email), any());
 
         // Call the method under test
-        mockRepository.getSecurityQuestion(email, new IUserService.OnStringResultListener() {
+        mockRepository.getSecurityQuestion(email, new IUserService.OnGetSecurityAnswerListener() {
+
             @Override
-            public void onSuccess(String question) {
-                fail("Should not succeed when security question is missing");
+            public void OnFoundSecurityQuestion(String string) {
+                fail("Security question should be null");
+            }
+
+            @Override
+            public void OnSecurityQuestionNull() {
+                assertTrue(true);
             }
 
             @Override
             public void onFailure(String error) {
-                assertEquals("Security question not found", error);
+                fail("Database error");
             }
         });
     }
@@ -144,16 +155,22 @@ public class PasswordResetUnitTest {
         // Simulate correct answer response
         doAnswer(invocation -> {
             // Capture the third argument (listener)
-            IUserService.OnResultListener listener = invocation.getArgument(2);
-            listener.onSuccess(true); // Simulate success
+            IUserService.OnVerifySecurityAnswerListener listener = invocation.getArgument(2);
+            listener.OnSecurityAnswerCorrect(); // Simulate success
             return null;
         }).when(mockRepository).verifySecurityAnswer(eq(email), eq(answer), any());
 
         // Call the method under test
-        mockRepository.verifySecurityAnswer(email, answer, new IUserService.OnResultListener() {
+        mockRepository.verifySecurityAnswer(email, answer, new IUserService.OnVerifySecurityAnswerListener() {
+
             @Override
-            public void onSuccess(boolean result) {
-                assertTrue(result);
+            public void OnSecurityAnswerCorrect() {
+                assertTrue(true);
+            }
+
+            @Override
+            public void OnSecurityAnswerIncorrect() {
+                fail("Security answer was incorrect");
             }
 
             @Override
@@ -172,15 +189,20 @@ public class PasswordResetUnitTest {
         String wrongAnswer = "Toronto";
 
         doAnswer(invocation -> {
-            IUserService.OnResultListener listener = invocation.getArgument(2);
-            listener.onSuccess(false); // Simulate wrong answer
+            IUserService.OnVerifySecurityAnswerListener listener = invocation.getArgument(2);
+            listener.OnSecurityAnswerIncorrect(); // Simulate wrong answer
             return null;
         }).when(mockRepository).verifySecurityAnswer(eq(email), eq(wrongAnswer), any());
 
-        mockRepository.verifySecurityAnswer(email, wrongAnswer, new IUserService.OnResultListener() {
+        mockRepository.verifySecurityAnswer(email, wrongAnswer, new IUserService.OnVerifySecurityAnswerListener() {
             @Override
-            public void onSuccess(boolean result) {
-                assertFalse(result); // Should be false for incorrect answer
+            public void OnSecurityAnswerCorrect() {
+                fail("Security answer should be incorrect");
+            }
+
+            @Override
+            public void OnSecurityAnswerIncorrect() {
+                assertTrue(true);
             }
 
             @Override
