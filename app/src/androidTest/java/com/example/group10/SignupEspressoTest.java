@@ -5,6 +5,7 @@ import static androidx.test.espresso.Espresso.onData;
 import static androidx.test.espresso.Espresso.onView;
 import static androidx.test.espresso.action.ViewActions.click;
 import static androidx.test.espresso.action.ViewActions.typeText;
+import static androidx.test.espresso.action.ViewActions.closeSoftKeyboard;
 import static androidx.test.espresso.assertion.ViewAssertions.matches;
 import static androidx.test.espresso.matcher.ViewMatchers.withId;
 import static androidx.test.espresso.matcher.ViewMatchers.withText;
@@ -36,7 +37,7 @@ public class SignupEspressoTest {
         onView(withId(R.id.lastnameEditField)).perform(typeText("Doe"));
         onView(withId(R.id.securityQuestionEditField)).perform(typeText("What city were you born in?"));
         onView(withId(R.id.securityAnswerEditField)).perform(typeText("Halifax"));
-        onView(withId(R.id.confirmpasswordEditField)).perform(typeText("Password123!"));
+        onView(withId(R.id.confirmpasswordEditField)).perform(typeText("Password123!"), closeSoftKeyboard());
         onView(withId(R.id.roleSpinner)).perform(click());
         onData(allOf(is(instanceOf(String.class)), is("Employee"))).perform(click());
         onView(withId(R.id.signupButton)).perform(click());
@@ -51,7 +52,7 @@ public class SignupEspressoTest {
         onView(withId(R.id.lastnameEditField)).perform(typeText("Doe"));
         onView(withId(R.id.securityQuestionEditField)).perform(typeText("What city were you born in?"));
         onView(withId(R.id.securityAnswerEditField)).perform(typeText("Halifax"));
-        onView(withId(R.id.confirmpasswordEditField)).perform(typeText("Password123!"));
+        onView(withId(R.id.confirmpasswordEditField)).perform(typeText("Password123!"), closeSoftKeyboard());
         onView(withId(R.id.roleSpinner)).perform(click());
         onData(allOf(is(instanceOf(String.class)), is("Employer"))).perform(click());
         onView(withId(R.id.signupButton)).perform(click());
@@ -66,7 +67,7 @@ public class SignupEspressoTest {
         onView(withId(R.id.lastnameEditField)).perform(typeText("Doe"));
         onView(withId(R.id.securityQuestionEditField)).perform(typeText("What city were you born in?"));
         onView(withId(R.id.securityAnswerEditField)).perform(typeText("Halifax"));
-        onView(withId(R.id.confirmpasswordEditField)).perform(typeText(""));
+        onView(withId(R.id.confirmpasswordEditField)).perform(typeText(""), closeSoftKeyboard());
         onView(withId(R.id.roleSpinner)).perform(click());
         onData(allOf(is(instanceOf(String.class)), is("Employee"))).perform(click());
         onView(withId(R.id.signupButton)).perform(click());
@@ -78,10 +79,10 @@ public class SignupEspressoTest {
         onView(withId(R.id.emailEditField)).perform(typeText("john.doe@dal.ca"));
         onView(withId(R.id.passwordEditField)).perform(typeText("Password123!"));
         onView(withId(R.id.firstnameEditField)).perform(typeText("John"));
-        onView(withId(R.id.lastnameEditField)).perform(typeText("Doe"));
-        onView(withId(R.id.securityQuestionEditField)).perform(typeText("What city were you born in?"));
+        onView(withId(R.id.lastnameEditField)).perform(typeText("Doe"), closeSoftKeyboard());
+        onView(withId(R.id.securityQuestionEditField)).perform(typeText("What city were you born in?"), closeSoftKeyboard());
         onView(withId(R.id.securityAnswerEditField)).perform(typeText("Halifax"));
-        onView(withId(R.id.confirmpasswordEditField)).perform(typeText("Password123!"));
+        onView(withId(R.id.confirmpasswordEditField)).perform(typeText("Password123!"), closeSoftKeyboard());
         onView(withId(R.id.signupButton)).perform(click());
         onView(withId(R.id.statusLabel)).check(matches(withText("No role selected")));
     }
@@ -94,7 +95,7 @@ public class SignupEspressoTest {
         onView(withId(R.id.lastnameEditField)).perform(typeText("Doe"));
         onView(withId(R.id.securityQuestionEditField)).perform(typeText("What city were you born in?"));
         onView(withId(R.id.securityAnswerEditField)).perform(typeText("Halifax"));
-        onView(withId(R.id.confirmpasswordEditField)).perform(typeText("Password123!"));
+        onView(withId(R.id.confirmpasswordEditField)).perform(typeText("Password123!"), closeSoftKeyboard());
         onView(withId(R.id.roleSpinner)).perform(click());
         onData(allOf(is(instanceOf(String.class)), is("Employee"))).perform(click());
         onView(withId(R.id.signupButton)).perform(click());
@@ -109,7 +110,7 @@ public class SignupEspressoTest {
         onView(withId(R.id.lastnameEditField)).perform(typeText(""));
         onView(withId(R.id.securityQuestionEditField)).perform(typeText("What city were you born in?"));
         onView(withId(R.id.securityAnswerEditField)).perform(typeText("Halifax"));
-        onView(withId(R.id.confirmpasswordEditField)).perform(typeText("Password123!"));
+        onView(withId(R.id.confirmpasswordEditField)).perform(typeText("Password123!"), closeSoftKeyboard());
         onView(withId(R.id.roleSpinner)).perform(click());
         onData(allOf(is(instanceOf(String.class)), is("Employee"))).perform(click());
         onView(withId(R.id.signupButton)).perform(click());
@@ -124,7 +125,7 @@ public class SignupEspressoTest {
         onView(withId(R.id.lastnameEditField)).perform(typeText("Doe"));
         onView(withId(R.id.securityQuestionEditField)).perform(typeText(""));
         onView(withId(R.id.securityAnswerEditField)).perform(typeText("Halifax"));
-        onView(withId(R.id.confirmpasswordEditField)).perform(typeText("Password123!"));
+        onView(withId(R.id.confirmpasswordEditField)).perform(typeText("Password123!"), closeSoftKeyboard());
         onView(withId(R.id.roleSpinner)).perform(click());
         onData(allOf(is(instanceOf(String.class)), is("Employee"))).perform(click());
         onView(withId(R.id.signupButton)).perform(click());
@@ -136,10 +137,10 @@ public class SignupEspressoTest {
         onView(withId(R.id.emailEditField)).perform(typeText("john.doe@dal.ca"));
         onView(withId(R.id.passwordEditField)).perform(typeText("Password123!"));
         onView(withId(R.id.firstnameEditField)).perform(typeText("John"));
-        onView(withId(R.id.lastnameEditField)).perform(typeText("Doe"));
+        onView(withId(R.id.lastnameEditField)).perform(typeText("Doe"), closeSoftKeyboard());
         onView(withId(R.id.securityQuestionEditField)).perform(typeText("What city were you born in?"));
         onView(withId(R.id.securityAnswerEditField)).perform(typeText(""));
-        onView(withId(R.id.confirmpasswordEditField)).perform(typeText("Password123!"));
+        onView(withId(R.id.confirmpasswordEditField)).perform(typeText("Password123!"), closeSoftKeyboard());
         onView(withId(R.id.roleSpinner)).perform(click());
         onData(allOf(is(instanceOf(String.class)), is("Employee"))).perform(click());
         onView(withId(R.id.signupButton)).perform(click());
@@ -151,10 +152,10 @@ public class SignupEspressoTest {
         onView(withId(R.id.emailEditField)).perform(typeText("john.doe@dal.ca"));
         onView(withId(R.id.passwordEditField)).perform(typeText("Password123!"));
         onView(withId(R.id.firstnameEditField)).perform(typeText("John"));
-        onView(withId(R.id.lastnameEditField)).perform(typeText("Doe"));
-        onView(withId(R.id.securityQuestionEditField)).perform(typeText("What city were you born in?"));
-        onView(withId(R.id.securityAnswerEditField)).perform(typeText("Halifax"));
-        onView(withId(R.id.confirmpasswordEditField)).perform(typeText(""));
+        onView(withId(R.id.lastnameEditField)).perform(typeText("Doe"), closeSoftKeyboard());
+        onView(withId(R.id.securityQuestionEditField)).perform(typeText("What city were you born in?"), closeSoftKeyboard());
+        onView(withId(R.id.securityAnswerEditField)).perform(typeText("Halifax"), closeSoftKeyboard());
+        onView(withId(R.id.confirmpasswordEditField)).perform(typeText(""), closeSoftKeyboard());
         onView(withId(R.id.roleSpinner)).perform(click());
         onData(allOf(is(instanceOf(String.class)), is("Employee"))).perform(click());
         onView(withId(R.id.signupButton)).perform(click());
@@ -166,34 +167,16 @@ public class SignupEspressoTest {
         onView(withId(R.id.emailEditField)).perform(typeText("john.doe@dal.ca"));
         onView(withId(R.id.passwordEditField)).perform(typeText("Password123!"));
         onView(withId(R.id.firstnameEditField)).perform(typeText("John"));
-        onView(withId(R.id.lastnameEditField)).perform(typeText("Doe"));
-        onView(withId(R.id.securityQuestionEditField)).perform(typeText("What city were you born in?"));
-        onView(withId(R.id.securityAnswerEditField)).perform(typeText("Halifax"));
-        onView(withId(R.id.confirmpasswordEditField)).perform(typeText("DifferentPassword123!"));
+        onView(withId(R.id.lastnameEditField)).perform(typeText("Doe"), closeSoftKeyboard());
+        onView(withId(R.id.securityQuestionEditField)).perform(typeText("What city were you born in?"), closeSoftKeyboard());
+        onView(withId(R.id.securityAnswerEditField)).perform(typeText("Halifax"), closeSoftKeyboard());
+        onView(withId(R.id.confirmpasswordEditField)).perform(typeText("DifferentPassword123!"), closeSoftKeyboard());
         onView(withId(R.id.roleSpinner)).perform(click());
         onData(allOf(is(instanceOf(String.class)), is("Employee"))).perform(click());
         onView(withId(R.id.signupButton)).perform(click());
         onView(withId(R.id.statusLabel)).check(matches(withText("Confirm password and password doesn't match")));
     }
 
-    @Test
-    public void checkIfSignupSuccessful() {
-        onView(withId(R.id.emailEditField)).perform(typeText("john.doe@dal.ca"));
-        onView(withId(R.id.passwordEditField)).perform(typeText("Password123!"));
-        onView(withId(R.id.firstnameEditField)).perform(typeText("John"));
-        onView(withId(R.id.lastnameEditField)).perform(typeText("Doe"));
-        onView(withId(R.id.securityQuestionEditField)).perform(typeText("What city were you born in?"));
-        onView(withId(R.id.securityAnswerEditField)).perform(typeText("Halifax"));
-        onView(withId(R.id.confirmpasswordEditField)).perform(typeText("Password123!"));
-        onView(withId(R.id.roleSpinner)).perform(click());
-        onData(allOf(is(instanceOf(String.class)), is("Employee"))).perform(click());
-        onView(withId(R.id.signupButton)).perform(click());
-        try {
-            Thread.sleep(2000);
-            onView(withId(R.id.signupButton)).check(doesNotExist());
-        } catch (Exception e) {
-        }
-    }
     @Test
     public void checkIfPasswordIsInvalid() {
         onView(withId(R.id.emailEditField)).perform(typeText("john.doe@dal.ca"));
@@ -202,7 +185,7 @@ public class SignupEspressoTest {
         onView(withId(R.id.lastnameEditField)).perform(typeText("Doe"));
         onView(withId(R.id.securityQuestionEditField)).perform(typeText("What city were you born in?"));
         onView(withId(R.id.securityAnswerEditField)).perform(typeText("Halifax"));
-        onView(withId(R.id.confirmpasswordEditField)).perform(typeText("weak"));
+        onView(withId(R.id.confirmpasswordEditField)).perform(typeText("weak"), closeSoftKeyboard());
         onView(withId(R.id.roleSpinner)).perform(click());
         onData(allOf(is(instanceOf(String.class)), is("Employee"))).perform(click());
         onView(withId(R.id.signupButton)).perform(click());

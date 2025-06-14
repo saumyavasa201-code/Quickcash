@@ -62,6 +62,91 @@ public class UserService implements IUserService {
             }
         });
     }
+
+    @Override
+    public void checkIfEmailExists(String sanitizedEmail, OnResultListener listener) {
+        // Check if a user node exists for the given sanitized email
+        databaseReference.child(sanitizedEmail).addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                // Pass true if user exists, false otherwise
+                listener.onSuccess(snapshot.exists());
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+                // Handle potential errors from Firebase
+                listener.onFailure(error.getMessage());
+            }
+        });
+    }
+
+    @Override
+    public void getSecurityQuestion(String sanitizedEmail, OnGetSecurityAnswerListener listener) {
+        // Access the user security question in the database
+        databaseReference.child("users").child(sanitizedEmail).child("securityQuestion")
+            .addListenerForSingleValueEvent(new ValueEventListener() {
+                @Override
+                public void onDataChange(@NonNull DataSnapshot snapshot) {
+                    if (snapshot.exists()) {
+                        // If found, return the security question
+                        String question = snapshot.getValue(String.class);
+                        if(question != null){
+                            listener.OnFoundSecurityQuestion(question);
+                        } else {
+                            listener.OnSecurityQuestionNull();
+                        }
+                    } else {
+                        // If not found, report failure
+                        listener.onFailure("Security question not found.");
+                    }
+                }
+
+                @Override
+                public void onCancelled(@NonNull DatabaseError error) {
+                    // Handle database read failure
+                    listener.onFailure("Database error: " + error.getMessage());
+                }
+            });
+    }
+
+    @Override
+    public void verifySecurityAnswer(String sanitizedEmail, String answer, OnVerifySecurityAnswerListener listener) {
+        // Retrieve and compare the stored security answer
+        databaseReference.child(sanitizedEmail).child("securityAnswer").addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                if (snapshot.exists()) {
+                    // Check if the given answer matches the stored one
+                    boolean isCorrect = answer.equals(snapshot.getValue(String.class));
+                    if (isCorrect) {
+                        listener.OnSecurityAnswerCorrect();
+                    } else {
+                        listener.OnSecurityAnswerIncorrect();
+                    }
+                } else {
+                    listener.onFailure("Security question not found");
+                }
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+                // Handle Firebase read error
+                listener.onFailure(error.getMessage());
+            }
+        });
+    }
+
+    @Override
+    public void updatePassword(String sanitizedEmail, String newPassword, OnResultListener listener) {
+        // Attempt to update the user password in the database
+        databaseReference.child(sanitizedEmail).child("password").setValue(newPassword)
+                // Notify success
+                .addOnSuccessListener(aVoid -> listener.onSuccess(true))
+                // Notify failure
+                .addOnFailureListener(e -> listener.onFailure(e.getMessage()));
+    }
+
     // Create a new user in database reference "users"
     public void registerUser(String firstName, String lastName, String email, String password,
                              String securityQuestion, String securityAnswer, Role role) {
@@ -78,5 +163,4 @@ public class UserService implements IUserService {
                     Log.e("CUSTOM_AUTH", "User registration failed.", e);
                 });
     }
-
 }

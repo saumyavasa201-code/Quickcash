@@ -1,11 +1,16 @@
 <resources>
     <string name="app_name">group10</string>
     <string name="EMAIL_ADDRESS_INVALID">Email address is invalid</string>
-    <string name="EMAIL_ADDRESS_NOT_FOUND">Email address not found</string>
+    <string name="EMAIL_ADDRESS_NOT_FOUND">No account with that email address has been found</string>
     <string name="EMAIL_ADDRESS_EMPTY">Email address is empty</string>
+    <string name="ACCOUNT_DOES_NOT_EXIST">There is no account associated with this email</string>
     <string name="PASSWORD_EMPTY">Password is empty</string>
+    <string name="CONFIRM_PASSWORD_EMPTY">Please confirm your password</string>
     <string name="PASSWORD_INCORRECT">Password is incorrect</string>
     <string name="PASSWORD_INVALID">Password is invalid</string>
+    <string name="PASSWORD_MISMATCH">Your passwords do not match</string>
+    <string name="ANSWER_INCORRECT">Answer is incorrect</string>
+    <string name="ANSWER_EMPTY">Answer is empty</string>
     <string name="ROLE_NOT_SELECTED">No role selected</string>
     <string name="SECURITY_QUESTION_EMPTY">Security question is empty</string>
     <string name="SECURITY_ANSWER_EMPTY">Security answer is empty</string>

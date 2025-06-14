@@ -146,7 +146,7 @@ public class MainActivity extends AppCompatActivity {
         loginButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                Intent myIntent = new Intent(MainActivity.this, ResetPasswordPlaceholderActivity.class);
+                Intent myIntent = new Intent(MainActivity.this, PasswordReset.class);
                 MainActivity.this.startActivity(myIntent);
             }
         });
