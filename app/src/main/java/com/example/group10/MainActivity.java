@@ -20,6 +20,7 @@ import com.example.group10.auth.UserService;
 import com.example.group10.auth.LoginAuthenticator;
 import com.example.group10.auth.OnAuthenticationCompleteListener;
 import com.example.group10.models.Role;
+import com.example.group10.util.PasswordUtility;
 import com.example.group10.validator.CredentialValidator;
 
 public class MainActivity extends AppCompatActivity {
@@ -66,7 +67,7 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onClick(View v) {
                 String email = emailEditText.getText().toString().trim();
-                String password = passwordEditText.getText().toString().trim();
+                String password = PasswordUtility.makeHash(passwordEditText.getText().toString().trim());
 
                 if (email.isEmpty()) {
                     statusLabel.setText(R.string.EMAIL_ADDRESS_EMPTY);
