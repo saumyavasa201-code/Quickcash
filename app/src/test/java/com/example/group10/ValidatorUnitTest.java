@@ -1,5 +1,6 @@
 package com.example.group10;
 
+import static com.example.group10.validator.CredentialValidator.credentialsMatch;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
@@ -102,11 +103,11 @@ public class ValidatorUnitTest {
 
     @Test
     public void checkIfPasswordAndConfirmPasswordDontMatch(){
-        assertFalse(validator.confirmPasswordmatchesPassword("Pass@1234","Pass@5678"));
+        assertFalse(credentialsMatch("Pass@1234","Pass@5678"));
     }
 
     @Test
     public void checkIfPasswordAndConfirmPasswordMatch(){
-        assertTrue(validator.confirmPasswordmatchesPassword("Pass@1234","Pass@1234"));
+        assertTrue(credentialsMatch("Pass@1234","Pass@1234"));
     }
 }

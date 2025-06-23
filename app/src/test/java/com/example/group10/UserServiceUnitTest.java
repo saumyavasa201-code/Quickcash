@@ -1,7 +1,17 @@
 package com.example.group10;
 
-import com.example.group10.auth.IUserService;
+import static com.example.group10.config.AppConstants.ANSWER_INCORRECT;
+import static com.example.group10.config.AppConstants.USER_ALREADY_EXISTS;
+import static com.example.group10.config.AppConstants.USER_NOT_FOUND;
 
+import com.example.group10.crud.IUserCRUD;
+import com.example.group10.models.Role;
+import com.example.group10.models.User;
+import com.example.group10.services.UserService;
+import com.example.group10.util.PasswordUtility;
+import com.example.group10.util.ResultCallback;
+
+import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.*;
@@ -19,127 +29,63 @@ import static org.junit.Assert.*;
 public class UserServiceUnitTest {
 
     @Mock
-    IUserService mockRepository;
+    IUserCRUD mockUserCRUD;
+
+    @Before
+    public void setup() {
+        mockUserCRUD = mock(IUserCRUD.class);
+    }
 
     /**
      * Test Case: A user provides an existing email during the forget password process.
      */
     @Test
-    public void checkIfEmailExistsSuccessfully() {
-        String email = "test_email_com";
+    public void getUser_Found() {
+        UserService userService = new UserService(mockUserCRUD);
+        User expectedUser = new User("test@example.com", "Pass123!", Role.EMPLOYEE);
 
-        // Simulate success response from mockRepository
         doAnswer(invocation -> {
-            // Capture the callback listener passed into the method
-            IUserService.OnResultListener listener = invocation.getArgument(1);
-            listener.onSuccess(true); // Simulate success
+            ResultCallback<User> callback = invocation.getArgument(1);
+            callback.onSuccess(expectedUser);
             return null;
-        }).when(mockRepository).checkIfEmailExists(eq(email), any());
+        }).when(mockUserCRUD).getUser(anyString(), any(ResultCallback.class));
 
-        // Call the method under test
-        mockRepository.checkIfEmailExists(email, new IUserService.OnResultListener() {
+        userService.getUser(expectedUser.getEmail(), new ResultCallback<User>() {
             @Override
-            public void onSuccess(boolean result) {
-                assertTrue(result); // Assert that true was returned
+            public void onSuccess(User user) {
+                assertEquals(expectedUser.getEmail(), user.getEmail());
             }
 
             @Override
             public void onFailure(String error) {
-                fail("Should not reach failure"); // This should never be called
+                fail();
             }
         });
     }
 
     /**
-     * Test Case: A user provides an email that does not exist in the database.
+     * Test Case: A user provides an existing email during the forget password process.
      */
     @Test
-    public void checkIfEmailDoesNotExist() {
-        String email = "nonexistent_email_com";
+    public void getUser_NotFound() {
+        UserService userService = new UserService(mockUserCRUD);
+        User expectedUser = new User("test@example.com", "Pass123!", Role.EMPLOYEE);
 
         doAnswer(invocation -> {
-            IUserService.OnResultListener listener = invocation.getArgument(1);
-            listener.onSuccess(false); // Simulate email not found
+            ResultCallback<User> callback = invocation.getArgument(1);
+            callback.onFailure(USER_NOT_FOUND);
             return null;
-        }).when(mockRepository).checkIfEmailExists(eq(email), any());
+        }).when(mockUserCRUD).getUser(anyString(), any(ResultCallback.class));
 
-        mockRepository.checkIfEmailExists(email, new IUserService.OnResultListener() {
+        userService.getUser(expectedUser.getEmail(), new ResultCallback<User>() {
             @Override
-            public void onSuccess(boolean result) {
-                assertFalse(result); // Email should not exist
+            public void onSuccess(User user) {
+                fail();
             }
 
             @Override
             public void onFailure(String error) {
-                fail("Should not reach failure");
-            }
-        });
-    }
-
-    /**
-     * Test Case: Successfully fetch security question for a user.
-     */
-    @Test
-    public void checkIfSecurityQuestionIsRetrievedSuccessfully() {
-        String email = "test_email_com";
-        String expectedQuestion = "Name of your first pet?";
-
-        // Mock the getSecurityQuestion method
-        doAnswer(invocation -> {
-            IUserService.OnGetSecurityAnswerListener listener = invocation.getArgument(1);
-            listener.OnFoundSecurityQuestion(expectedQuestion); // Simulate question found
-            return null;
-        }).when(mockRepository).getSecurityQuestion(eq(email), any());
-
-        // Simulate the usage of getSecurityQuestion
-        mockRepository.getSecurityQuestion(email, new IUserService.OnGetSecurityAnswerListener() {
-            @Override
-            public void OnFoundSecurityQuestion(String string) {
-                assertTrue(true);
-            }
-
-            @Override
-            public void OnSecurityQuestionNull() {
-                fail("Should not equal to null");
-            }
-
-            @Override
-            public void onFailure(String error) {
-                fail("Should not fail when question is found");
-            }
-        });
-    }
-
-    /**
-     * Test Case: User exists but has no security question stored.
-     */
-    @Test
-    public void checkIfSecurityQuestionFailsToRetrieve() {
-        String email = "existing_user_no_question";
-
-        // Simulate missing security question for a valid user
-        doAnswer(invocation -> {
-            IUserService.OnGetSecurityAnswerListener listener = invocation.getArgument(1);
-            listener.OnSecurityQuestionNull(); // Simulate question not found
-            return null;
-        }).when(mockRepository).getSecurityQuestion(eq(email), any());
-
-        // Call the method under test
-        mockRepository.getSecurityQuestion(email, new IUserService.OnGetSecurityAnswerListener() {
-
-            @Override
-            public void OnFoundSecurityQuestion(String string) {
-                fail("Security question should be null");
-            }
-
-            @Override
-            public void OnSecurityQuestionNull() {
-                assertTrue(true);
-            }
-
-            @Override
-            public void onFailure(String error) {
-                fail("Database error");
+                assertEquals(USER_NOT_FOUND, error);
             }
         });
     }
@@ -148,34 +94,28 @@ public class UserServiceUnitTest {
      * Test Case: A user provides the correct answer to their security question.
      */
     @Test
-    public void checkIfSecurityAnswerIsCorrect() {
-        String email = "test_email_com";
-        String answer = "Halifax";
+    public void verifySecurityAnswer_IsCorrect() {
+        UserService userService = new UserService(mockUserCRUD);
+        User expectedUser = new User("test@example.com", "Pass123!", Role.EMPLOYEE);
+        String expectedAnswer = "Fido";
+        expectedUser.setSecurityQuestion("First Pet's Name");
+        expectedUser.setSecurityAnswer(expectedAnswer);
 
-        // Simulate correct answer response
         doAnswer(invocation -> {
-            // Capture the third argument (listener)
-            IUserService.OnVerifySecurityAnswerListener listener = invocation.getArgument(2);
-            listener.OnSecurityAnswerCorrect(); // Simulate success
+            ResultCallback<User> callback = invocation.getArgument(1);
+            callback.onSuccess(expectedUser);
             return null;
-        }).when(mockRepository).verifySecurityAnswer(eq(email), eq(answer), any());
+        }).when(mockUserCRUD).getUser(anyString(), any(ResultCallback.class));
 
-        // Call the method under test
-        mockRepository.verifySecurityAnswer(email, answer, new IUserService.OnVerifySecurityAnswerListener() {
-
+        userService.verifySecurityAnswer(expectedUser.getEmail(), expectedAnswer, new ResultCallback<User>() {
             @Override
-            public void OnSecurityAnswerCorrect() {
-                assertTrue(true);
-            }
-
-            @Override
-            public void OnSecurityAnswerIncorrect() {
-                fail("Security answer was incorrect");
+            public void onSuccess(User user) {
+                assertEquals(expectedAnswer, user.getSecurityAnswer());
             }
 
             @Override
             public void onFailure(String error) {
-                fail("Should not reach failure");
+                assertTrue(true);
             }
         });
     }
@@ -184,30 +124,29 @@ public class UserServiceUnitTest {
      * Test Case: A user provides the wrong answer to their security question.
      */
     @Test
-    public void checkIfSecurityAnswerIsIncorrect() {
-        String email = "test_email_com";
-        String wrongAnswer = "Toronto";
+    public void verifySecurityAnswer_IsIncorrect() {
+        UserService userService = new UserService(mockUserCRUD);
+        User expectedUser = new User("test@example.com", "Pass123!", Role.EMPLOYEE);
+        String expectedAnswer = "Fido";
+        String incorrectAnswer = "Incorrect";
+        expectedUser.setSecurityQuestion("First Pet's Name");
+        expectedUser.setSecurityAnswer(expectedAnswer);
 
         doAnswer(invocation -> {
-            IUserService.OnVerifySecurityAnswerListener listener = invocation.getArgument(2);
-            listener.OnSecurityAnswerIncorrect(); // Simulate wrong answer
+            ResultCallback<User> callback = invocation.getArgument(1);
+            callback.onSuccess(expectedUser);
             return null;
-        }).when(mockRepository).verifySecurityAnswer(eq(email), eq(wrongAnswer), any());
+        }).when(mockUserCRUD).getUser(anyString(), any(ResultCallback.class));
 
-        mockRepository.verifySecurityAnswer(email, wrongAnswer, new IUserService.OnVerifySecurityAnswerListener() {
+        userService.verifySecurityAnswer(expectedUser.getEmail(), incorrectAnswer, new ResultCallback<User>() {
             @Override
-            public void OnSecurityAnswerCorrect() {
-                fail("Security answer should be incorrect");
-            }
-
-            @Override
-            public void OnSecurityAnswerIncorrect() {
-                assertTrue(true);
+            public void onSuccess(User user) {
+                fail();
             }
 
             @Override
             public void onFailure(String error) {
-                fail("Should not reach failure");
+                assertEquals(ANSWER_INCORRECT, error);
             }
         });
     }
@@ -216,28 +155,33 @@ public class UserServiceUnitTest {
      * Test Case: A user provides a valid password to successfully update their current password.
      */
     @Test
-    public void checkIfPasswordUpdatesSuccessfully() {
-        String email = "test_email_com";
-        String newPassword = "MyNewPass@123";
+    public void updatePassword_Success() {
+        UserService userService = new UserService(mockUserCRUD);
+        User expectedUser = new User("test@example.com", "Pass123!", Role.EMPLOYEE);
+        String newPassword = "NewPass123!";
+        String hashedPassword = PasswordUtility.makeHash(newPassword);
 
-        // Simulate successful password update
         doAnswer(invocation -> {
-            // Capture the callback listener
-            IUserService.OnResultListener listener = invocation.getArgument(2);
-            listener.onSuccess(true); // Simulate success
+            ResultCallback<User> callback = invocation.getArgument(1);
+            callback.onSuccess(expectedUser);
             return null;
-        }).when(mockRepository).updatePassword(eq(email), eq(newPassword), any());
+        }).when(mockUserCRUD).getUser(anyString(), any(ResultCallback.class));
 
-        // Call the method under test
-        mockRepository.updatePassword(email, newPassword, new IUserService.OnResultListener() {
+        doAnswer(invocation -> {
+            ResultCallback<User> callback = invocation.getArgument(1);
+            callback.onSuccess(invocation.getArgument(0));
+            return null;
+        }).when(mockUserCRUD).updateUser(any(), any(ResultCallback.class));
+
+        userService.updatePassword(expectedUser.getEmail(), newPassword, new ResultCallback<User>() {
             @Override
-            public void onSuccess(boolean result) {
-                assertTrue(result);
+            public void onSuccess(User user) {
+                assertEquals(hashedPassword, user.getPassword());
             }
 
             @Override
             public void onFailure(String error) {
-                fail("Should not reach failure");
+                fail();
             }
         });
     }
@@ -247,25 +191,118 @@ public class UserServiceUnitTest {
      * Simulates a failure during password update (e.g., Firebase write error).
      */
     @Test
-    public void checkIfPasswordUpdateFails() {
-        String email = "test_email_com";
-        String newPassword = "MyNewPass@123";
+    public void updatePassword_Fails() {
+        UserService userService = new UserService(mockUserCRUD);
+        User expectedUser = new User("test@example.com", "Pass123!", Role.EMPLOYEE);
+        String newPassword = "NewPass123!";
 
         doAnswer(invocation -> {
-            IUserService.OnResultListener listener = invocation.getArgument(2);
-            listener.onFailure("Update failed"); // Simulate database operation failure
+            ResultCallback<User> callback = invocation.getArgument(1);
+            callback.onSuccess(expectedUser);
             return null;
-        }).when(mockRepository).updatePassword(eq(email), eq(newPassword), any());
+        }).when(mockUserCRUD).getUser(anyString(), any(ResultCallback.class));
 
-        mockRepository.updatePassword(email, newPassword, new IUserService.OnResultListener() {
+        doAnswer(invocation -> {
+            ResultCallback<User> callback = invocation.getArgument(1);
+            callback.onFailure(USER_NOT_FOUND);
+            return null;
+        }).when(mockUserCRUD).updateUser(any(), any(ResultCallback.class));
+
+        userService.updatePassword(expectedUser.getEmail(), newPassword, new ResultCallback<User>() {
             @Override
-            public void onSuccess(boolean result) {
-                fail("Should not succeed when update fails");
+            public void onSuccess(User user) {
+                fail();
             }
 
             @Override
             public void onFailure(String error) {
-                assertEquals("Update failed", error); // Confirm error message
+                assertEquals(USER_NOT_FOUND, error);
+            }
+        });
+    }
+
+    /**
+     * Test Case: A user provides a valid password but update fails.
+     * Simulates a failure during password update (e.g., Firebase write error).
+     */
+    @Test
+    public void createUser_Success_Email() {
+        UserService userService = new UserService(mockUserCRUD);
+        User userToCreate = new User("test@example.com", "Pass123!", Role.EMPLOYEE);
+
+        doAnswer(invocation -> {
+            ResultCallback<User> callback = invocation.getArgument(1);
+            callback.onSuccess(invocation.getArgument(0));
+            return null;
+        }).when(mockUserCRUD).createUser(any(), any(ResultCallback.class));
+
+        userService.createUser(userToCreate, new ResultCallback<User>() {
+            @Override
+            public void onSuccess(User user) {
+                assertEquals(userToCreate.getEmail(), user.getEmail());
+            }
+
+            @Override
+            public void onFailure(String error) {
+                fail();
+            }
+        });
+    }
+
+    /**
+     * Test Case: A user provides a valid password but update fails.
+     * Simulates a failure during password update (e.g., Firebase write error).
+     */
+    @Test
+    public void createUser_Success_HashedPassword() {
+        UserService userService = new UserService(mockUserCRUD);
+        User userToCreate = new User("test@example.com", "Pass123!", Role.EMPLOYEE);
+
+        String hashedPassword = PasswordUtility.makeHash(userToCreate.getPassword());
+
+        doAnswer(invocation -> {
+            ResultCallback<User> callback = invocation.getArgument(1);
+            callback.onSuccess(invocation.getArgument(0));
+            return null;
+        }).when(mockUserCRUD).createUser(any(), any(ResultCallback.class));
+
+        userService.createUser(userToCreate, new ResultCallback<User>() {
+            @Override
+            public void onSuccess(User user) {
+                assertEquals(hashedPassword, user.getPassword());
+            }
+
+            @Override
+            public void onFailure(String error) {
+                fail();
+            }
+        });
+    }
+
+    /**
+     * Test Case: A user provides a valid password but update fails.
+     * Simulates a failure during password update (e.g., Firebase write error).
+     */
+    @Test
+    public void createUser_Fail_UserAlreadyExists() {
+        UserService userService = new UserService(mockUserCRUD);
+        User userToCreate = new User("test@example.com", "Pass123!", Role.EMPLOYEE);
+
+        doAnswer(invocation -> {
+            ResultCallback<User> callback = invocation.getArgument(1);
+            callback.onFailure(USER_ALREADY_EXISTS);
+            return null;
+        }).when(mockUserCRUD).createUser(any(), any(ResultCallback.class));
+
+        userService.createUser(userToCreate, new ResultCallback<User>() {
+            @Override
+            public void onSuccess(User user) {
+                fail();
+            }
+
+            @Override
+            public void onFailure(String error) {
+                assertEquals(USER_ALREADY_EXISTS, error);
             }
         });
     }

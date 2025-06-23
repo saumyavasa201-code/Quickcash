@@ -1,4 +1,4 @@
-package com.example.group10;
+package com.example.group10.ui;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -11,10 +11,7 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-import com.example.group10.auth.IUserService;
-import com.example.group10.auth.LoginAuthenticator;
-import com.example.group10.auth.UserService;
-import com.example.group10.validator.CredentialValidator;
+import com.example.group10.R;
 
 public class EmployeeDashboardActivity extends AppCompatActivity {
 
@@ -39,6 +36,7 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
             public void onClick(View v) {
                 Intent myIntent = new Intent(EmployeeDashboardActivity.this, MainActivity.class);
                 EmployeeDashboardActivity.this.startActivity(myIntent);
+                finish();
             }
         });
     }

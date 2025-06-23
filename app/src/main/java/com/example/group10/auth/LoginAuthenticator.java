@@ -1,46 +1,53 @@
 package com.example.group10.auth;
 
+import static com.example.group10.config.AppConstants.PASSWORD_INCORRECT;
+import static com.example.group10.validator.CredentialValidator.credentialsMatch;
+
+import com.example.group10.models.Role;
 import com.example.group10.models.User;
+import com.example.group10.services.IUserService;
+import com.example.group10.util.PasswordUtility;
+import com.example.group10.util.ResultCallback;
 
-/**
- * An implementation of the ILoginAuth interface.
- */
-public class LoginAuthenticator implements ILoginAuth {
+public class LoginAuthenticator implements ILoginAuthenticator {
+    IUserService userService;
 
-    private final IUserService userService;
-
-    public LoginAuthenticator(IUserService userService) {
+    /**
+     * Constructs a new LoginAuthenticator.
+     *
+     * @param userService The service used to fetch user data.
+     */
+    public LoginAuthenticator(IUserService userService){
         this.userService = userService;
     }
 
     /**
-     * Authenticates a user by checking their credentials. It uses the IUserService
-     * to find the user, then compares the provided password.
+     * Attempts to log in a user by validating their credentials.
+     * The provided password is hashed and compared to the stored hashed password.
+     * If the credentials match, the user's role is returned.
      *
-     * @param email The user's email.
-     * @param password The user's password.
-     * @param listener The listener to be notified of the authentication result.
+     * @param email    The email of the user attempting to log in.
+     * @param password The plaintext password entered by the user.
+     * @param callback A callback that returns the user's role on success,
+     *                 or an error message on failure.
      */
     @Override
-    public void login(String email, String password, OnAuthenticationCompleteListener listener) {
-        userService.findUserByEmail(email, new IUserService.OnUserFetchedListener() {
+    public void login(String email, String password, ResultCallback<Role> callback){
+        String hashedPassword = PasswordUtility.makeHash(password);
+        userService.getUser(email, new ResultCallback<User>(){
             @Override
-            public void onUserFound(User user) {
-                if (user.getPassword().equals(password)) {
-                    listener.onSuccess(user.getRole());
-                } else {
-                    listener.onWrongPassword();
+            public void onSuccess(User user) {
+                if(credentialsMatch(user.getPassword(), hashedPassword)){
+                    callback.onSuccess(user.getRole());
+                }
+                else {
+                    callback.onFailure(PASSWORD_INCORRECT);
                 }
             }
 
             @Override
-            public void onUserNotFound() {
-                listener.onEmailNotFound();
-            }
-
-            @Override
-            public void onError(String errorMessage) {
-                listener.onFailure(errorMessage);
+            public void onFailure(String errorMessage) {
+                callback.onFailure(errorMessage);
             }
         });
     }

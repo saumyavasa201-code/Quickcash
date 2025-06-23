@@ -8,12 +8,14 @@ public class User {
     private String email;
     private String password;
     private Role role;
-    public String firstName;
-    public String lastName;
-    public String securityQuestion;
-    public String securityAnswer;
+    private String firstName;
+    private String lastName;
+    private String securityQuestion;
+    private String securityAnswer;
 
+    //REQUIRED. Firebase will throw errors if this is not present.
     public User() {
+
     }
 
     public User(String email, String password, Role role) {
