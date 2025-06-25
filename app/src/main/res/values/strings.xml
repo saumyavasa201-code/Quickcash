@@ -15,4 +15,5 @@
     <string name="SECURITY_QUESTION_EMPTY">Security question is empty</string>
     <string name="SECURITY_ANSWER_EMPTY">Security answer is empty</string>
     <string name="FIREBASE_URL">https://group10userdatabase-default-rtdb.firebaseio.com</string>
+    <string name="title_activity_maps">MapsActivity</string>
 </resources>
