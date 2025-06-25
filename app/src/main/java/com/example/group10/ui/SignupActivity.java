@@ -1,4 +1,19 @@
-package com.example.group10;
+package com.example.group10.ui;
+
+import static com.example.group10.config.AppConstants.CONFIRM_PASSWORD_EMPTY;
+import static com.example.group10.config.AppConstants.CONFIRM_PASSWORD_MISMATCH;
+import static com.example.group10.config.AppConstants.EMAIL_ADDRESS_EMPTY;
+import static com.example.group10.config.AppConstants.EMAIL_ADDRESS_INVALID;
+import static com.example.group10.config.AppConstants.FIRST_NAME_EMPTY;
+import static com.example.group10.config.AppConstants.FIRST_NAME_INVALID;
+import static com.example.group10.config.AppConstants.LAST_NAME_EMPTY;
+import static com.example.group10.config.AppConstants.LAST_NAME_INVALID;
+import static com.example.group10.config.AppConstants.PASSWORD_EMPTY;
+import static com.example.group10.config.AppConstants.PASSWORD_INVALID;
+import static com.example.group10.config.AppConstants.ROLE_NOT_SELECTED;
+import static com.example.group10.config.AppConstants.SECURITY_ANSWER_EMPTY;
+import static com.example.group10.config.AppConstants.SECURITY_QUESTION_EMPTY;
+import static com.example.group10.validator.CredentialValidator.credentialsMatch;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -8,7 +23,6 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Spinner;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -16,11 +30,12 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-import com.android.volley.toolbox.Authenticator;
-import com.example.group10.auth.IUserService;
-import com.example.group10.auth.UserService;
-import com.example.group10.auth.OnAuthenticationCompleteListener;
+import com.example.group10.R;
+import com.example.group10.crud.UserCRUD;
+import com.example.group10.models.User;
+import com.example.group10.services.UserService;
 import com.example.group10.models.Role;
+import com.example.group10.util.ResultCallback;
 import com.example.group10.validator.CredentialValidator;
 
 public class SignupActivity extends AppCompatActivity {
@@ -38,7 +53,7 @@ public class SignupActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
-        firebaseService=new UserService();
+        firebaseService=new UserService(new UserCRUD());
         this.loadRoleSpinner();
         this.setupSignupButton();
     }
@@ -156,17 +171,16 @@ public class SignupActivity extends AppCompatActivity {
      * @return Error message string, empty if no error.
      */
     private String validateName(String firstName, String lastName){
-        String errorMessage="";
         if(firstName.isEmpty()){
-            errorMessage="First name is empty";
+            return FIRST_NAME_EMPTY;
         } else if(lastName.isEmpty()){
-            errorMessage="Last name is empty";
+            return LAST_NAME_EMPTY;
         } else if(!credentialValidator.isValidName(firstName)){
-            errorMessage="First name is invalid";
+            return FIRST_NAME_INVALID;
         } else if(!credentialValidator.isValidName(lastName)){
-            errorMessage="Last name is invalid";
+            return LAST_NAME_INVALID;
         }
-        return errorMessage;
+        return "";
     }
 
     /**
@@ -175,14 +189,13 @@ public class SignupActivity extends AppCompatActivity {
      * @param emailAddress User's email address.
      * @return Error message string, empty if no error.
      */
-    private String validateEMail(String emailAddress){
-        String errorMessage="";
+    private String validateEmail(String emailAddress){
         if(emailAddress.isEmpty()){
-            errorMessage="Email address is empty";
+            return EMAIL_ADDRESS_EMPTY;
         } else if (!credentialValidator.isValidEmailAddress(emailAddress)) {
-            errorMessage="Email address is invalid";
+            return EMAIL_ADDRESS_INVALID;
         }
-        return errorMessage;
+        return "";
     }
 
     /**
@@ -192,13 +205,12 @@ public class SignupActivity extends AppCompatActivity {
      * @return Error message string, empty if no error.
      */
     private String validatePassword(String password){
-        String errorMessage="";
         if(password.isEmpty()){
-            errorMessage="Password is empty";
+            return PASSWORD_EMPTY;
         } else if(!credentialValidator.isValidPassword(password)){
-            errorMessage="Password is invalid";
+            return PASSWORD_INVALID;
         }
-        return errorMessage;
+        return "";
     }
 
     /**
@@ -208,11 +220,10 @@ public class SignupActivity extends AppCompatActivity {
      * @return Error message string, empty if no error.
      */
     private String validateRole(String role){
-        String errorMessage="";
         if(!credentialValidator.isValidRole(role)){
-            errorMessage="No role selected";
+            return ROLE_NOT_SELECTED;
         }
-        return errorMessage;
+        return "";
     }
 
     /**
@@ -223,13 +234,12 @@ public class SignupActivity extends AppCompatActivity {
      * @return Error message string, empty if no error.
      */
     private String validateConfirmPassword(String confirmPassword, String password){
-        String errorMessage="";
         if(confirmPassword.isEmpty()){
-            errorMessage="Confirm password is empty";
-        } else if(!credentialValidator.confirmPasswordmatchesPassword(confirmPassword,password)){
-            errorMessage="Confirm password and password doesn't match";
+            return CONFIRM_PASSWORD_EMPTY;
+        } else if(!credentialsMatch(confirmPassword,password)){
+            return CONFIRM_PASSWORD_MISMATCH;
         }
-        return errorMessage;
+        return "";
     }
 
     /**
@@ -240,50 +250,36 @@ public class SignupActivity extends AppCompatActivity {
      * @return Error message string, empty if no error.
      */
     private String validateSecurityInformation(String securityQuestion, String securityAnswer){
-        String errorMessage="";
         if(!credentialValidator.isValidSecurityQuestion(securityQuestion)){
-            errorMessage="Security question is empty";
+            return SECURITY_QUESTION_EMPTY;
         } else if(!credentialValidator.isValidSecurityAnswer(securityAnswer)){
-            errorMessage="Security answer is empty";
+            return SECURITY_ANSWER_EMPTY;
         }
-        return errorMessage;
+        return "";
     }
 
     /**
      * Performs input validation for all form fields.
-     *
-     * @param emailAddress     User's email.
-     * @param password         User's password.
-     * @param firstName        User's first name.
-     * @param lastName         User's last name.
-     * @param securityQuestion User's security question.
-     * @param securityAnswer   User's security answer.
-     * @param confirmPassword  User's confirmed password.
-     * @param role             User's selected role.
-     * @return Error message string, empty if all fields are valid.
      */
-    private String inputValidationButton(String emailAddress, String password,
-                                         String firstName, String lastName,
-                                         String securityQuestion, String securityAnswer,
-                                         String confirmPassword, String role){
-        String errorMessage="";
-        errorMessage = validateEMail(emailAddress);
-        if (!errorMessage.isEmpty()) return errorMessage;
+    private String validateFields(){
+        String error;
 
-        errorMessage = validatePassword(password);
-        if (!errorMessage.isEmpty()) return errorMessage;
+        error = validateEmail(getEmailAddress());
+        if (!error.isEmpty()) return error;
 
-        errorMessage = validateName(firstName, lastName);
-        if (!errorMessage.isEmpty()) return errorMessage;
+        error = validatePassword(getPassword());
+        if (!error.isEmpty()) return error;
 
-        errorMessage = validateSecurityInformation(securityQuestion, securityAnswer);
-        if (!errorMessage.isEmpty()) return errorMessage;
+        error = validateName(getFirstName(), getLastName());
+        if (!error.isEmpty()) return error;
 
-        errorMessage = validateConfirmPassword(confirmPassword, password);
-        if (!errorMessage.isEmpty()) return errorMessage;
+        error = validateSecurityInformation(getSecurityQuestion(), getSecurityAnswer());
+        if (!error.isEmpty()) return error;
 
-        errorMessage = validateRole(role);
-        return errorMessage;
+        error = validateConfirmPassword(getConfirmPassword(), getPassword());
+        if (!error.isEmpty()) return error;
+
+        return validateRole(getRole());
     }
 
     /**
@@ -294,23 +290,35 @@ public class SignupActivity extends AppCompatActivity {
         signupButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                String emailAddress = getEmailAddress();
-                String password = getPassword();
-                String role = getRole();
-                String firstName = getFirstName();
-                String lastName = getLastName();
-                String securityQuestion = getSecurityQuestion();
-                String securityAnswer = getSecurityAnswer();
-                String confirmPassword = getConfirmPassword();
-                String errorMessage = inputValidationButton(emailAddress,password,firstName
-                ,lastName,securityQuestion,securityAnswer, confirmPassword,role);
+                String errorMessage = validateFields();
                 setStatusMessage(errorMessage);
                 if (!errorMessage.isEmpty()) {
                     return;
                 }
+
+                User user = new User(
+                        getFirstName(),
+                        getLastName(),
+                        getEmailAddress(),
+                        getPassword(),
+                        getSecurityQuestion(),
+                        getSecurityAnswer(),
+                        Role.valueOf(getRole().toUpperCase()));
+
                 Role roleObject= Role.valueOf(getRole().toUpperCase());
-                firebaseService.registerUser(firstName,lastName,emailAddress,password,securityQuestion,securityAnswer,roleObject);
-                navigateToDashboard(roleObject);
+                firebaseService.createUser(user, new ResultCallback<User>(){
+
+                    @Override
+                    public void onSuccess(User result) {
+                        navigateToDashboard(roleObject);
+                    }
+
+                    @Override
+                    public void onFailure(String errorMessage) {
+                        setStatusMessage(errorMessage);
+                    }
+                });
+
             }
         });
     }
