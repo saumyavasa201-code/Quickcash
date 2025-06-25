@@ -28,14 +28,14 @@
         app:layout_constraintTop_toTopOf="parent" />
 
     <androidx.fragment.app.FragmentContainerView
-        android:id="@+id/map_activity"
-        android:name="com.example.group10.ui.MapsActivity"
+        android:id="@+id/map_fragment"
+        android:name="com.example.group10.ui.MapFragment"
         android:layout_width="300dp"
         android:layout_height="250dp"
         android:layout_marginStart="50dp"
         android:layout_marginTop="100dp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        tools:layout="@layout/activity_maps" />
+        tools:layout="@layout/fragment_map" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
