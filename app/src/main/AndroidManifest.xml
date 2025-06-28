@@ -2,6 +2,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- Permissions -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+
     <application
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -12,18 +17,11 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Group10"
         tools:targetApi="31">
-        <activity
-            android:name=".ui.PasswordResetP3Activity"
-            android:exported="true" />
-        <activity
-            android:name=".ui.PasswordResetP2Activity"
-            android:exported="true" />
-        <activity
-            android:name=".ui.PasswordResetP1Activity"
-            android:exported="true" />
-        <activity
-            android:name=".ui.SignupActivity"
-            android:exported="true" />
+
+        <meta-data
+            android:name="com.google.android.geo.API_KEY"
+            android:value="AIzaSyCVeOEWUPcZRd--_iVMNq3DYGw3Tc5ZpuQ" />
+
         <activity
             android:name=".ui.MainActivity"
             android:exported="true">
@@ -34,13 +32,23 @@
             </intent-filter>
         </activity>
         <activity
-            android:name=".ui.EmployerDashboardActivity"
-            android:exported="true">
-        </activity>
+            android:name=".ui.PasswordResetP3Activity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.PasswordResetP2Activity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.PasswordResetP1Activity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.SignupActivity"
+            android:exported="false" />
         <activity
             android:name=".ui.EmployeeDashboardActivity"
-            android:exported="true">
-        </activity>
+            android:exported="false"/>
+        <activity
+            android:name=".ui.EmployerDashboardActivity"
+            android:exported="false"/>
     </application>
 
 </manifest>
