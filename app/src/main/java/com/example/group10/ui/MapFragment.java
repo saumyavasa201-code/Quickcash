@@ -85,7 +85,7 @@ public class MapFragment extends Fragment implements OnMapReadyCallback {
                     marker = googleMap.addMarker(new MarkerOptions().position(position).title(address));
 
                     googleMap.setMaxZoomPreference(15);
-                    googleMap.moveCamera(CameraUpdateFactory.newLatLngZoom(position, 20));
+                    googleMap.moveCamera(CameraUpdateFactory.newLatLngZoom(position, 11));
 
                 } catch (IOException e) {
                     e.printStackTrace();
