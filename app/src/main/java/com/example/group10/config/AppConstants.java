@@ -1,0 +1,23 @@
+package com.example.group10.config;
+
+public class AppConstants {
+    public static final String FIRST_NAME_INVALID = "First name is invalid";
+    public static final String FIRST_NAME_EMPTY = "First name is empty";
+    public static final String LAST_NAME_INVALID = "Last name is invalid";
+    public static final String LAST_NAME_EMPTY = "Last name is empty";
+    public static final String EMAIL_ADDRESS_INVALID = "Email address is invalid";
+    public static final String EMAIL_ADDRESS_EMPTY = "Email address is empty";
+    public static final String PASSWORD_EMPTY = "Password is empty";
+    public static final String CONFIRM_PASSWORD_EMPTY = "Please confirm your password";
+    public static final String PASSWORD_INCORRECT = "Password is incorrect";
+    public static final String PASSWORD_INVALID = "Password is invalid";
+    public static final String CONFIRM_PASSWORD_MISMATCH = "Your passwords do not match";
+    public static final String ANSWER_INCORRECT = "Answer is incorrect";
+    public static final String ANSWER_EMPTY = "Answer is empty";
+    public static final String ROLE_NOT_SELECTED = "No role selected";
+    public static final String SECURITY_QUESTION_EMPTY = "Security question is empty";
+    public static final String SECURITY_ANSWER_EMPTY = "Security answer is empty";
+    public static final String USER_NOT_FOUND = "There is no account associated with this email";
+    public static final String USER_ALREADY_EXISTS = "There is already an account with this email";
+    public static final String FIREBASE_URL = "https://group10userdatabase-default-rtdb.firebaseio.com";
+}

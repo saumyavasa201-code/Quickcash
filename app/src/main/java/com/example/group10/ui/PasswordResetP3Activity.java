@@ -1,4 +1,9 @@
-package com.example.group10;
+package com.example.group10.ui;
+
+import static com.example.group10.config.AppConstants.CONFIRM_PASSWORD_EMPTY;
+import static com.example.group10.config.AppConstants.CONFIRM_PASSWORD_MISMATCH;
+import static com.example.group10.config.AppConstants.PASSWORD_EMPTY;
+import static com.example.group10.config.AppConstants.PASSWORD_INVALID;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -15,19 +20,21 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-import com.example.group10.auth.IUserService;
-import com.example.group10.auth.UserService;
-import com.google.firebase.database.DatabaseReference;
-import com.google.firebase.database.FirebaseDatabase;
+import com.example.group10.R;
+import com.example.group10.crud.UserCRUD;
+import com.example.group10.models.User;
+import com.example.group10.services.IUserService;
+import com.example.group10.services.UserService;
 
+import com.example.group10.util.ResultCallback;
 import com.example.group10.validator.CredentialValidator;
 
-public class PasswordResetP3 extends AppCompatActivity implements View.OnClickListener {
+public class PasswordResetP3Activity extends AppCompatActivity implements View.OnClickListener {
 
     CredentialValidator validator;
 
-    IUserService userService;
-    private String sanitizedEmail;
+    public IUserService userService;
+    private String emailAddress;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -40,11 +47,11 @@ public class PasswordResetP3 extends AppCompatActivity implements View.OnClickLi
             return insets;
         });
         validator = new CredentialValidator();
-        userService = new UserService();
+        userService = new UserService(new UserCRUD());
         setupResetPasswordButton();
         setupBackButton();
 
-        sanitizedEmail = getIntent().getStringExtra("sanitizedEmail");
+        emailAddress = getIntent().getStringExtra("emailAddress");
     }
 
     public void setupResetPasswordButton() {
@@ -69,25 +76,26 @@ public class PasswordResetP3 extends AppCompatActivity implements View.OnClickLi
 
     protected void navigateOut(){
         Toast.makeText(this, "Password successfully changed", Toast.LENGTH_LONG).show();
-        Intent intent = new Intent(PasswordResetP3.this, MainActivity.class);
-        PasswordResetP3.this.startActivity(intent);
+        Intent intent = new Intent(PasswordResetP3Activity.this, MainActivity.class);
+        PasswordResetP3Activity.this.startActivity(intent);
+        finish();
     }
 
     protected void resetPasswordInDatabase(String newPassword) {
-        if (sanitizedEmail == null || sanitizedEmail.isEmpty()) {
+        if (emailAddress == null || emailAddress.isEmpty()) {
             setStatusMessage("Error: user reference not found");
             return;
         }
 
-        userService.updatePassword(sanitizedEmail, newPassword, new IUserService.OnResultListener() {
+        userService.updatePassword(emailAddress, newPassword, new ResultCallback<User>() {
             @Override
-            public void onSuccess(boolean result) {
+            public void onSuccess(User result) {
                 navigateOut();
             }
 
             @Override
-            public void onFailure(String error) {
-                setStatusMessage("Failed to update password: " + error);
+            public void onFailure(String errorMessage) {
+                setStatusMessage(errorMessage);
             }
         });
     }
@@ -95,32 +103,31 @@ public class PasswordResetP3 extends AppCompatActivity implements View.OnClickLi
     public void setupBackButton() {
         TextView backButton = findViewById(R.id.backButtonPasswordResetP3);
         backButton.setOnClickListener(v -> {
-            Intent myIntent = new Intent(PasswordResetP3.this, MainActivity.class);
-            PasswordResetP3.this.startActivity(myIntent);
+            Intent myIntent = new Intent(PasswordResetP3Activity.this, MainActivity.class);
+            PasswordResetP3Activity.this.startActivity(myIntent);
+            finish();
         });
+    }
+
+    public String validateFields() {
+        String newPassword = getNewPassword();
+        String confirmPassword = getConfirmPassword();
+
+        if (newPassword.isEmpty()) { return PASSWORD_EMPTY; }
+        if (!validator.isValidPassword(newPassword)) { return PASSWORD_INVALID; }
+        if (confirmPassword.isEmpty()) { return CONFIRM_PASSWORD_EMPTY; }
+        if (!newPassword.equals(confirmPassword)) { return CONFIRM_PASSWORD_MISMATCH; }
+        return "";
     }
 
     @Override
     public void onClick(View view) {
-        Log.d("TEST", "Clicked");
-        String newPassword = getNewPassword();
-        String confirmPassword = getConfirmPassword();
-
-        String errorMessage = "";
-        if (newPassword.isEmpty()) {
-            errorMessage = getResources().getString(R.string.PASSWORD_EMPTY);
-        } else if (!validator.isValidPassword(newPassword)) {
-            errorMessage = getResources().getString(R.string.PASSWORD_INVALID);
-        } else if (confirmPassword.isEmpty()) {
-            errorMessage = getResources().getString(R.string.CONFIRM_PASSWORD_EMPTY);
-        } else if (!newPassword.equals(confirmPassword)) {
-            errorMessage = getResources().getString(R.string.PASSWORD_MISMATCH);
-        }
-
-        setStatusMessage(errorMessage);
+        String errorMessage = validateFields();
 
         if (errorMessage.isEmpty()) {
-            resetPasswordInDatabase(newPassword);
+            resetPasswordInDatabase(getNewPassword());
+        } else{
+            setStatusMessage(errorMessage);
         }
     }
 

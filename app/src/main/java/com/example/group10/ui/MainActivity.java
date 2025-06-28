@@ -1,6 +1,9 @@
-package com.example.group10;
+package com.example.group10.ui;
 
-import androidx.annotation.VisibleForTesting;
+import static com.example.group10.config.AppConstants.EMAIL_ADDRESS_EMPTY;
+import static com.example.group10.config.AppConstants.EMAIL_ADDRESS_INVALID;
+import static com.example.group10.config.AppConstants.PASSWORD_EMPTY;
+
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
@@ -14,18 +17,20 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-import com.example.group10.auth.ILoginAuth;
-import com.example.group10.auth.IUserService;
-import com.example.group10.auth.UserService;
+import com.example.group10.R;
+import com.example.group10.auth.ILoginAuthenticator;
 import com.example.group10.auth.LoginAuthenticator;
-import com.example.group10.auth.OnAuthenticationCompleteListener;
+import com.example.group10.crud.UserCRUD;
+import com.example.group10.services.IUserService;
+import com.example.group10.services.UserService;
 import com.example.group10.models.Role;
 import com.example.group10.util.PasswordUtility;
+import com.example.group10.util.ResultCallback;
 import com.example.group10.validator.CredentialValidator;
 
 public class MainActivity extends AppCompatActivity {
 
-    private ILoginAuth authenticator;
+    public ILoginAuthenticator authenticator;
     private EditText emailEditText;
     private EditText passwordEditText;
     private TextView statusLabel;
@@ -42,12 +47,10 @@ public class MainActivity extends AppCompatActivity {
             return insets;
         });
 
-        // Create the user service, then inject it into the authenticator
-        IUserService userService = new UserService();
+        IUserService userService = new UserService(new UserCRUD());
         authenticator = new LoginAuthenticator(userService);
         validator = new CredentialValidator();
 
-        // Get references to the EditText views from the layout
         emailEditText = findViewById(R.id.emailEditField);
         passwordEditText = findViewById(R.id.passwordEditField);
         statusLabel = findViewById(R.id.statusLabel);
@@ -67,43 +70,32 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onClick(View v) {
                 String email = emailEditText.getText().toString().trim();
-                String password = PasswordUtility.makeHash(passwordEditText.getText().toString().trim());
+                String password = passwordEditText.getText().toString().trim();
 
                 if (email.isEmpty()) {
-                    statusLabel.setText(R.string.EMAIL_ADDRESS_EMPTY);
+                    statusLabel.setText(EMAIL_ADDRESS_EMPTY);
                     return;
                 }
 
                 if (password.isEmpty()) {
-                    statusLabel.setText(R.string.PASSWORD_EMPTY);
+                    statusLabel.setText(PASSWORD_EMPTY);
                     return;
                 }
 
                 if (!validator.isValidEmailAddress(email)) {
-                    statusLabel.setText(R.string.EMAIL_ADDRESS_INVALID);
+                    statusLabel.setText(EMAIL_ADDRESS_INVALID);
                     return;
                 }
 
-                authenticator.login(email, password, new OnAuthenticationCompleteListener() {
+                authenticator.login(email, password, new ResultCallback<Role>() {
                     @Override
                     public void onSuccess(Role role) {
-                        statusLabel.setText("");
                         navigateToDashboard(role);
                     }
 
                     @Override
-                    public void onEmailNotFound() {
-                        statusLabel.setText(R.string.EMAIL_ADDRESS_NOT_FOUND);
-                    }
-
-                    @Override
-                    public void onWrongPassword() {
-                        statusLabel.setText(R.string.PASSWORD_INCORRECT);
-                    }
-
-                    @Override
                     public void onFailure(String errorMessage) {
-                        statusLabel.setText("Login Failed: " + errorMessage);
+                        statusLabel.setText(errorMessage);
                     }
                 });
             }
@@ -132,33 +124,26 @@ public class MainActivity extends AppCompatActivity {
     }
 
     public void setupCreateAccountButton() {
-        Button loginButton = findViewById(R.id.createAccountButton);
-        loginButton.setOnClickListener(new View.OnClickListener() {
+        Button button = findViewById(R.id.createAccountButton);
+        button.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 Intent myIntent = new Intent(MainActivity.this, SignupActivity.class);
                 MainActivity.this.startActivity(myIntent);
+                finish();
             }
         });
     }
 
     public void setupResetPasswordButton() {
-        TextView loginButton = findViewById(R.id.forgotPasswordButton);
-        loginButton.setOnClickListener(new View.OnClickListener() {
+        TextView button = findViewById(R.id.forgotPasswordButton);
+        button.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                Intent myIntent = new Intent(MainActivity.this, PasswordReset.class);
+                Intent myIntent = new Intent(MainActivity.this, PasswordResetP1Activity.class);
                 MainActivity.this.startActivity(myIntent);
+                finish();
             }
         });
-    }
-
-    /**
-     * Injects a custom ILoginAuth implementation for testing purposes.
-     * @param authenticator The authenticator to use for this activity.
-     */
-    @VisibleForTesting
-    public void setAuthenticator(ILoginAuth authenticator) {
-        this.authenticator = authenticator;
     }
 }

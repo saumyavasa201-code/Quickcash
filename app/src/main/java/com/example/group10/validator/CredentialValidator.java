@@ -89,11 +89,10 @@ public class CredentialValidator {
 
     /**
      * Checks if confirm password matches password
-     * @param confirmPassword The entry for confirm password field
-     * @param password The entry for password field
-     * @return True if both matches else return false
+     * @param firstCredential The entry for the first field
+     * @param secondCredential The entry for the second field
      */
-    public boolean confirmPasswordmatchesPassword(String confirmPassword, String password){
-        return confirmPassword.trim().equals(password.trim());
+    public static boolean credentialsMatch(String firstCredential, String secondCredential){
+        return firstCredential.trim().equals(secondCredential.trim());
     }
 }
