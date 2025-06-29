@@ -92,11 +92,6 @@ public class MapFragment extends Fragment implements OnMapReadyCallback {
                 }
             }
 
-            @Override @SuppressWarnings("deprecation")
-            public void onStatusChanged(String s, int i, Bundle bundle){
-
-            }
-
             @Override
             public void onProviderEnabled(String s){
 
