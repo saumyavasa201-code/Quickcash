@@ -1,5 +1,7 @@
 package com.example.group10.config;
 
+import java.util.SplittableRandom;
+
 public class AppConstants {
     public static final String FIRST_NAME_INVALID = "First name is invalid";
     public static final String FIRST_NAME_EMPTY = "First name is empty";
@@ -19,5 +21,7 @@ public class AppConstants {
     public static final String SECURITY_ANSWER_EMPTY = "Security answer is empty";
     public static final String USER_NOT_FOUND = "There is no account associated with this email";
     public static final String USER_ALREADY_EXISTS = "There is already an account with this email";
+    public static final String EMPTY_COVER_LETTER = "Cover letter field is empty";
+    public static final String EMPTY_SUBJECT_FIELD = "Subject field is empty";
     public static final String FIREBASE_URL = "https://group10userdatabase-default-rtdb.firebaseio.com";
 }

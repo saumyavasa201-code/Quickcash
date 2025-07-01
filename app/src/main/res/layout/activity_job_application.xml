@@ -39,6 +39,19 @@
         app:layout_constraintHorizontal_bias="0.497"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/dashboard_role" />
+    <EditText
+        android:id="@+id/subjectEditField"
+        android:layout_width="300dp"
+        android:layout_marginStart="52dp"
+        android:layout_marginTop="16dp"
+        android:gravity="top|start"
+        android:hint="Subject line"
+        android:inputType="textMultiLine"
+        android:scrollbars="vertical"
+        android:textSize="16sp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/applicationFormTitle" />
+
 
     <EditText
         android:id="@+id/coverLetterEditField"
@@ -52,7 +65,7 @@
         android:scrollbars="vertical"
         android:textSize="16sp"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/applicationFormTitle" />
+        app:layout_constraintTop_toBottomOf="@+id/subjectEditField" />
 
     <Button
         android:id="@+id/submitButton"
