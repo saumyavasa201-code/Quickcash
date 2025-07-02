@@ -7,6 +7,8 @@ import static com.example.group10.config.AppConstants.JOB_APPLICATION_SUBMISSION
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
@@ -93,11 +95,14 @@ public class JobApplicationActivity extends AppCompatActivity {
                     return;
                 } else {
                     setSuccessMessage();
+                    new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                        navigateToJobDetails();
+                    }, 3000);
                 }
             }
         });
     }
-    private void navigateToJobDetailsPlaceholder(){
+    private void navigateToJobDetails(){
         Intent intent = new Intent(JobApplicationActivity.this, JobDetailsPlaceholder.class);
         startActivity(intent);
         finish();
@@ -110,7 +115,7 @@ public class JobApplicationActivity extends AppCompatActivity {
             @Override
             public void onClick(View v) {
                 //TODO: the placeholder should be replaced with the job details page upon merging
-                navigateToJobDetailsPlaceholder();
+                navigateToJobDetails();
             }
         });
     }
