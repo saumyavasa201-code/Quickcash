@@ -5,6 +5,7 @@ import static com.example.group10.config.AppConstants.EMPTY_COVER_LETTER;
 import static com.example.group10.config.AppConstants.EMPTY_COVER_LETTER;
 import static com.example.group10.config.AppConstants.JOB_APPLICATION_SUBMISSION_SUCCESS;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
@@ -32,6 +33,7 @@ public class JobApplicationActivity extends AppCompatActivity {
             return insets;
         });
         this.setupSubmitButton();
+        this.setUpBackButton();
     }
 
     protected String getSubjectField(){
@@ -95,5 +97,21 @@ public class JobApplicationActivity extends AppCompatActivity {
             }
         });
     }
+    private void navigateToJobDetailsPlaceholder(){
+        Intent intent = new Intent(JobApplicationActivity.this, JobDetailsPlaceholder.class);
+        startActivity(intent);
+        finish();
+    }
 
+    public void setUpBackButton() {
+
+        Button backButton = findViewById(R.id.backButton);
+        backButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                //TODO: the placeholder should be replaced with the job details page upon merging
+                navigateToJobDetailsPlaceholder();
+            }
+        });
+    }
 }
