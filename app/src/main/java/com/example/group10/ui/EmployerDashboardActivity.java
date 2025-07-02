@@ -3,6 +3,7 @@ package com.example.group10.ui;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.Button;
 import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
@@ -26,6 +27,7 @@ public class EmployerDashboardActivity extends AppCompatActivity {
             return insets;
         });
 
+        setupNextPageButton();
         setupLogoutButton();
     }
 
@@ -39,5 +41,30 @@ public class EmployerDashboardActivity extends AppCompatActivity {
                 finish();
             }
         });
+    }
+
+    public void setupNextPageButton() {
+        Button reviewApplicationsButton = findViewById(R.id.reviewApplicationsButton);
+        Button createJobPostingButton = findViewById(R.id.createJobPostingButton);
+
+        reviewApplicationsButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                moveToNextPage(ReviewApplicationsActivity.class);
+            }
+        });
+
+        createJobPostingButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                moveToNextPage(CreateJobPostingActivity.class);
+            }
+        });
+    }
+
+    protected void moveToNextPage(Class<?> page) {
+        Intent intent = new Intent(EmployerDashboardActivity.this, page);
+        startActivity(intent);
+        finish();
     }
 }
