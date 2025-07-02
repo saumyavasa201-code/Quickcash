@@ -2,6 +2,8 @@ package com.example.group10.ui;
 
 import static com.example.group10.config.AppConstants.EMPTY_SUBJECT_FIELD;
 import static com.example.group10.config.AppConstants.EMPTY_COVER_LETTER;
+import static com.example.group10.config.AppConstants.EMPTY_COVER_LETTER;
+import static com.example.group10.config.AppConstants.JOB_APPLICATION_SUBMISSION_SUCCESS;
 
 import android.os.Bundle;
 import android.view.View;
@@ -73,6 +75,11 @@ public class JobApplicationActivity extends AppCompatActivity {
         statusLabel.setText(message.trim());
     }
 
+    protected void setSuccessMessage(){
+        TextView statusLabel = findViewById(R.id.statusLabel);
+        statusLabel.setText(JOB_APPLICATION_SUBMISSION_SUCCESS.trim());
+    }
+
     public void setupSubmitButton() {
         Button submitButton = findViewById(R.id.submitButton);
         submitButton.setOnClickListener(new View.OnClickListener() {
@@ -82,6 +89,8 @@ public class JobApplicationActivity extends AppCompatActivity {
                 setStatusMessage(errorMessage);
                 if (!errorMessage.isEmpty()) {
                     return;
+                } else {
+                    setSuccessMessage();
                 }
             }
         });

@@ -9,6 +9,7 @@ import static androidx.test.espresso.matcher.ViewMatchers.withId;
 import static androidx.test.espresso.matcher.ViewMatchers.withText;
 import static com.example.group10.config.AppConstants.EMPTY_COVER_LETTER;
 import static com.example.group10.config.AppConstants.EMPTY_SUBJECT_FIELD;
+import static com.example.group10.config.AppConstants.JOB_APPLICATION_SUBMISSION_SUCCESS;
 
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.espresso.matcher.ViewMatchers;
@@ -46,5 +47,16 @@ public class JobApplicationEspressoTest {
         onView(ViewMatchers.withId(R.id.subjectEditField)).perform(typeText(""), closeSoftKeyboard());
         onView(withId(R.id.submitButton)).perform(click());
         onView(withId(R.id.statusLabel)).check(matches(withText(EMPTY_SUBJECT_FIELD)));
+    }
+
+    /**
+     * Submits valid fields, checks if success message is shown
+     */
+    @Test
+    public void checkIfSuccessMessageShown() {
+        onView(ViewMatchers.withId(R.id.subjectEditField)).perform(typeText("Subject"), closeSoftKeyboard());
+        onView(ViewMatchers.withId(R.id.coverLetterEditField)).perform(typeText("This is my cover letter."), closeSoftKeyboard());
+        onView(withId(R.id.submitButton)).perform(click());
+        onView(withId(R.id.statusLabel)).check(matches(withText(JOB_APPLICATION_SUBMISSION_SUCCESS)));
     }
 }
