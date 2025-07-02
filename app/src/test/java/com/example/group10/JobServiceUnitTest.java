@@ -47,5 +47,4 @@ public class JobServiceUnitTest {
     public void jobStatus_Closed() {
         // TODO: Implement test for closed job status
     }
-}
-
+} 

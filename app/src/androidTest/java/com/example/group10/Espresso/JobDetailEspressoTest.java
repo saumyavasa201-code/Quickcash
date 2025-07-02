@@ -61,4 +61,4 @@ public class JobDetailEspressoTest {
     public void clickingApplyNowNavigatesToApplicationForm_whenJobOpen() {
         // TODO: Implement UI test for navigation on apply
     }
-}
+} 
