@@ -1,6 +1,13 @@
 package com.example.group10.ui;
 
+import static com.example.group10.config.AppConstants.EMPTY_SUBJECT_FIELD;
+import static com.example.group10.config.AppConstants.EMPTY_COVER_LETTER;
+
 import android.os.Bundle;
+import android.view.View;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -22,5 +29,62 @@ public class JobApplicationActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+        this.setupSubmitButton();
     }
+
+    protected String getSubjectField(){
+        EditText subjectField = findViewById(R.id.subjectEditField);
+        return subjectField.getText().toString().trim();
+    }
+
+    protected String getCoverLetter(){
+        EditText coverLetterField = findViewById(R.id.coverLetterEditField);
+        return coverLetterField.getText().toString().trim();
+    }
+
+    public String validateSubjectField(String subjectField){
+        if(subjectField.isEmpty()){
+            return EMPTY_SUBJECT_FIELD;
+        }
+        return "";
+    }
+
+    public String validateCoverLetter(String coverLetter){
+        if(coverLetter.isEmpty()){
+            return EMPTY_COVER_LETTER;
+        }
+        return "";
+    }
+
+    public String validateFields(){
+        String error;
+
+        error = validateSubjectField(getSubjectField());
+        if(!error.isEmpty()) return error;
+
+        error = validateCoverLetter(getCoverLetter());
+        if(!error.isEmpty()) return error;
+
+        return error;
+    }
+
+    protected void setStatusMessage(String message) {
+        TextView statusLabel = findViewById(R.id.statusLabel);
+        statusLabel.setText(message.trim());
+    }
+
+    public void setupSubmitButton() {
+        Button submitButton = findViewById(R.id.submitButton);
+        submitButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                String errorMessage = validateFields();
+                setStatusMessage(errorMessage);
+                if (!errorMessage.isEmpty()) {
+                    return;
+                }
+            }
+        });
+    }
+
 }

@@ -33,6 +33,7 @@ public class JobApplicationEspressoTest {
     @Test
     public void checkIfCoverLetterIsEmpty() {
         onView(ViewMatchers.withId(R.id.coverLetterEditField)).perform(typeText(""), closeSoftKeyboard());
+        onView(ViewMatchers.withId(R.id.subjectEditField)).perform(typeText("Subject"), closeSoftKeyboard());
         onView(withId(R.id.submitButton)).perform(click());
         onView(withId(R.id.statusLabel)).check(matches(withText(EMPTY_COVER_LETTER)));
     }
