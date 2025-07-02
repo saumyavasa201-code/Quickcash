@@ -50,8 +50,12 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
     }
 
     public void setupJobPostings() {
-        Job exampleJob = new Job("Software Engineer", "You get to engineer software. Such fun!", new LatLng(44.6375399570769, -63.58739569999997), JobCategory.Technology, "cs@dal.ca");
-        Job[] jobPostings = {exampleJob, exampleJob, exampleJob, exampleJob, exampleJob};
+        Job exampleJob = new Job("Software Engineer 1", "You get to engineer software. Such fun!", new LatLng(44.6375399570769, -63.58739569999997), JobCategory.Technology, "cs@dal.ca");
+        Job exampleJob2 = new Job("Software Engineer 2", "You get to engineer software. Such fun!", new LatLng(44.6375399570769, -63.58739569999997), JobCategory.Technology, "cs@dal.ca");
+        Job exampleJob3 = new Job("Software Engineer 3", "You get to engineer software. Such fun!", new LatLng(44.6375399570769, -63.58739569999997), JobCategory.Technology, "cs@dal.ca");
+        Job exampleJob4 = new Job("Software Engineer 4", "You get to engineer software. Such fun!", new LatLng(44.6375399570769, -63.58739569999997), JobCategory.Technology, "cs@dal.ca");
+        Job exampleJob5 = new Job("Software Engineer 5", "You get to engineer software. Such fun!", new LatLng(44.6375399570769, -63.58739569999997), JobCategory.Technology, "cs@dal.ca");
+        Job[] jobPostings = {exampleJob, exampleJob2, exampleJob3, exampleJob4, exampleJob5};
 
         JobPostingsAdapter jobPostingsAdapter = new JobPostingsAdapter(jobPostings);
 

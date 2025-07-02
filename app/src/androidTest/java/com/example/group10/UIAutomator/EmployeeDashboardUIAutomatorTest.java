@@ -1,6 +1,7 @@
 package com.example.group10.UIAutomator;
 
 import static androidx.test.platform.app.InstrumentationRegistry.getInstrumentation;
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 
@@ -13,6 +14,7 @@ import androidx.test.ext.junit.rules.ActivityScenarioRule;
 import androidx.test.uiautomator.By;
 import androidx.test.uiautomator.UiDevice;
 import androidx.test.uiautomator.UiObject;
+import androidx.test.uiautomator.UiObject2;
 import androidx.test.uiautomator.UiObjectNotFoundException;
 import androidx.test.uiautomator.UiSelector;
 import androidx.test.uiautomator.Until;
@@ -26,6 +28,8 @@ import org.junit.Rule;
 import org.junit.Test;
 import org.mockito.junit.MockitoJUnit;
 import org.mockito.junit.MockitoRule;
+
+import java.util.regex.Pattern;
 
 public class EmployeeDashboardUIAutomatorTest {
     private static final int LAUNCH_TIMEOUT = 5000;
@@ -55,12 +59,30 @@ public class EmployeeDashboardUIAutomatorTest {
         ActivityScenario.launch(intent);
 
         device.wait(Until.hasObject(By.pkg(launcherPackage).depth(0)), LAUNCH_TIMEOUT);
+        // Wait and allow location permission
+        UiObject2 preciseOption = device.findObject(By.text("Precise"));
+        if (preciseOption != null) {
+            preciseOption.click(); // Optional, might already be selected
+        }
+
+        UiObject2 allowButton = device.wait(
+                Until.findObject(By.text("While using the app")), 3000);
+
+        if (allowButton != null) {
+            allowButton.click();
+        }
     }
 
     @Test
-    public void checkIfLandingPageIsDisplayed() {
-        UiObject dashboardLabel = device.findObject(new UiSelector().textContains("Employee"));
-        assertTrue(dashboardLabel.exists());
+    public void checkIfLandingPageIsDisplayed() throws UiObjectNotFoundException {
+        UiObject dashboardLabel = device.findObject(
+                new UiSelector().resourceId("com.example.group10:id/dashboard_role"));
+
+        // Wait up to 5 seconds (5000 ms) for the element to appear
+        boolean exists = dashboardLabel.waitForExists(5000);
+
+        assertTrue("Dashboard label did not appear in time", exists);
+        assertEquals("Employee", dashboardLabel.getText());
     }
 
     @Test
@@ -68,7 +90,13 @@ public class EmployeeDashboardUIAutomatorTest {
         UiObject logoutButton = device.findObject(new UiSelector().text("Log Out"));
         logoutButton.clickAndWaitForNewWindow();
 
-        UiObject title = device.findObject(new UiSelector().text("Quick Cash"));
-        assertTrue(title.exists());
+        UiObject loginLabel = device.findObject(
+                new UiSelector().resourceId("com.example.group10:id/loginTitle"));
+
+        // Wait up to 5 seconds (5000 ms) for the element to appear
+        boolean exists = loginLabel.waitForExists(5000);
+
+        assertTrue("Login label did not appear in time", exists);
+        assertEquals("Quick Cash", loginLabel.getText());
     }
 }

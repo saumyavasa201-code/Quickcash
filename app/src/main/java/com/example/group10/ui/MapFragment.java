@@ -110,6 +110,8 @@ public class MapFragment extends Fragment implements OnMapReadyCallback {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-        locationManager.removeUpdates(locationListener);
+        if (locationListener!=null) {
+            locationManager.removeUpdates(locationListener);
+        }
     }
 }
