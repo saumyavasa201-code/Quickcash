@@ -50,7 +50,15 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
     }
 
     public void setupJobPostings() {
-        Job exampleJob = new Job("Software Engineer", "You get to engineer software. Such fun!", new LatLng(44.6375399570769, -63.58739569999997), JobCategory.Technology, "cs@dal.ca");
+        Job exampleJob = new Job(
+                "jobId123", // id
+                "Software Engineer", // title
+                "You get to engineer software.", // description
+                new LatLng(44.6375399570769, -63.58739569999997), // location
+                JobCategory.Technology, // category
+                "cs@dal.ca", // employerEmail
+                "open" // status
+        );
         Job[] jobPostings = {exampleJob, exampleJob, exampleJob, exampleJob, exampleJob};
 
         JobPostingsAdapter jobPostingsAdapter = new JobPostingsAdapter(jobPostings);
