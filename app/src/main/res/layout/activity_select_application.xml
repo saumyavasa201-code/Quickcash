@@ -7,6 +7,43 @@
     android:layout_height="match_parent"
     tools:context=".ui.SelectApplicationActivity">
 
+    <Button
+        android:id="@+id/reviewApplicationDetailsButton"
+        android:layout_width="300dp"
+        android:layout_height="60dp"
+        android:layout_marginTop="324dp"
+        android:layout_marginBottom="140dp"
+        android:backgroundTint="@color/primary"
+        android:text="Review Application"
+        android:textSize="20sp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.495"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/applicationSpinner" />
+
+    <Spinner
+        android:id="@+id/applicationSpinner"
+        android:layout_width="263dp"
+        android:layout_height="48dp"
+        android:layout_marginStart="1dp"
+        android:layout_marginTop="31dp"
+        android:layout_marginEnd="1dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/selectApplicationsText" />
+
+    <TextView
+        android:id="@+id/selectApplicationsText"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="104dp"
+        android:text="Select an application to review"
+        android:textSize="18sp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
     <TextView
         android:id="@+id/dashboard_logout_4"
         android:layout_width="wrap_content"
