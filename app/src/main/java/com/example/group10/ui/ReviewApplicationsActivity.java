@@ -3,6 +3,7 @@ package com.example.group10.ui;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.Button;
 import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
@@ -26,6 +27,7 @@ public class ReviewApplicationsActivity extends AppCompatActivity {
             return insets;
         });
 
+        setupNextPageButton();
         setupLogoutButton();
         setupBackButton();
     }
@@ -49,5 +51,21 @@ public class ReviewApplicationsActivity extends AppCompatActivity {
             ReviewApplicationsActivity.this.startActivity(myIntent);
             finish();
         });
+    }
+
+    public void setupNextPageButton() {
+        Button viewApplicationsButton = findViewById(R.id.viewApplicationsButton);
+        viewApplicationsButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                moveToNextPage();
+            }
+        });
+    }
+
+    protected void moveToNextPage() {
+        Intent intent = new Intent(ReviewApplicationsActivity.this, SelectApplicationActivity.class);
+        startActivity(intent);
+        finish();
     }
 }
