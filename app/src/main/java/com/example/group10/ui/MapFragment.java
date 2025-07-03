@@ -9,6 +9,8 @@ import android.location.LocationListener;
 import android.location.LocationManager;
 import android.os.Bundle;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.core.app.ActivityCompat;
 import androidx.fragment.app.Fragment;
@@ -16,6 +18,9 @@ import androidx.fragment.app.Fragment;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.Toast;
 
 import com.example.group10.R;
 import com.google.android.gms.maps.CameraUpdateFactory;
@@ -40,7 +45,28 @@ public class MapFragment extends Fragment implements OnMapReadyCallback {
 
     private static final int REQUEST_LOCATION_PERMISSION = 1;
 
+    private ActivityResultLauncher<String> requestPermissionLauncher;
+
+    private EditText manualLocationInput;
+    private Button manualLocationSubmit;
+    private View manualLocationLayout;
+
     public MapFragment() {}
+
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        requestPermissionLauncher = registerForActivityResult(
+                new ActivityResultContracts.RequestPermission(),
+                isGranted -> {
+                    if (isGranted) {
+                        setupLocationListener();
+                    } else {
+                        handlePermissionDenied();
+                    }
+                });
+    }
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
@@ -54,18 +80,51 @@ public class MapFragment extends Fragment implements OnMapReadyCallback {
 
         locationManager = (LocationManager) requireContext().getSystemService(getContext().LOCATION_SERVICE);
 
+        // Initialize manual location entry views
+        manualLocationLayout = view.findViewById(R.id.manualLocationLayout);
+        manualLocationInput = view.findViewById(R.id.manualLocationInput);
+        manualLocationSubmit = view.findViewById(R.id.manualLocationSubmit);
+
+        // Set click listener
+        manualLocationSubmit.setOnClickListener(v -> handleManualLocationSubmit());
+
         return view;
     }
 
-    @Override
-    public void onMapReady(GoogleMap gMap) {
-        googleMap = gMap;
+    private void handlePermissionDenied() {
+        // Show manual entry layout
+        manualLocationLayout.setVisibility(View.VISIBLE);
+    }
 
-        if (ActivityCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
-            ActivityCompat.requestPermissions(requireActivity(), new String[]{Manifest.permission.ACCESS_FINE_LOCATION}, REQUEST_LOCATION_PERMISSION);
-            return;
+    private void handleManualLocationSubmit() {
+        String enteredLocation = manualLocationInput.getText().toString();
+        if (!enteredLocation.isEmpty()) {
+            Geocoder geocoder = new Geocoder(requireContext(), Locale.getDefault());
+            try {
+                List<Address> addresses = geocoder.getFromLocationName(enteredLocation, 1);
+                if (addresses != null && !addresses.isEmpty()) {
+                    Address address = addresses.get(0);
+                    LatLng position = new LatLng(address.getLatitude(), address.getLongitude());
+
+                    if (marker != null) {
+                        marker.remove();
+                    }
+                    marker = googleMap.addMarker(new MarkerOptions().position(position).title(enteredLocation));
+
+                    googleMap.moveCamera(CameraUpdateFactory.newLatLngZoom(position, 11));
+                } else {
+                    Toast.makeText(requireContext(), "Location not found", Toast.LENGTH_SHORT).show();
+                }
+            } catch (IOException e) {
+                e.printStackTrace();
+                Toast.makeText(requireContext(), "Error retrieving location", Toast.LENGTH_SHORT).show();
+            }
+        } else {
+            Toast.makeText(requireContext(), "Please enter a location", Toast.LENGTH_SHORT).show();
         }
+    }
 
+    private void setupLocationListener() {
         locationListener = new LocationListener() {
             @Override
             public void onLocationChanged(@NonNull Location location) {
@@ -93,19 +152,30 @@ public class MapFragment extends Fragment implements OnMapReadyCallback {
             }
 
             @Override
-            public void onProviderEnabled(String s){
-
-            }
+            public void onProviderEnabled(String s) {}
 
             @Override
-            public void onProviderDisabled(String s){
-
-            }
+            public void onProviderDisabled(String s) {}
         };
 
-        locationManager.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 0, 0, locationListener);
-        locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 0, 0, locationListener);
+        if (ActivityCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+            locationManager.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 0, 0, locationListener);
+            locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 0, 0, locationListener);
+        }
     }
+
+    @Override
+    public void onMapReady(GoogleMap gMap) {
+        googleMap = gMap;
+
+        if (ActivityCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION);
+            return;
+        }
+
+        setupLocationListener();
+    }
+
 
     @Override
     public void onDestroyView() {

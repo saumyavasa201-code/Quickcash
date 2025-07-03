@@ -117,7 +117,7 @@ public class EmployeeDashboardUIAutomatorTest {
 
         // Check for fallback message or error handling UI (you'll need to implement this later)
         UiObject2 fallbackMessage = device.wait(
-                Until.findObject(By.textContains("location unavailable")), TIMEOUT);
+                Until.findObject(By.textContains("Enter complete address")), TIMEOUT);
 
         assertTrue("App did not show fallback message after permission denial", fallbackMessage != null);
     }
