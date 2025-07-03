@@ -93,7 +93,7 @@ public class EmployeeDashboardUIAutomatorTest {
         }
 
         UiObject2 locationMarker = device.wait(
-                Until.findObject(By.descContains("My Location")), TIMEOUT);
+                Until.findObject(By.descContains("Current Location Marker")), TIMEOUT);
 
         assertTrue("Current location is not visible on the map", locationMarker != null);
     }

@@ -82,7 +82,7 @@ public class MapFragment extends Fragment implements OnMapReadyCallback {
                     if (marker != null) {
                         marker.remove();
                     }
-                    marker = googleMap.addMarker(new MarkerOptions().position(position).title(address));
+                    marker = googleMap.addMarker(new MarkerOptions().position(position).title("Current Location Marker"));
 
                     googleMap.setMaxZoomPreference(15);
                     googleMap.moveCamera(CameraUpdateFactory.newLatLngZoom(position, 11));
