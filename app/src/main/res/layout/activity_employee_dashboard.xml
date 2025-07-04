@@ -39,17 +39,63 @@
         tools:layout="@layout/fragment_map" />
 
     <ScrollView
-        android:layout_width="371dp"
-        android:layout_height="423dp"
-        android:layout_marginStart="20dp"
-        android:layout_marginTop="212dp"
+        android:layout_width="358dp"
+        android:layout_height="0dp"
+        android:layout_marginTop="10dp"
+        android:layout_marginBottom="20dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/dashboard_role">
+        app:layout_constraintTop_toBottomOf="@+id/job_category_spinner">
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/job_postings_list"
             android:layout_width="match_parent"
             android:layout_height="wrap_content" />
     </ScrollView>
+
+    <EditText
+        android:id="@+id/job_listings_search_bar"
+        android:layout_width="321dp"
+        android:layout_height="40dp"
+        android:layout_marginStart="20dp"
+        android:layout_marginTop="212dp"
+        android:ems="10"
+        android:hint="Search"
+        android:inputType="text"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/dashboard_role" />
+
+    <ImageButton
+        android:id="@+id/job_listings_search_button"
+        android:layout_width="45dp"
+        android:layout_height="45dp"
+        android:layout_marginStart="5dp"
+        android:layout_marginTop="207dp"
+        android:layout_marginEnd="20dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@+id/job_listings_search_bar"
+        app:layout_constraintTop_toBottomOf="@+id/dashboard_role"
+        app:srcCompat="@android:drawable/ic_menu_search" />
+
+    <Spinner
+        android:id="@+id/job_category_spinner"
+        android:layout_width="179dp"
+        android:layout_height="36dp"
+        android:layout_marginStart="20dp"
+        android:layout_marginTop="10dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/job_listings_search_bar" />
+
+    <SeekBar
+        android:id="@+id/distance_seekbar"
+        android:layout_width="179dp"
+        android:layout_height="36dp"
+        android:layout_marginStart="10dp"
+        android:layout_marginTop="10dp"
+        android:layout_marginEnd="20dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@+id/job_category_spinner"
+        app:layout_constraintTop_toBottomOf="@+id/job_listings_search_bar" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

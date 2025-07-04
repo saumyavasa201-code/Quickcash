@@ -50,6 +50,11 @@ public class JobPostingsAdapter extends RecyclerView.Adapter<JobPostingsAdapter.
         this.jobPostings = jobPostings;
     }
 
+    public void updateData(Job[] newJobPostings) {
+        this.jobPostings = newJobPostings;
+        notifyDataSetChanged();
+    }
+
     @Override
     public ViewHolder onCreateViewHolder(ViewGroup viewGroup, int viewType) {
         // Create a new view, which defines the UI of the list item

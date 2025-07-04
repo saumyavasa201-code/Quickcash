@@ -3,6 +3,9 @@ package com.example.group10.ui;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.ArrayAdapter;
+import android.widget.EditText;
+import android.widget.Spinner;
 import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
@@ -14,12 +17,23 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.group10.R;
+import com.example.group10.config.AppConstants;
 import com.example.group10.models.Job;
 import com.example.group10.models.JobCategory;
+import com.example.group10.util.JobFilterUtil;
 import com.google.android.gms.maps.SupportMapFragment;
 import com.google.android.gms.maps.model.LatLng;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class EmployeeDashboardActivity extends AppCompatActivity {
+
+    private Job[] allJobPostings;
+    private JobPostingsAdapter jobPostingsAdapter;
+
+    private String lastSearchQuery = "";
+    private String lastSelectedCategory = AppConstants.JOB_CATEGORY_DEFAULT_VALUE;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -35,6 +49,26 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
 
         setupLogoutButton();
         setupJobPostings();
+        setupSearchButton();
+        loadJobCategorySpinner();
+    }
+
+    private void filterJobs(){
+        Job[] filteredJobsByCategory = JobFilterUtil.filterByCategory(allJobPostings, lastSelectedCategory);
+        Job[] filteredJobs = JobFilterUtil.filterByTitle(filteredJobsByCategory, lastSearchQuery);
+        jobPostingsAdapter.updateData(filteredJobs);
+    }
+
+    private void setupSearchButton() {
+        findViewById(R.id.job_listings_search_button).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                EditText searchBar = findViewById(R.id.job_listings_search_bar);
+
+                lastSearchQuery = searchBar.getText().toString();
+                filterJobs();
+            }
+        });
     }
 
     public void setupLogoutButton() {
@@ -49,12 +83,45 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
         });
     }
 
+    public void loadJobCategorySpinner(){
+        Spinner roleSpinner = findViewById(R.id.job_category_spinner);
+        JobCategory[] jobCategories = JobCategory.values();
+
+        String[] categoryNames = new String[jobCategories.length+1];
+        for (int i = 0; i < jobCategories.length; i++) {
+            categoryNames[i+1] = jobCategories[i].name();
+        }
+
+        categoryNames[0] = AppConstants.JOB_CATEGORY_DEFAULT_VALUE;
+
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(
+                this,
+                android.R.layout.simple_spinner_item,
+                categoryNames
+        );
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        roleSpinner.setAdapter(adapter);
+
+        roleSpinner.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(android.widget.AdapterView<?> parent, View view, int position, long id) {
+                lastSelectedCategory = parent.getItemAtPosition(position).toString();
+                filterJobs();
+            }
+
+            @Override
+            public void onNothingSelected(android.widget.AdapterView<?> parent) {
+                lastSelectedCategory = AppConstants.JOB_CATEGORY_DEFAULT_VALUE;
+                filterJobs();
+            }
+        });
+    }
+
     public void setupJobPostings() {
         Job exampleJob = new Job("Software Engineer", "You get to engineer software. Such fun!", new LatLng(44.6375399570769, -63.58739569999997), JobCategory.Technology, "cs@dal.ca");
-        Job[] jobPostings = {exampleJob, exampleJob, exampleJob, exampleJob, exampleJob};
+        allJobPostings = new Job[]{exampleJob, exampleJob, exampleJob, exampleJob, exampleJob};
 
-        JobPostingsAdapter jobPostingsAdapter = new JobPostingsAdapter(jobPostings);
-
+        jobPostingsAdapter = new JobPostingsAdapter(allJobPostings);
         RecyclerView recyclerView = findViewById(R.id.job_postings_list);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
         recyclerView.setAdapter(jobPostingsAdapter);
