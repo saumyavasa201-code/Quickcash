@@ -43,6 +43,8 @@ public class MapFragment extends Fragment implements OnMapReadyCallback {
     private LocationListener locationListener;
     private Marker marker;
 
+    private boolean hasCenteredToCurrentLocation = false;
+
     private static final int REQUEST_LOCATION_PERMISSION = 1;
 
     private ActivityResultLauncher<String> requestPermissionLauncher;
@@ -143,8 +145,12 @@ public class MapFragment extends Fragment implements OnMapReadyCallback {
                     }
                     marker = googleMap.addMarker(new MarkerOptions().position(position).title("Current Location Marker"));
 
-                    googleMap.setMaxZoomPreference(15);
-                    googleMap.moveCamera(CameraUpdateFactory.newLatLngZoom(position, 11));
+                    // Only center camera once
+                    if (!hasCenteredToCurrentLocation) {
+                        googleMap.setMaxZoomPreference(15);
+                        googleMap.moveCamera(CameraUpdateFactory.newLatLngZoom(position, 11));
+                        hasCenteredToCurrentLocation = true;
+                    }
 
                 } catch (IOException e) {
                     e.printStackTrace();
