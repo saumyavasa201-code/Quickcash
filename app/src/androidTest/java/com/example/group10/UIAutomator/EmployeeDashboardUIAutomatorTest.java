@@ -71,4 +71,9 @@ public class EmployeeDashboardUIAutomatorTest {
         UiObject title = device.findObject(new UiSelector().text("Quick Cash"));
         assertTrue(title.exists());
     }
+
+    @Test
+    public void checkIfMovedFromEmployeeDashboardToJobDetailsPage() throws UiObjectNotFoundException {
+
+    }
 }

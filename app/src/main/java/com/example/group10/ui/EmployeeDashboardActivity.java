@@ -117,9 +117,14 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
         });
     }
 
-    public void setupJobPostings() {
+    //TODO: Remove this. This is only for using sample data
+    private Job[] getJobPostings (){
         Job exampleJob = new Job("Software Engineer", "You get to engineer software. Such fun!", new LatLng(44.6375399570769, -63.58739569999997), JobCategory.Technology, "cs@dal.ca");
-        allJobPostings = new Job[]{exampleJob, exampleJob, exampleJob, exampleJob, exampleJob};
+        return new Job[]{exampleJob, exampleJob, exampleJob, exampleJob, exampleJob};
+    }
+
+    public void setupJobPostings() {
+        allJobPostings = getJobPostings();
 
         jobPostingsAdapter = new JobPostingsAdapter(allJobPostings);
         RecyclerView recyclerView = findViewById(R.id.job_postings_list);
