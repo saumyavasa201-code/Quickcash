@@ -4,10 +4,13 @@ import android.content.Intent;
 import android.location.Address;
 import android.location.Geocoder;
 import android.os.Bundle;
+import android.view.MenuItem;
 import android.view.View;
 import android.widget.Button;
+import android.widget.ImageButton;
 import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.Toolbar;
 import com.example.group10.R;
 import com.example.group10.crud.JobCRUD;
 import com.example.group10.models.Job;
@@ -30,6 +33,27 @@ public class JobDetailActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_job_detail);
 
+        Toolbar toolbar = findViewById(R.id.toolbar);
+        setSupportActionBar(toolbar);
+
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+            getSupportActionBar().setDisplayShowHomeEnabled(true);
+            getSupportActionBar().setHomeAsUpIndicator(R.drawable.ic_arrow_back);
+        }
+        
+        // Add click listener for back button
+        toolbar.setNavigationOnClickListener(v -> onBackPressed());
+        
+        // Setup fallback back button
+        ImageButton fallbackBackButton = findViewById(R.id.backButton);
+        fallbackBackButton.setOnClickListener(v -> onBackPressed());
+        
+        // Show fallback button if toolbar navigation doesn't work
+        if (getSupportActionBar() == null || !getSupportActionBar().isShowing()) {
+            fallbackBackButton.setVisibility(View.VISIBLE);
+        }
+
         jobService = new JobService(new JobCRUD());
 
         // Get jobId from intent
@@ -40,6 +64,15 @@ public class JobDetailActivity extends AppCompatActivity {
         }
 
         loadJobDetails(jobId);
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item) {
+        if (item.getItemId() == android.R.id.home) {
+            onBackPressed();
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
     }
 
     private void loadJobDetails(String jobId) {
