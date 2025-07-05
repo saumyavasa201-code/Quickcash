@@ -7,7 +7,7 @@ import com.example.group10.util.ResultCallback;
 /**
  * Service class for Job business logic.
  */
-public class JobService {
+public class JobService implements IJobService {
     private final IJobCRUD jobCRUD;
 
     public JobService(IJobCRUD jobCRUD) {
@@ -19,8 +19,17 @@ public class JobService {
      * @param jobId The job's unique identifier.
      * @param callback Callback for result.
      */
+    @Override
     public void getJob(String jobId, ResultCallback<Job> callback) {
         jobCRUD.getJob(jobId, callback);
     }
-    // TODO: fully implement CURD functions
+
+    /**
+     * Fetch all jobs.
+     * @param callback Callback for result.
+     */
+    @Override
+    public void getJobs(ResultCallback<Job[]> callback) {
+        jobCRUD.getJobs(callback);
+    }
 } 

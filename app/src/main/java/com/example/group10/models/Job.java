@@ -6,7 +6,9 @@ public class Job {
     private String id;
     private String title;
     private String description;
-    private LatLng location;
+    private double latitude;
+    private double longitude;
+    private String location;
     private JobCategory category;
     private String employerEmail;
     private String status; // e.g., "open", "closed", "filled"
@@ -15,11 +17,13 @@ public class Job {
     public Job() {
     }
 
-    public Job(String id, String title, String description, LatLng location, JobCategory category, String employerEmail, String status) {
+    public Job(String id, String title, String description, double latitude, double longitude, String location, JobCategory category, String employerEmail, String status) {
         this.id = id;
         this.title = title;
         this.description = description;
         this.location = location;
+        this.latitude = latitude;
+        this.longitude = longitude;
         this.category = category;
         this.employerEmail = employerEmail;
         this.status = status;
@@ -49,12 +53,28 @@ public class Job {
         this.description = description;
     }
 
-    public LatLng getLocation() {
+    public String getLocation() {
         return location;
     }
 
-    public void setLocation(LatLng location) {
+    public void setLocation(String location) {
         this.location = location;
+    }
+
+    public double getLatitude() {
+        return latitude;
+    }
+
+    public void setLatitude(double latitude) {
+        this.latitude = latitude;
+    }
+
+    public double getLongitude() {
+        return longitude;
+    }
+
+    public void setLongitude(double longitude) {
+        this.longitude = longitude;
     }
 
     public JobCategory getCategory() {
