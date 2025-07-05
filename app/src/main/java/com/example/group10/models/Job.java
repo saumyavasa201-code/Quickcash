@@ -9,13 +9,13 @@ public class Job {
     private LatLng location;
     private JobCategory category;
     private String employerEmail;
-    private String status; // e.g., "open", "closed", "filled"
+    private JobStatus status;
 
     //REQUIRED. Firebase will throw errors if this is not present.
     public Job() {
     }
 
-    public Job(String id, String title, String description, LatLng location, JobCategory category, String employerEmail, String status) {
+    public Job(String id, String title, String description, LatLng location, JobCategory category, String employerEmail, JobStatus status) {
         this.id = id;
         this.title = title;
         this.description = description;
@@ -73,11 +73,11 @@ public class Job {
         this.employerEmail = employerEmail;
     }
 
-    public String getStatus() {
+    public JobStatus getStatus() {
         return status;
     }
 
-    public void setStatus(String status) {
+    public void setStatus(JobStatus status) {
         this.status = status;
     }
 }

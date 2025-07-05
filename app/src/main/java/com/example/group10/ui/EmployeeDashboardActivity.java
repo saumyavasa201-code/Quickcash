@@ -16,6 +16,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.group10.R;
 import com.example.group10.models.Job;
 import com.example.group10.models.JobCategory;
+import com.example.group10.models.JobStatus;
 import com.google.android.gms.maps.SupportMapFragment;
 import com.google.android.gms.maps.model.LatLng;
 
@@ -53,11 +54,11 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
         Job exampleJob = new Job(
                 "jobId123", // id
                 "Software Engineer", // title
-                "You get to engineer software.", // description
+                "You get to engineer software. Such fun!", // description
                 new LatLng(44.6375399570769, -63.58739569999997), // location
                 JobCategory.Technology, // category
                 "cs@dal.ca", // employerEmail
-                "open" // status
+                JobStatus.OPEN // status
         );
         Job[] jobPostings = {exampleJob, exampleJob, exampleJob, exampleJob, exampleJob};
 

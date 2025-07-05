@@ -11,6 +11,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.example.group10.R;
 import com.example.group10.crud.JobCRUD;
 import com.example.group10.models.Job;
+import com.example.group10.models.JobStatus;
 import com.example.group10.services.JobService;
 import com.example.group10.util.ResultCallback;
 import com.google.android.gms.maps.model.LatLng;
@@ -78,7 +79,7 @@ public class JobDetailActivity extends AppCompatActivity {
         }
 
         // Show status banner if job is not open
-        if (!"open".equalsIgnoreCase(job.getStatus())) {
+        if (job.getStatus() != JobStatus.OPEN) {
             statusBanner.setVisibility(View.VISIBLE);
             statusBanner.setText("This position is closed");
             applyButton.setEnabled(false);
@@ -88,7 +89,7 @@ public class JobDetailActivity extends AppCompatActivity {
         }
 
         applyButton.setOnClickListener(v -> {
-            if ("open".equalsIgnoreCase(job.getStatus())) {
+            if (job.getStatus() == JobStatus.OPEN) {
                 Intent intent = new Intent(JobDetailActivity.this, JobApplicationActivity.class);
                 intent.putExtra("JOB_ID", jobId);
                 startActivity(intent);

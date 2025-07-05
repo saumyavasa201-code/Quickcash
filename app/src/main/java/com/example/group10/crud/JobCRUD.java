@@ -7,6 +7,8 @@ import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
+import java.util.ArrayList;
+import java.util.List;
 
 public class JobCRUD implements IJobCRUD {
     private final DatabaseReference databaseReference;
@@ -35,5 +37,142 @@ public class JobCRUD implements IJobCRUD {
             }
         });
     }
-    // TODO: fully implement CURD functions
+
+    @Override
+    public void createJob(Job job, ResultCallback<Job> callback) {
+        // Generate a unique ID if not provided
+        if (job.getId() == null || job.getId().isEmpty()) {
+            String jobId = databaseReference.push().getKey();
+            job.setId(jobId);
+        }
+
+        databaseReference.child(job.getId()).addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(DataSnapshot snapshot) {
+                if (snapshot.exists()) {
+                    callback.onFailure("Job with this ID already exists");
+                } else {
+                    databaseReference.child(job.getId()).setValue(job)
+                            .addOnSuccessListener(aVoid -> callback.onSuccess(job))
+                            .addOnFailureListener(e -> callback.onFailure(e.getMessage()));
+                }
+            }
+
+            @Override
+            public void onCancelled(DatabaseError error) {
+                callback.onFailure(error.getMessage());
+            }
+        });
+    }
+
+    @Override
+    public void updateJob(Job job, ResultCallback<Job> callback) {
+        databaseReference.child(job.getId()).addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(DataSnapshot snapshot) {
+                if (snapshot.exists()) {
+                    databaseReference.child(job.getId()).setValue(job)
+                            .addOnSuccessListener(aVoid -> callback.onSuccess(job))
+                            .addOnFailureListener(e -> callback.onFailure(e.getMessage()));
+                } else {
+                    callback.onFailure("Job not found");
+                }
+            }
+
+            @Override
+            public void onCancelled(DatabaseError error) {
+                callback.onFailure(error.getMessage());
+            }
+        });
+    }
+
+    @Override
+    public void deleteJob(String jobId, ResultCallback<Job> callback) {
+        databaseReference.child(jobId).addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(DataSnapshot snapshot) {
+                if (snapshot.exists()) {
+                    Job job = snapshot.getValue(Job.class);
+                    databaseReference.child(jobId).removeValue()
+                            .addOnSuccessListener(aVoid -> callback.onSuccess(job))
+                            .addOnFailureListener(e -> callback.onFailure(e.getMessage()));
+                } else {
+                    callback.onFailure("Job not found");
+                }
+            }
+
+            @Override
+            public void onCancelled(DatabaseError error) {
+                callback.onFailure(error.getMessage());
+            }
+        });
+    }
+
+    @Override
+    public void getAllJobs(ResultCallback<List<Job>> callback) {
+        databaseReference.addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(DataSnapshot snapshot) {
+                List<Job> jobs = new ArrayList<>();
+                for (DataSnapshot jobSnapshot : snapshot.getChildren()) {
+                    Job job = jobSnapshot.getValue(Job.class);
+                    if (job != null) {
+                        jobs.add(job);
+                    }
+                }
+                callback.onSuccess(jobs);
+            }
+
+            @Override
+            public void onCancelled(DatabaseError error) {
+                callback.onFailure(error.getMessage());
+            }
+        });
+    }
+
+    @Override
+    public void getJobsByCategory(String category, ResultCallback<List<Job>> callback) {
+        databaseReference.orderByChild("category").equalTo(category)
+                .addListenerForSingleValueEvent(new ValueEventListener() {
+                    @Override
+                    public void onDataChange(DataSnapshot snapshot) {
+                        List<Job> jobs = new ArrayList<>();
+                        for (DataSnapshot jobSnapshot : snapshot.getChildren()) {
+                            Job job = jobSnapshot.getValue(Job.class);
+                            if (job != null) {
+                                jobs.add(job);
+                            }
+                        }
+                        callback.onSuccess(jobs);
+                    }
+
+                    @Override
+                    public void onCancelled(DatabaseError error) {
+                        callback.onFailure(error.getMessage());
+                    }
+                });
+    }
+
+    @Override
+    public void getJobsByStatus(String status, ResultCallback<List<Job>> callback) {
+        databaseReference.orderByChild("status").equalTo(status)
+                .addListenerForSingleValueEvent(new ValueEventListener() {
+                    @Override
+                    public void onDataChange(DataSnapshot snapshot) {
+                        List<Job> jobs = new ArrayList<>();
+                        for (DataSnapshot jobSnapshot : snapshot.getChildren()) {
+                            Job job = jobSnapshot.getValue(Job.class);
+                            if (job != null) {
+                                jobs.add(job);
+                            }
+                        }
+                        callback.onSuccess(jobs);
+                    }
+
+                    @Override
+                    public void onCancelled(DatabaseError error) {
+                        callback.onFailure(error.getMessage());
+                    }
+                });
+    }
 } 

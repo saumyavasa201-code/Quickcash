@@ -2,6 +2,7 @@ package com.example.group10.crud;
 
 import com.example.group10.models.Job;
 import com.example.group10.util.ResultCallback;
+import java.util.List;
 
 /**
  * CRUD interface for Job objects.
@@ -13,5 +14,45 @@ public interface IJobCRUD {
      * @param callback Callback for result.
      */
     void getJob(String jobId, ResultCallback<Job> callback);
-    // TODO: fully implement CURD functions
+
+    /**
+     * Create a new job in the database.
+     * @param job The job to create.
+     * @param callback Callback for result.
+     */
+    void createJob(Job job, ResultCallback<Job> callback);
+
+    /**
+     * Update an existing job in the database.
+     * @param job The job to update.
+     * @param callback Callback for result.
+     */
+    void updateJob(Job job, ResultCallback<Job> callback);
+
+    /**
+     * Delete a job from the database.
+     * @param jobId The job's unique identifier.
+     * @param callback Callback for result.
+     */
+    void deleteJob(String jobId, ResultCallback<Job> callback);
+
+    /**
+     * Get all jobs from the database.
+     * @param callback Callback for result.
+     */
+    void getAllJobs(ResultCallback<List<Job>> callback);
+
+    /**
+     * Get jobs by category.
+     * @param category The job category to filter by.
+     * @param callback Callback for result.
+     */
+    void getJobsByCategory(String category, ResultCallback<List<Job>> callback);
+
+    /**
+     * Get jobs by status (open, closed, filled).
+     * @param status The job status to filter by.
+     * @param callback Callback for result.
+     */
+    void getJobsByStatus(String status, ResultCallback<List<Job>> callback);
 } 
