@@ -13,5 +13,11 @@ public interface IJobCRUD {
      * @param callback Callback for result.
      */
     void getJob(String jobId, ResultCallback<Job> callback);
+
+    /**
+     * Fetch all jobs.
+     * @param callback Callback for result.
+     */
+    void getJobs(ResultCallback<Job[]> callback);
     // TODO: fully implement CURD functions
 } 
