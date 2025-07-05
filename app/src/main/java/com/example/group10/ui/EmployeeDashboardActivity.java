@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.EditText;
+import android.widget.SeekBar;
 import android.widget.Spinner;
 import android.widget.TextView;
 
@@ -18,14 +19,13 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.group10.R;
 import com.example.group10.config.AppConstants;
+import com.example.group10.crud.JobCRUD;
 import com.example.group10.models.Job;
 import com.example.group10.models.JobCategory;
+import com.example.group10.services.IJobService;
+import com.example.group10.services.JobService;
 import com.example.group10.util.JobFilterUtil;
-import com.google.android.gms.maps.SupportMapFragment;
-import com.google.android.gms.maps.model.LatLng;
-
-import java.util.ArrayList;
-import java.util.List;
+import com.example.group10.util.ResultCallback;
 
 public class EmployeeDashboardActivity extends AppCompatActivity {
 
@@ -34,6 +34,10 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
 
     private String lastSearchQuery = "";
     private String lastSelectedCategory = AppConstants.JOB_CATEGORY_DEFAULT_VALUE;
+    private int distanceProgress = 50;
+    private TextView statusLabel;
+
+    public IJobService jobService = new JobService(new JobCRUD());
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -46,17 +50,33 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+    }
 
+    @Override
+    protected void onStart(){
+        super.onStart();
+
+        statusLabel = findViewById(R.id.no_jobs_found_label);
+
+        getJobPostings();
         setupLogoutButton();
-        setupJobPostings();
         setupSearchButton();
+        setupDistanceSeekBar();
         loadJobCategorySpinner();
     }
 
     private void filterJobs(){
         Job[] filteredJobsByCategory = JobFilterUtil.filterByCategory(allJobPostings, lastSelectedCategory);
         Job[] filteredJobs = JobFilterUtil.filterByQuery(filteredJobsByCategory, lastSearchQuery);
-        jobPostingsAdapter.updateData(filteredJobs);
+        if (filteredJobs != null) {
+            jobPostingsAdapter.updateData(filteredJobs);
+
+            if(filteredJobs.length == 0){
+                statusLabel.setText(AppConstants.NO_JOB_RESULTS);
+            } else{
+                statusLabel.setText("");
+            }
+        }
     }
 
     private void setupSearchButton() {
@@ -81,6 +101,24 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
                 finish();
             }
         });
+    }
+
+    public void setupDistanceSeekBar() {
+        SeekBar distanceSeekBar = findViewById(R.id.distance_seekbar);
+        distanceSeekBar.setProgress(distanceProgress);
+        distanceSeekBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                TextView distanceSeekValueTextView = findViewById(R.id.distance_seek_value);
+                distanceSeekValueTextView.setText(progress + " km");
+                distanceProgress = progress;
+            }
+            @Override public void onStartTrackingTouch(SeekBar seekBar) {}
+            @Override public void onStopTrackingTouch(SeekBar seekBar) {
+                filterJobs();
+            }
+        });
+
     }
 
     public void loadJobCategorySpinner(){
@@ -117,19 +155,30 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
         });
     }
 
-    //TODO: Remove this. This is only for using sample data
-    private Job[] getJobPostings (){
-        Job exampleJob = new Job("Software Engineer", "You get to engineer software. Such fun!", new LatLng(44.6375399570769, -63.58739569999997), JobCategory.Technology, "cs@dal.ca");
-        return new Job[]{exampleJob, exampleJob, exampleJob, exampleJob, exampleJob};
-    }
-
-    public void setupJobPostings() {
-        allJobPostings = getJobPostings();
-
+    public void setupJobPostings(){
         jobPostingsAdapter = new JobPostingsAdapter(allJobPostings);
         RecyclerView recyclerView = findViewById(R.id.job_postings_list);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
         recyclerView.setAdapter(jobPostingsAdapter);
+    }
+
+    public void getJobPostings() {
+        jobService.getJobs(new ResultCallback<Job[]>() {
+            @Override
+            public void onSuccess(Job[] result) {
+                allJobPostings = result;
+                if(allJobPostings.length == 0){
+                    statusLabel.setText(AppConstants.NO_JOB_RESULTS);
+                }else{
+                    setupJobPostings();
+                }
+            }
+
+            @Override
+            public void onFailure(String errorMessage) {
+                statusLabel.setText(errorMessage);
+            }
+        });
     }
 
 }

@@ -19,5 +19,7 @@ public class AppConstants {
     public static final String SECURITY_ANSWER_EMPTY = "Security answer is empty";
     public static final String USER_NOT_FOUND = "There is no account associated with this email";
     public static final String USER_ALREADY_EXISTS = "There is already an account with this email";
+    public static final String JOBS_PATH_NOT_FOUND = "There is no path 'jobs' in the Firebase";
+    public static final String NO_JOB_RESULTS = "No job results";
     public static final String JOB_CATEGORY_DEFAULT_VALUE = "All";
 }

@@ -70,7 +70,7 @@ public class JobDetailActivity extends AppCompatActivity {
 
         // Show human-readable address if possible
         if (job.getLocation() != null) {
-            jobLatLng = job.getLocation();
+            jobLatLng = new LatLng(job.getLatitude(), job.getLongitude());
             String address = getAddressFromLatLng(jobLatLng);
             locationView.setText(address != null ? address : jobLatLng.toString());
         } else {
