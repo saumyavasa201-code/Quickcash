@@ -1,8 +1,8 @@
 package com.example.group10.UIAutomator;
 
 import static androidx.test.platform.app.InstrumentationRegistry.getInstrumentation;
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
-
 
 import android.content.Context;
 import android.content.Intent;
@@ -13,6 +13,7 @@ import androidx.test.ext.junit.rules.ActivityScenarioRule;
 import androidx.test.uiautomator.By;
 import androidx.test.uiautomator.UiDevice;
 import androidx.test.uiautomator.UiObject;
+import androidx.test.uiautomator.UiObject2;
 import androidx.test.uiautomator.UiObjectNotFoundException;
 import androidx.test.uiautomator.UiSelector;
 import androidx.test.uiautomator.Until;
@@ -27,8 +28,11 @@ import org.junit.Test;
 import org.mockito.junit.MockitoJUnit;
 import org.mockito.junit.MockitoRule;
 
+import java.io.IOException;
+
 public class EmployeeDashboardUIAutomatorTest {
     private static final int LAUNCH_TIMEOUT = 5000;
+    private static final int TIMEOUT = 5000;
     final String launcherPackage = "com.example.group10";
     private UiDevice device;
 
@@ -40,8 +44,9 @@ public class EmployeeDashboardUIAutomatorTest {
     public MockitoRule rule = MockitoJUnit.rule();
 
     @Before
-    public void setup() {
+    public void setup() throws IOException {
         device = UiDevice.getInstance(getInstrumentation());
+
         Context context = ApplicationProvider.getApplicationContext();
         Intent launchIntent = context.getPackageManager().getLaunchIntentForPackage(launcherPackage);
         assert launchIntent != null;
@@ -51,16 +56,19 @@ public class EmployeeDashboardUIAutomatorTest {
         Intent intent = new Intent(context, EmployeeDashboardActivity.class);
         intent.putExtra("USER_ROLE", Role.EMPLOYEE.name());
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-
         ActivityScenario.launch(intent);
 
         device.wait(Until.hasObject(By.pkg(launcherPackage).depth(0)), LAUNCH_TIMEOUT);
     }
 
     @Test
-    public void checkIfLandingPageIsDisplayed() {
-        UiObject dashboardLabel = device.findObject(new UiSelector().textContains("Employee"));
-        assertTrue(dashboardLabel.exists());
+    public void checkIfLandingPageIsDisplayed() throws UiObjectNotFoundException {
+        UiObject dashboardLabel = device.findObject(
+                new UiSelector().resourceId("com.example.group10:id/dashboard_role"));
+
+        boolean exists = dashboardLabel.waitForExists(TIMEOUT);
+        assertTrue("Dashboard label did not appear in time", exists);
+        assertEquals("Employee", dashboardLabel.getText());
     }
 
     @Test
@@ -68,7 +76,49 @@ public class EmployeeDashboardUIAutomatorTest {
         UiObject logoutButton = device.findObject(new UiSelector().text("Log Out"));
         logoutButton.clickAndWaitForNewWindow();
 
-        UiObject title = device.findObject(new UiSelector().text("Quick Cash"));
-        assertTrue(title.exists());
+        UiObject loginLabel = device.findObject(
+                new UiSelector().resourceId("com.example.group10:id/loginTitle"));
+
+        boolean exists = loginLabel.waitForExists(TIMEOUT);
+        assertTrue("Login label did not appear in time", exists);
+        assertEquals("Quick Cash", loginLabel.getText());
+    }
+
+    @Test
+    public void checkIfCurrentLocationIsVisible_onMap() {
+        UiObject2 allowButton = device.wait(
+                Until.findObject(By.text("Only this time")), TIMEOUT);
+        if (allowButton != null) {
+            allowButton.click();
+        }
+
+        UiObject2 locationMarker = device.wait(
+                Until.findObject(By.descContains("Current Location Marker")), TIMEOUT);
+
+        assertTrue("Current location is not visible on the map", locationMarker != null);
+    }
+
+    @Test
+    public void checkIfPermissionDeniedIsHandled() {
+
+        device.pressHome();
+
+        Context context = ApplicationProvider.getApplicationContext();
+        Intent intent = new Intent(context, EmployeeDashboardActivity.class);
+        intent.putExtra("USER_ROLE", Role.EMPLOYEE.name());
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        ActivityScenario.launch(intent);
+
+        UiObject2 denyButton = device.wait(
+                Until.findObject(By.text("Don’t allow")), TIMEOUT);
+        if (denyButton != null) {
+            denyButton.click();
+        }
+
+        // Check for fallback message or error handling UI (you'll need to implement this later)
+        UiObject2 fallbackMessage = device.wait(
+                Until.findObject(By.textContains("Enter complete address")), TIMEOUT);
+
+        assertTrue("App did not show fallback message after permission denial", fallbackMessage != null);
     }
 }

@@ -6,6 +6,34 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
+    <Button
+        android:id="@+id/reviewApplicationsButton"
+        android:layout_width="300dp"
+        android:layout_height="60dp"
+        android:layout_marginBottom="344dp"
+        android:backgroundTint="@color/primary"
+        android:text="Review Applications"
+        android:textSize="20sp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.495"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <Button
+        android:id="@+id/createJobPostingButton"
+        android:layout_width="300dp"
+        android:layout_height="60dp"
+        android:layout_marginBottom="9dp"
+        android:backgroundTint="@color/primary"
+        android:text="Create Job Posting"
+        android:textSize="20sp"
+        app:layout_constraintBottom_toTopOf="@+id/reviewApplicationsButton"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.495"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/dashboard_role"
+        app:layout_constraintVertical_bias="1.0" />
+
     <TextView
         android:id="@+id/dashboard_logout"
         android:layout_width="wrap_content"

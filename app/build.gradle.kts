@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.google.gms.google.services)
+    alias(libs.plugins.google.android.libraries.mapsplatform.secrets.gradle.plugin)
 }
 
 android {
@@ -9,7 +10,7 @@ android {
 
     defaultConfig {
         applicationId = "com.example.group10"
-        minSdk = 30
+        minSdk = 29
         targetSdk = 34
         versionCode = 1
         versionName = "1.0"
@@ -30,6 +31,9 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+    buildFeatures {
+        viewBinding = true
+    }
 
     dependencies {
         implementation(libs.appcompat)
@@ -49,9 +53,19 @@ android {
         androidTestImplementation(libs.espresso.core)
         androidTestImplementation(libs.mockito.android)
         androidTestImplementation(libs.uiautomator)
+
+        // Google Maps
+        implementation(libs.play.services.maps)
+        implementation(libs.play.services.location)
+        implementation(libs.android.maps.utils)
     }
 }
 dependencies {
     implementation(libs.firebase.auth)
     implementation(libs.volley)
+    implementation(libs.play.services.maps)
+    implementation(libs.appcompat)
+    implementation(libs.constraintlayout)
+    implementation(libs.material)
+    implementation(libs.activity)
 }
