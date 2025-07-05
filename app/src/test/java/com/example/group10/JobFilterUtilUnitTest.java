@@ -52,45 +52,45 @@ public class JobFilterUtilUnitTest {
 
     @Test
     public void FilterByQuery_EmptyShouldReturnAll() {
-        Job[] filteredJobs = JobFilterUtil.filterByTitle(jobPostings, "");
+        Job[] filteredJobs = JobFilterUtil.filterByQuery(jobPostings, "");
         assertEquals(3, filteredJobs.length);
     }
 
     @Test
     public void FilterByQuery_ShouldReturnMultiple() {
-        Job[] filteredJobs = JobFilterUtil.filterByTitle(jobPostings, "such fun");
+        Job[] filteredJobs = JobFilterUtil.filterByQuery(jobPostings, "such fun");
         assertEquals(3, filteredJobs.length);
     }
 
     @Test
     public void FilterByQuery_ShouldReturnOne() {
-        Job[] filteredJobs = JobFilterUtil.filterByTitle(jobPostings, "Software Engineer");
+        Job[] filteredJobs = JobFilterUtil.filterByQuery(jobPostings, "Software Engineer");
         assertEquals(1, filteredJobs.length);
     }
 
     @Test
     public void FilterByQuery_ShouldReturnCorrectJob() {
-        Job[] filteredJobs = JobFilterUtil.filterByTitle(jobPostings, "Software Engineer");
+        Job[] filteredJobs = JobFilterUtil.filterByQuery(jobPostings, "Software Engineer");
         assertEquals("Software Engineer", filteredJobs[0].getTitle());
     }
 
     @Test
     public void FilterByQuery_ShouldReturnNone() {
-        Job[] filteredJobs = JobFilterUtil.filterByTitle(jobPostings, "Backup Dancer");
+        Job[] filteredJobs = JobFilterUtil.filterByQuery(jobPostings, "Backup Dancer");
         assertEquals(0, filteredJobs.length);
     }
 
     @Test
     public void FilterByJobCategoryAndQuery_ReturnOne() {
         Job[] filteredJobsByCategory = JobFilterUtil.filterByCategory(jobPostings, JobCategory.Technology.name());
-        Job[] filteredJobs = JobFilterUtil.filterByTitle(filteredJobsByCategory, "Software");
+        Job[] filteredJobs = JobFilterUtil.filterByQuery(filteredJobsByCategory, "Software");
         assertEquals(1, filteredJobs.length);
     }
 
     @Test
     public void FilterByJobCategoryAndQuery_ReturnNone() {
         Job[] filteredJobsByCategory = JobFilterUtil.filterByCategory(jobPostings, JobCategory.Technology.name());
-        Job[] filteredJobs = JobFilterUtil.filterByTitle(filteredJobsByCategory, "Cloud");
+        Job[] filteredJobs = JobFilterUtil.filterByQuery(filteredJobsByCategory, "Cloud");
         assertEquals(0, filteredJobs.length);
     }
 }

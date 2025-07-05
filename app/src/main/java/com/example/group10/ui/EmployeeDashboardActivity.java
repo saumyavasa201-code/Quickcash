@@ -55,7 +55,7 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
 
     private void filterJobs(){
         Job[] filteredJobsByCategory = JobFilterUtil.filterByCategory(allJobPostings, lastSelectedCategory);
-        Job[] filteredJobs = JobFilterUtil.filterByTitle(filteredJobsByCategory, lastSearchQuery);
+        Job[] filteredJobs = JobFilterUtil.filterByQuery(filteredJobsByCategory, lastSearchQuery);
         jobPostingsAdapter.updateData(filteredJobs);
     }
 

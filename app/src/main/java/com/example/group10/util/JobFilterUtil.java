@@ -7,7 +7,7 @@ import java.util.List;
 
 public class JobFilterUtil {
 
-    public static Job[] filterByTitle(Job[] jobs, String query) {
+    public static Job[] filterByQuery(Job[] jobs, String query) {
         if (query == null || query.trim().isEmpty()) {
             return jobs;
         }
@@ -15,7 +15,8 @@ public class JobFilterUtil {
         query = query.trim().toLowerCase();
         List<Job> filteredJobs = new ArrayList<>();
         for (Job job : jobs) {
-            if (job.getTitle().toLowerCase().contains(query)) {
+            if (job.getTitle().toLowerCase().contains(query) ||
+                job.getDescription().toLowerCase().contains(query)) {
                 filteredJobs.add(job);
             }
         }
