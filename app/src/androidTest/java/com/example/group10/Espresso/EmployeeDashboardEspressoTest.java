@@ -1,24 +1,49 @@
 package com.example.group10.Espresso;
 
+import static androidx.test.espresso.Espresso.onData;
+import static androidx.test.espresso.Espresso.onView;
 import static androidx.test.espresso.action.ViewActions.click;
+import static androidx.test.espresso.action.ViewActions.closeSoftKeyboard;
+import static androidx.test.espresso.action.ViewActions.typeText;
+import static androidx.test.espresso.assertion.ViewAssertions.doesNotExist;
+import static androidx.test.espresso.assertion.ViewAssertions.matches;
+import static androidx.test.espresso.matcher.ViewMatchers.hasDescendant;
+import static androidx.test.espresso.matcher.ViewMatchers.isDisplayed;
 import static androidx.test.espresso.matcher.ViewMatchers.withId;
+import static androidx.test.espresso.matcher.ViewMatchers.withSpinnerText;
 import static androidx.test.espresso.matcher.ViewMatchers.withText;
+import static com.example.group10.Espresso.ViewActions.setProgress;
+import static org.hamcrest.CoreMatchers.allOf;
+import static org.hamcrest.CoreMatchers.instanceOf;
+import static org.hamcrest.CoreMatchers.is;
+import static org.hamcrest.Matchers.containsString;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doAnswer;
 
+import android.Manifest;
+
+import androidx.lifecycle.Lifecycle;
+import androidx.test.core.app.ActivityScenario;
+import androidx.test.espresso.contrib.RecyclerViewActions;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnit;
 import org.mockito.junit.MockitoRule;
 import androidx.test.ext.junit.rules.ActivityScenarioRule;
+import androidx.test.rule.GrantPermissionRule;
 
+import com.example.group10.R;
+import com.example.group10.config.AppConstants;
 import com.example.group10.models.Job;
 import com.example.group10.models.JobCategory;
+import com.example.group10.services.IJobService;
 import com.example.group10.ui.EmployeeDashboardActivity;
-import com.google.android.gms.maps.model.LatLng;
+import com.example.group10.util.ResultCallback;
 
 /**
  * Instrumented test, which will execute on an Android device.
@@ -34,38 +59,90 @@ public class EmployeeDashboardEspressoTest {
             new ActivityScenarioRule<>(EmployeeDashboardActivity.class);
 
     @Rule
+    public GrantPermissionRule permissionRule =
+            GrantPermissionRule.grant(Manifest.permission.ACCESS_FINE_LOCATION);
+
+    @Rule
     public MockitoRule rule = MockitoJUnit.rule();
 
     public Job[] sampleJobPostings;
 
+    @Mock
+    private IJobService mockJobService;
+
     @Before
     public void setup() {
         sampleJobPostings = new Job[]{
-                new Job("Software Engineer", "You get to engineer software. Such fun!", new LatLng(44.6375399570769, -63.58739569999997), JobCategory.Technology, "cs@dal.ca"),
-                new Job("Landscaping", "You get to scape land. Such fun!", new LatLng(44.6375399570769, -63.58739569999997), JobCategory.Construction, "landscape4money@gmail.com"),
-                new Job("Grocery Store Clerk", "You get to clerk the store. Such fun!", new LatLng(44.6375399570769, -63.58739569999997), JobCategory.Retail, "walmart@gmail.com"),
+                new Job("1", "Software Engineer", "You get to engineer software. Such fun!", 44.6375399570769, -63.58739569999997, "6225 University Ave, Halifax", JobCategory.Technology, "cs@dal.ca", "open"),
+                new Job("2", "Landscaping", "You get to scape land. Such fun!", 44.6375399570769, -63.58739569999997, "6225 University Ave, Halifax", JobCategory.Construction, "landscape4money@gmail.com", "open"),
+                new Job("3", "Grocery Store Clerk", "You get to clerk the store. Such fun!", 44.6375399570769, -63.58739569999997, "6225 University Ave, Halifax", JobCategory.Retail, "walmart@gmail.com", "open"),
         };
+
+        doAnswer(invocation -> {
+            ResultCallback<Job[]> callback = invocation.getArgument(0);
+            callback.onSuccess(sampleJobPostings);
+            return null;
+        }).when(mockJobService).getJobs(any(ResultCallback.class));
+
+        // Launch the activity and inject the mock service
+        ActivityScenario<EmployeeDashboardActivity> scenario = ActivityScenario.launch(EmployeeDashboardActivity.class);
+        scenario.moveToState(Lifecycle.State.CREATED);
+        scenario.onActivity(activity -> activity.jobService = mockJobService);
+        scenario.moveToState(Lifecycle.State.RESUMED);
     }
 
     @Test
     public void checkIfJobPostingsArePropagated() {
-
+        onView(withId(R.id.job_category_spinner)).check(matches(withSpinnerText(containsString(AppConstants.JOB_CATEGORY_DEFAULT_VALUE))));
+        onView(withId(R.id.job_postings_list)).check(matches(isDisplayed()));
+        onView(withId(R.id.job_postings_list)).perform(RecyclerViewActions.scrollTo(hasDescendant(withText("Software Engineer"))));
+        onView(withText("Software Engineer")).check(matches(isDisplayed()));
+        onView(withId(R.id.job_postings_list)).perform(RecyclerViewActions.scrollTo(hasDescendant(withText("Landscaping"))));
+        onView(withText("Landscaping")).check(matches(isDisplayed()));
+        onView(withId(R.id.job_postings_list)).perform(RecyclerViewActions.scrollTo(hasDescendant(withText("Grocery Store Clerk"))));
+        onView(withText("Grocery Store Clerk")).check(matches(isDisplayed()));
     }
 
     @Test
     public void checkIfDistanceIsCorrectlyUpdated() {
+        onView(withId(R.id.distance_seekbar)).perform(setProgress(75));
 
+        // Optionally verify the text view reflects this (assuming it updates accordingly)
+        onView(withId(R.id.distance_seek_value)).check(matches(withText(containsString("75 km"))));
     }
 
     @Test
-    public void checkIfJobFilterRemovedCorrectJobs() {
-        //TODO: Mock GetJobCall instead of EmployeeDashboardActivity method
+    public void checkJobFilter() {
+        //Job Category Spinner
+        onView(withId(R.id.job_category_spinner)).perform(click());
+        onData(allOf(is(instanceOf(String.class)), is(JobCategory.Technology.name()))).perform(click());
 
+        //Search Bar
+        onView(withId(R.id.job_listings_search_bar)).perform(typeText("such fun"), closeSoftKeyboard());
+        onView(withId(R.id.job_listings_search_button)).perform(click());
+
+        //Distance Seekbar
+        //TODO: Implement this
+
+        //Checks
+        onView(withId(R.id.job_postings_list)).check(matches(isDisplayed()));
+        onView(withText("Software Engineer")).check(matches(isDisplayed()));
+        onView(withText("Landscaping")).check(doesNotExist());
+        onView(withText("Grocery Store Clerk")).check(doesNotExist());
+        onView(withId(R.id.no_jobs_found_label)).check(matches(withText("")));
     }
 
     @Test
-    public void checkIfJobFilterLeftCorrectJobs() {
+    public void checkNoJobPostings() {
+        //Job Category Spinner
+        onView(withId(R.id.job_category_spinner)).perform(click());
+        onData(allOf(is(instanceOf(String.class)), is(JobCategory.Healthcare.name()))).perform(click());
 
+        //Checks
+        onView(withText("Software Engineer")).check(doesNotExist());
+        onView(withText("Landscaping")).check(doesNotExist());
+        onView(withText("Grocery Store Clerk")).check(doesNotExist());
+        onView(withId(R.id.no_jobs_found_label)).check(matches(withText(AppConstants.NO_JOB_RESULTS)));
     }
 }
 

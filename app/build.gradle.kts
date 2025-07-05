@@ -51,6 +51,7 @@ android {
         androidTestImplementation(libs.androidx.test.runner)
         androidTestImplementation(libs.androidx.test.rules)
         androidTestImplementation(libs.espresso.core)
+        androidTestImplementation(libs.androidx.espresso.contrib)
         androidTestImplementation(libs.mockito.android)
         androidTestImplementation(libs.uiautomator)
 
