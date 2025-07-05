@@ -77,6 +77,6 @@ public class JobPostingsAdapter extends RecyclerView.Adapter<JobPostingsAdapter.
 
     @Override
     public int getItemCount() {
-        return jobPostings.length;
+        return jobPostings != null ? jobPostings.length : 0;
     }
 }

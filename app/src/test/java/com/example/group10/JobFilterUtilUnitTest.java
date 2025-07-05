@@ -20,9 +20,9 @@ public class JobFilterUtilUnitTest {
     @Before
     public void setup() {
         jobPostings = new Job[]{
-                new Job("Software Engineer", "You get to engineer software. Such fun!", new LatLng(44.6375399570769, -63.58739569999997), JobCategory.Technology, "cs@dal.ca"),
-                new Job("Landscaping", "You get to scape land. Such fun!", new LatLng(44.6375399570769, -63.58739569999997), JobCategory.Construction, "landscape4money@gmail.com"),
-                new Job("Grocery Store Clerk", "You get to clerk the store. Such fun!", new LatLng(44.6375399570769, -63.58739569999997), JobCategory.Retail, "walmart@gmail.com"),
+                new Job("1", "Software Engineer", "You get to engineer software. Such fun!", 44.6375399570769, -63.58739569999997, "6225 University Ave, Halifax", JobCategory.Technology, "cs@dal.ca", "open"),
+                new Job("2", "Landscaping", "You get to scape land. Such fun!", 44.6375399570769, -63.58739569999997, "6225 University Ave, Halifax", JobCategory.Construction, "landscape4money@gmail.com", "open"),
+                new Job("3", "Grocery Store Clerk", "You get to clerk the store. Such fun!", 44.6375399570769, -63.58739569999997, "6225 University Ave, Halifax", JobCategory.Retail, "walmart@gmail.com", "open"),
         };
     }
 
