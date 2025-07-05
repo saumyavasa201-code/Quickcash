@@ -1,5 +1,6 @@
 package com.example.group10.crud;
 
+import com.example.group10.config.AppConstants;
 import com.example.group10.models.Job;
 import com.example.group10.util.ResultCallback;
 import com.google.firebase.database.DataSnapshot;
@@ -27,7 +28,7 @@ public class JobCRUD implements IJobCRUD {
                     Job job = snapshot.getValue(Job.class);
                     callback.onSuccess(job);
                 } else {
-                    callback.onFailure("Job not found");
+                    callback.onFailure(AppConstants.JOB_NOT_FOUND);
                 }
             }
 
@@ -50,7 +51,7 @@ public class JobCRUD implements IJobCRUD {
             @Override
             public void onDataChange(DataSnapshot snapshot) {
                 if (snapshot.exists()) {
-                    callback.onFailure("Job with this ID already exists");
+                    callback.onFailure(AppConstants.JOB_ALREADY_EXISTS);
                 } else {
                     databaseReference.child(job.getId()).setValue(job)
                             .addOnSuccessListener(aVoid -> callback.onSuccess(job))
@@ -75,7 +76,7 @@ public class JobCRUD implements IJobCRUD {
                             .addOnSuccessListener(aVoid -> callback.onSuccess(job))
                             .addOnFailureListener(e -> callback.onFailure(e.getMessage()));
                 } else {
-                    callback.onFailure("Job not found");
+                    callback.onFailure(AppConstants.JOB_NOT_FOUND);
                 }
             }
 
@@ -97,7 +98,7 @@ public class JobCRUD implements IJobCRUD {
                             .addOnSuccessListener(aVoid -> callback.onSuccess(job))
                             .addOnFailureListener(e -> callback.onFailure(e.getMessage()));
                 } else {
-                    callback.onFailure("Job not found");
+                    callback.onFailure(AppConstants.JOB_NOT_FOUND);
                 }
             }
 
