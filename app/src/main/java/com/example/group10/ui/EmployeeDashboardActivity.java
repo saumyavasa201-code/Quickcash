@@ -17,6 +17,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.group10.R;
 import com.example.group10.models.Job;
 import com.example.group10.models.JobCategory;
+import com.example.group10.models.JobStatus;
 import com.google.android.gms.maps.SupportMapFragment;
 import com.google.android.gms.maps.model.LatLng;
 
@@ -66,78 +67,98 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
         List<LatLng> jobLocations = new ArrayList<>();
         //Dummy job postings
         Job exampleJob = new Job(
-                "Software Engineer 1",
-                "You get to engineer software. Such fun!",
-                new LatLng(44.6375399570769, -63.58739569999997),
-                JobCategory.Technology,
-                "cs@dal.ca"
+                "jobId123", // id
+                "Software Engineer", // title
+                "You get to engineer software. Such fun!", // description
+                new LatLng(44.6375399570769, -63.58739569999997), // location
+                JobCategory.Technology, // category
+                "cs@dal.ca", // employerEmail
+                JobStatus.OPEN // status
         );
         Job exampleJob2 = new Job(
+                "jobId234",
                 "Software Engineer 2",
                 "Work near the waterfront in downtown Halifax!",
                 new LatLng(44.6488, -63.5752), // Downtown Halifax
                 JobCategory.Technology,
-                "cs@dal.ca"
+                "cs@dal.ca",
+                JobStatus.OPEN // status
         );
         Job exampleJob3 = new Job(
+                "jobId345",
                 "Software Engineer 3",
                 "Tech support role based in Dartmouth Crossing.",
                 new LatLng(44.7012, -63.5606), // Dartmouth Crossing
                 JobCategory.Technology,
-                "cs@dal.ca"
+                "cs@dal.ca",
+                JobStatus.OPEN // status
         );
         Job exampleJob4 = new Job(
+                "jobId456",
                 "Software Engineer 4",
                 "Backend engineer role in Bedford area.",
                 new LatLng(44.7390, -63.6746), // Bedford
                 JobCategory.Technology,
-                "cs@dal.ca"
+                "cs@dal.ca",
+                JobStatus.OPEN
         );
         Job exampleJob5 = new Job(
+                "jobId567",
                 "Software Engineer 5",
                 "Work on coastal projects in Eastern Passage.",
                 new LatLng(44.6045, -63.4623), // Eastern Passage
                 JobCategory.Technology,
-                "cs@dal.ca"
+                "cs@dal.ca",
+                JobStatus.OPEN
         );
         Job exampleJob6 = new Job(
+                "jobId678",
                 "Mobile App Developer",
                 "Develop intuitive Android and iOS apps for health monitoring.",
                 new LatLng(44.6650, -63.6187), // Clayton Park
                 JobCategory.Technology,
-                "healthapps@dal.ca"
+                "healthapps@dal.ca",
+                JobStatus.OPEN
         );
 
         Job exampleJob7 = new Job(
+                "jobId789",
                 "Data Analyst Intern",
                 "Analyze retail sales data to derive customer insights.",
                 new LatLng(44.6611, -63.5827), // Halifax Shopping Centre
                 JobCategory.Technology,
-                "data@dal.ca"
+                "data@dal.ca",
+                JobStatus.OPEN
         );
 
         Job exampleJob8 = new Job(
+                "jobId891",
                 "DevOps Engineer",
                 "Maintain CI/CD pipelines for cloud-hosted applications.",
                 new LatLng(44.6489, -63.5753), // Near Citadel Hill
                 JobCategory.Technology,
-                "devops@dal.ca"
+                "devops@dal.ca",
+                JobStatus.OPEN
         );
 
         Job exampleJob9 = new Job(
+                "jobId910",
                 "QA Tester",
                 "Test enterprise software solutions for critical bugs.",
                 new LatLng(44.6756, -63.7443), // Hammonds Plains
                 JobCategory.Technology,
-                "qa@dal.ca"
+                "qa@dal.ca",
+                JobStatus.OPEN
         );
 
         Job exampleJob10 = new Job(
+                "jobId101"
                 "Cybersecurity Analyst",
                 "Monitor and secure internal networks from threats.",
                 new LatLng(44.6488, -63.5859), // Spring Garden Road area
                 JobCategory.Technology,
-                "security@dal.ca"
+                "security@dal.ca",
+                JobStatus.OPEN
         );
 
 
