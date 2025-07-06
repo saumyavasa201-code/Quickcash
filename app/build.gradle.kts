@@ -66,6 +66,5 @@ dependencies {
     implementation(libs.play.services.maps)
     implementation(libs.appcompat)
     implementation(libs.constraintlayout)
-    implementation(libs.material)
-    implementation(libs.activity)
+    implementation(libs.androidx.espresso.intents)
 }
