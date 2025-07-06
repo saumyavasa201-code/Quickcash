@@ -40,7 +40,13 @@ public class JobFilterUtil {
     }
 
     public static Job[] filterByDistance(Job[] jobs, int distance) {
-        return jobs;
+        List<Job> filteredJobs = new ArrayList<>();
+        for (Job job : jobs) {
+            if (job.getDistanceFromUserKm() <= distance) {
+                filteredJobs.add(job);
+            }
+        }
 
+        return filteredJobs.toArray(new Job[0]);
     }
 }
