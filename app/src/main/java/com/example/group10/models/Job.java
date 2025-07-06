@@ -118,4 +118,8 @@ public class Job {
         return results[0] / 1000f; // convert meters to kilometers
     }
 
+    public LatLng getLatLng(){
+        return new LatLng(this.getLatitude(), this.getLongitude());
+    }
+
 }

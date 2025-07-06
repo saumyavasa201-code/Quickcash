@@ -134,31 +134,25 @@ public class JobCRUD implements IJobCRUD {
     @Override
     public void getJobsByCategory(String category, ResultCallback<List<Job>> callback) {
         databaseReference.orderByChild("category").equalTo(category)
-                .addListenerForSingleValueEvent(new ValueEventListener() {
-                    @Override
-                    public void onDataChange(DataSnapshot snapshot) {
-                        List<Job> jobs = new ArrayList<>();
-                        for (DataSnapshot jobSnapshot : snapshot.getChildren()) {
-                            Job job = jobSnapshot.getValue(Job.class);
-                            if (job != null) {
-                                jobs.add(job);
-                            }
-                        }
-                        callback.onSuccess(jobs);
+            .addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(DataSnapshot snapshot) {
+                List<Job> jobs = new ArrayList<>();
+                for (DataSnapshot jobSnapshot : snapshot.getChildren()) {
+                    Job job = jobSnapshot.getValue(Job.class);
+                    if (job != null) {
+                        jobs.add(job);
                     }
+                }
+                callback.onSuccess(jobs);
+            }
 
-                    @Override
-                    public void onCancelled(DatabaseError error) {
-                        callback.onFailure(error.getMessage());
-                    }
-                });
             @Override
             public void onCancelled(DatabaseError error) {
                 callback.onFailure(error.getMessage());
             }
         });
     }
-
     @Override
     public void getJobs(ResultCallback<Job[]> callback) {
         databaseReference.addListenerForSingleValueEvent(new ValueEventListener() {
@@ -189,23 +183,23 @@ public class JobCRUD implements IJobCRUD {
     @Override
     public void getJobsByStatus(String status, ResultCallback<List<Job>> callback) {
         databaseReference.orderByChild("status").equalTo(status)
-                .addListenerForSingleValueEvent(new ValueEventListener() {
-                    @Override
-                    public void onDataChange(DataSnapshot snapshot) {
-                        List<Job> jobs = new ArrayList<>();
-                        for (DataSnapshot jobSnapshot : snapshot.getChildren()) {
-                            Job job = jobSnapshot.getValue(Job.class);
-                            if (job != null) {
-                                jobs.add(job);
-                            }
-                        }
-                        callback.onSuccess(jobs);
+            .addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(DataSnapshot snapshot) {
+                List<Job> jobs = new ArrayList<>();
+                for (DataSnapshot jobSnapshot : snapshot.getChildren()) {
+                    Job job = jobSnapshot.getValue(Job.class);
+                    if (job != null) {
+                        jobs.add(job);
                     }
+                }
+                callback.onSuccess(jobs);
+            }
 
-                    @Override
-                    public void onCancelled(DatabaseError error) {
-                        callback.onFailure(error.getMessage());
-                    }
-                });
+            @Override
+            public void onCancelled(DatabaseError error) {
+                callback.onFailure(error.getMessage());
+            }
+        });
     }
-} 
+}

@@ -37,7 +37,7 @@ import java.util.Objects;
 
 public class EmployeeDashboardActivity extends AppCompatActivity {
 
-    private Job[] allJobPostings;
+    private Job[] jobPostings;
     private JobPostingsAdapter jobPostingsAdapter;
 
     private String lastSearchQuery = "";
@@ -58,16 +58,6 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
-
-        List<LatLng> jobLocations = setupJobPostingsList();
-        Log.d("MapDebug", "Number of job locations: " + jobLocations.size());
-
-        MapFragment fragment = (MapFragment) Objects.requireNonNull(
-                getSupportFragmentManager().findFragmentById(R.id.map_fragment)
-        );
-        fragment.getViewLifecycleOwnerLiveData().observe(this, viewLifecycleOwner -> {
-            fragment.setlistOfLocations(jobLocations);
-            });
     }
 
     @Override
@@ -84,7 +74,7 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
     }
 
     private void filterJobs(){
-        Job[] filteredJobsByCategory = JobFilterUtil.filterByCategory(allJobPostings, lastSelectedCategory);
+        Job[] filteredJobsByCategory = JobFilterUtil.filterByCategory(jobPostings, lastSelectedCategory);
         Job[] filteredJobs = JobFilterUtil.filterByQuery(filteredJobsByCategory, lastSearchQuery);
         if (filteredJobs != null) {
             jobPostingsAdapter.updateData(filteredJobs);
@@ -143,12 +133,12 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
         if (jobPostings == null) return;
 
         for (Job job : jobPostings) {
-            float distance = job.calculateDistanceInKm(userLocation, job.getLocation());
+            float distance = job.calculateDistanceInKm(userLocation, job.getLatLng());
             job.setDistanceFromUserKm(distance);
         }
 
-        if (adapter != null) {
-            adapter.notifyDataSetChanged(); // update RecyclerView
+        if (jobPostingsAdapter != null) {
+            jobPostingsAdapter.notifyDataSetChanged(); // update RecyclerView
         }
     }
 
@@ -187,13 +177,14 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
     }
 
     public List<LatLng> setupJobPostings() {
-        List<LatLng> jobLocations = new ArrayList<>();
         //Dummy job postings
         Job exampleJob = new Job(
                 "jobId123", // id
                 "Software Engineer", // title
                 "You get to engineer software. Such fun!", // description
-                new LatLng(44.6375399570769, -63.58739569999997), // location
+                44.6375399570769, //latitude
+                -63.58739569999997, // longitude
+                "Killam Memorial Library", //Location
                 JobCategory.Technology, // category
                 "cs@dal.ca", // employerEmail
                 JobStatus.OPEN // status
@@ -202,7 +193,9 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
                 "jobId234",
                 "Software Engineer 2",
                 "Work near the waterfront in downtown Halifax!",
-                new LatLng(44.6488, -63.5752), // Downtown Halifax
+                44.6488,
+                -63.5752,
+                "Downtown Halifax",
                 JobCategory.Technology,
                 "cs@dal.ca",
                 JobStatus.OPEN // status
@@ -211,7 +204,9 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
                 "jobId345",
                 "Software Engineer 3",
                 "Tech support role based in Dartmouth Crossing.",
-                new LatLng(44.7012, -63.5606), // Dartmouth Crossing
+                44.7012,
+                -63.5606,
+                "Dartmouth Crossing",
                 JobCategory.Technology,
                 "cs@dal.ca",
                 JobStatus.OPEN // status
@@ -220,7 +215,9 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
                 "jobId456",
                 "Software Engineer 4",
                 "Backend engineer role in Bedford area.",
-                new LatLng(44.7390, -63.6746), // Bedford
+                44.7390,
+                -63.6746,
+                "Bedford",
                 JobCategory.Technology,
                 "cs@dal.ca",
                 JobStatus.OPEN
@@ -229,7 +226,9 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
                 "jobId567",
                 "Software Engineer 5",
                 "Work on coastal projects in Eastern Passage.",
-                new LatLng(44.6045, -63.4623), // Eastern Passage
+                44.6045,
+                -63.4623,
+                "Eastern Passage",
                 JobCategory.Technology,
                 "cs@dal.ca",
                 JobStatus.OPEN
@@ -238,7 +237,9 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
                 "jobId678",
                 "Mobile App Developer",
                 "Develop intuitive Android and iOS apps for health monitoring.",
-                new LatLng(44.6650, -63.6187), // Clayton Park
+                44.6650,
+                -63.6187,
+                "Clayton Park",
                 JobCategory.Technology,
                 "healthapps@dal.ca",
                 JobStatus.OPEN
@@ -248,7 +249,9 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
                 "jobId789",
                 "Data Analyst Intern",
                 "Analyze retail sales data to derive customer insights.",
-                new LatLng(44.6611, -63.5827), // Halifax Shopping Centre
+                44.6611,
+                -63.5827,
+                "Halifax Shopping Centre",
                 JobCategory.Technology,
                 "data@dal.ca",
                 JobStatus.OPEN
@@ -258,7 +261,9 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
                 "jobId891",
                 "DevOps Engineer",
                 "Maintain CI/CD pipelines for cloud-hosted applications.",
-                new LatLng(44.6489, -63.5753), // Near Citadel Hill
+                44.6489,
+                -63.5753,
+                "Citadel Hill",
                 JobCategory.Technology,
                 "devops@dal.ca",
                 JobStatus.OPEN
@@ -268,7 +273,9 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
                 "jobId910",
                 "QA Tester",
                 "Test enterprise software solutions for critical bugs.",
-                new LatLng(44.6756, -63.7443), // Hammonds Plains
+                44.6756,
+                -63.7443,
+                "Hammonds Plains",
                 JobCategory.Technology,
                 "qa@dal.ca",
                 JobStatus.OPEN
@@ -278,7 +285,9 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
                 "jobId101",
                 "Cybersecurity Analyst",
                 "Monitor and secure internal networks from threats.",
-                new LatLng(37.444329, -122.159846), // California
+                37.444329,
+                -122.159846,
+                "California",
                 JobCategory.Technology,
                 "security@dal.ca",
                 JobStatus.OPEN
@@ -287,14 +296,25 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
         jobPostings = new Job[]{exampleJob, exampleJob2, exampleJob3, exampleJob4, exampleJob5,
                             exampleJob6, exampleJob7, exampleJob8, exampleJob9, exampleJob10};
 
+        List<LatLng> jobLocations = new ArrayList<>();
+        Log.d("MapDebug", "Number of job locations: " + jobLocations.size());
+
+
         for (Job job : jobPostings) {
-            jobLocations.add(job.getLocation());
+            jobLocations.add(job.getLatLng());
         }
 
-        adapter = new JobPostingsAdapter(allJobPostings);
+        MapFragment fragment = (MapFragment) Objects.requireNonNull(
+                getSupportFragmentManager().findFragmentById(R.id.map_fragment)
+        );
+        fragment.getViewLifecycleOwnerLiveData().observe(this, viewLifecycleOwner -> {
+            fragment.setlistOfLocations(jobLocations);
+        });
+
+        jobPostingsAdapter = new JobPostingsAdapter(jobPostings);
         RecyclerView recyclerView = findViewById(R.id.job_postings_list);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
-        recyclerView.setAdapter(adapter);
+        recyclerView.setAdapter(jobPostingsAdapter);
 
         return jobLocations;
     }
@@ -303,8 +323,8 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
         jobService.getJobs(new ResultCallback<Job[]>() {
             @Override
             public void onSuccess(Job[] result) {
-                allJobPostings = result;
-                if(allJobPostings.length == 0){
+                jobPostings = result;
+                if(jobPostings.length == 0){
                     statusLabel.setText(AppConstants.NO_JOB_RESULTS);
                 }else{
                     setupJobPostings();
