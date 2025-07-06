@@ -55,7 +55,9 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
                 "jobId123", // id
                 "Software Engineer", // title
                 "You get to engineer software. Such fun!", // description
-                new LatLng(44.6375399570769, -63.58739569999997), // location
+                "6225 University Ave, Halifax", // location (address)
+                44.6375399570769, // latitude
+                -63.58739569999997, // longitude
                 JobCategory.Technology, // category
                 "cs@dal.ca", // employerEmail
                 JobStatus.OPEN // status
