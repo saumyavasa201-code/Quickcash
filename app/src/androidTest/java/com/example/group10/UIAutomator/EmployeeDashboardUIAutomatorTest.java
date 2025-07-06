@@ -121,4 +121,21 @@ public class EmployeeDashboardUIAutomatorTest {
 
         assertTrue("App did not show fallback message after permission denial", fallbackMessage != null);
     }
+
+    @Test
+    public void checkMarkersExistIfJobsPresent() {
+        UiObject2 allowButton = device.wait(
+                Until.findObject(By.text("Only this time")), TIMEOUT);
+        if (allowButton != null) {
+            allowButton.click();
+        }
+
+        // Wait for map to load and markers to appear
+        device.waitForIdle(TIMEOUT);
+
+        UiObject2 jobMarker = device.wait(
+                Until.findObject(By.descContains("Job Location")), 5000);
+
+        assertTrue("Job markers should be visible when job list is populated", jobMarker != null);
+    }
 }
