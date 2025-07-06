@@ -19,5 +19,7 @@ public class AppConstants {
     public static final String SECURITY_ANSWER_EMPTY = "Security answer is empty";
     public static final String USER_NOT_FOUND = "There is no account associated with this email";
     public static final String USER_ALREADY_EXISTS = "There is already an account with this email";
+    public static final String NO_JOB_SELECTED = "Please select a job";
+    public static final String NO_APPLICATION_SELECTED = "Please select an application";
     public static final String FIREBASE_URL = "https://group10userdatabase-default-rtdb.firebaseio.com";
 }
