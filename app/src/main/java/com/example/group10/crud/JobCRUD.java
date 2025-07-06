@@ -25,8 +25,16 @@ public class JobCRUD implements IJobCRUD {
             @Override
             public void onDataChange(DataSnapshot snapshot) {
                 if (snapshot.exists()) {
-                    Job job = snapshot.getValue(Job.class);
-                    callback.onSuccess(job);
+                    try {
+                        Job job = snapshot.getValue(Job.class);
+                        if (job != null) {
+                            callback.onSuccess(job);
+                        } else {
+                            callback.onFailure(AppConstants.JOB_NOT_FOUND);
+                        }
+                    } catch (Exception e) {
+                        callback.onFailure("Error loading job data: " + e.getMessage());
+                    }
                 } else {
                     callback.onFailure(AppConstants.JOB_NOT_FOUND);
                 }
