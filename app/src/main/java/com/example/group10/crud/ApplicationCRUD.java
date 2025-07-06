@@ -1,0 +1,107 @@
+package com.example.group10.crud;
+
+import static com.example.group10.config.AppConstants.APPLICATION_ALREADY_EXISTS;
+import static com.example.group10.config.AppConstants.APPLICATION_NOT_FOUND;
+
+import androidx.annotation.NonNull;
+
+import com.example.group10.models.Application;
+import com.example.group10.util.ResultCallback;
+import com.google.firebase.database.DataSnapshot;
+import com.google.firebase.database.DatabaseError;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.database.ValueEventListener;
+
+public class ApplicationCRUD implements IApplicationCRUD {
+
+    private final DatabaseReference databaseReference;
+
+    public ApplicationCRUD() {
+        FirebaseDatabase database = FirebaseDatabase.getInstance();
+        databaseReference = database.getReference("applications");
+    }
+    @Override
+    public void getApplication(String applicationID, ResultCallback<Application> callback) {
+        databaseReference.child(applicationID).addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                if(snapshot.exists()) {
+                    Application application = snapshot.getValue(Application.class);
+                    callback.onSuccess(application);
+                } else {
+                    callback.onFailure(APPLICATION_NOT_FOUND);
+                }
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+                callback.onFailure(error.getMessage());
+            }
+        });
+    }
+
+    @Override
+    public void updateApplication(Application application, ResultCallback<Application> callback) {
+        databaseReference.child(application.getApplicationID()).addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                if (snapshot.exists()) {
+                    databaseReference.child(application.getApplicationID()).setValue(application)
+                            .addOnSuccessListener(aVoid -> callback.onSuccess(application))
+                            .addOnFailureListener(e -> callback.onFailure(e.getMessage()));
+                } else {
+                    callback.onFailure(APPLICATION_NOT_FOUND);
+                }
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+
+            }
+        });
+    }
+
+    @Override
+    public void deleteApplication(String applicationID, ResultCallback<Application> callback) {
+        databaseReference.child(applicationID).addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                if (snapshot.exists()) {
+                    Application application = snapshot.getValue(Application.class);
+                    databaseReference.child(applicationID).removeValue()
+                            .addOnSuccessListener(aVoid -> callback.onSuccess(application))
+                            .addOnFailureListener(e -> callback.onFailure(e.getMessage()));
+                } else {
+                    callback.onFailure(APPLICATION_NOT_FOUND);
+                }
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+                callback.onFailure(error.getMessage());
+            }
+        });
+    }
+
+    @Override
+    public void createApplication(Application application, ResultCallback<Application> callback) {
+        databaseReference.child(application.getApplicationID()).addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                if(snapshot.exists()) {
+                    callback.onFailure(APPLICATION_ALREADY_EXISTS);
+                } else {
+                    databaseReference.child(application.getApplicationID()).setValue(application)
+                            .addOnSuccessListener(aVoid -> callback.onSuccess(application))
+                            .addOnFailureListener(e -> callback.onFailure(e.getMessage()));
+                }
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+                callback.onFailure(error.getMessage());
+            }
+        });
+    }
+}

@@ -23,7 +23,8 @@ public class AppConstants {
     public static final String USER_ALREADY_EXISTS = "There is already an account with this email";
     public static final String EMPTY_COVER_LETTER = "Cover letter field is empty";
     public static final String EMPTY_SUBJECT_FIELD = "Subject field is empty";
-
     public static final String JOB_APPLICATION_SUBMISSION_SUCCESS = "Your application has been submitted successfully";
+    public static final String APPLICATION_NOT_FOUND = "Application not found";
+    public static final String APPLICATION_ALREADY_EXISTS = "Application already exists";
     public static final String FIREBASE_URL = "https://group10userdatabase-default-rtdb.firebaseio.com";
 }
