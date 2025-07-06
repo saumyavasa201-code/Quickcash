@@ -16,10 +16,18 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.group10.R;
 import com.example.group10.models.Job;
 import com.example.group10.models.JobCategory;
+import com.example.group10.models.JobStatus;
 import com.google.android.gms.maps.SupportMapFragment;
 import com.google.android.gms.maps.model.LatLng;
+import com.example.group10.services.JobService;
+import com.example.group10.crud.JobCRUD;
+import com.example.group10.util.ResultCallback;
+import java.util.ArrayList;
+import java.util.List;
 
 public class EmployeeDashboardActivity extends AppCompatActivity {
+
+    private JobPostingsAdapter jobPostingsAdapter;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -50,22 +58,22 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
     }
 
     public void setupJobPostings() {
-        Job exampleJob = new Job(
-                "jobId123", // id
-                "Software Engineer", // title
-                "You get to engineer software.", // description
-                new LatLng(44.6375399570769, -63.58739569999997), // location
-                JobCategory.Technology, // category
-                "cs@dal.ca", // employerEmail
-                "open" // status
-        );
-        Job[] jobPostings = {exampleJob, exampleJob, exampleJob, exampleJob, exampleJob};
-
-        JobPostingsAdapter jobPostingsAdapter = new JobPostingsAdapter(jobPostings);
-
         RecyclerView recyclerView = findViewById(R.id.job_postings_list);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
+        jobPostingsAdapter = new JobPostingsAdapter(new ArrayList<>());
         recyclerView.setAdapter(jobPostingsAdapter);
+
+        JobService jobService = new JobService(new JobCRUD());
+        jobService.getAllJobs(new ResultCallback<List<Job>>() {
+            @Override
+            public void onSuccess(List<Job> jobs) {
+                jobPostingsAdapter.updateJobs(jobs);
+            }
+            @Override
+            public void onFailure(String errorMessage) {
+                // Ignore
+            }
+        });
     }
 
 }

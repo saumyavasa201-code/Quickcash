@@ -1,5 +1,6 @@
 package com.example.group10.ui;
 
+import android.content.Intent;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -10,9 +11,12 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.group10.R;
 import com.example.group10.models.Job;
 
+import java.util.List;
+import java.util.ArrayList;
+
 public class JobPostingsAdapter extends RecyclerView.Adapter<JobPostingsAdapter.ViewHolder>{
 
-    private Job[] jobPostings;
+    private List<Job> jobPostings;
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
         private final TextView jobTitleTextView;
@@ -43,11 +47,16 @@ public class JobPostingsAdapter extends RecyclerView.Adapter<JobPostingsAdapter.
     /**
      * Initialize the dataset of the Adapter
      *
-     * @param jobPostings Job[] containing the data to populate views to be used
+     * @param jobPostings List<Job> containing the data to populate views to be used
      * by RecyclerView
      */
-    public JobPostingsAdapter(Job[] jobPostings) {
-        this.jobPostings = jobPostings;
+    public JobPostingsAdapter(List<Job> jobPostings) {
+        this.jobPostings = jobPostings != null ? jobPostings : new ArrayList<>();
+    }
+
+    public void updateJobs(List<Job> jobs) {
+        this.jobPostings = jobs != null ? jobs : new ArrayList<>();
+        notifyDataSetChanged();
     }
 
     @Override
@@ -62,16 +71,22 @@ public class JobPostingsAdapter extends RecyclerView.Adapter<JobPostingsAdapter.
     // Replace the contents of a view
     @Override
     public void onBindViewHolder(ViewHolder viewHolder, final int position) {
-
-        // Get element from your dataset at this position and replace the
-        // contents of the view with that element
-        viewHolder.getJobTitleTextView().setText(jobPostings[position].getTitle());
-        viewHolder.getJobCategoryTextView().setText(jobPostings[position].getCategory().name());
+        Job job = jobPostings.get(position);
+        viewHolder.getJobTitleTextView().setText(job.getTitle());
+        viewHolder.getJobCategoryTextView().setText(job.getCategory().name());
         viewHolder.getJobDistanceTextView().setText("?" + " km");
+
+        // Set click listener to launch JobDetailActivity
+        viewHolder.itemView.setOnClickListener(v -> {
+            android.content.Context context = v.getContext();
+            android.content.Intent intent = new android.content.Intent(context, JobDetailActivity.class);
+            intent.putExtra("JOB_ID", job.getId());
+            context.startActivity(intent);
+        });
     }
 
     @Override
     public int getItemCount() {
-        return jobPostings.length;
+        return jobPostings.size();
     }
 }

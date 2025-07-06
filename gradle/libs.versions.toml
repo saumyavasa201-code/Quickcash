@@ -25,6 +25,7 @@ playServicesMaps = "19.2.0"
 uiautomator = "2.3.0"
 volley = "1.2.1"
 googleAndroidLibrariesMapsplatformSecretsGradlePlugin = "2.0.1"
+espressoIntents = "3.6.1"
 
 [libraries]
 # Core App Libraries
@@ -50,6 +51,7 @@ play-services-location = { module = "com.google.android.gms:play-services-locati
 play-services-maps = { module = "com.google.android.gms:play-services-maps", version.ref = "playServicesMaps" }
 uiautomator = { module = "androidx.test.uiautomator:uiautomator", version.ref = "uiautomator" }
 volley = { group = "com.android.volley", name = "volley", version.ref = "volley" }
+androidx-espresso-intents = { group = "androidx.test.espresso", name = "espresso-intents", version.ref = "espressoIntents" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
