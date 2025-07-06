@@ -6,6 +6,7 @@ import static org.junit.Assert.assertTrue;
 import com.example.group10.config.AppConstants;
 import com.example.group10.models.Job;
 import com.example.group10.models.JobCategory;
+import com.example.group10.models.JobStatus;
 import com.example.group10.util.JobFilterUtil;
 import com.example.group10.validator.CredentialValidator;
 import com.google.android.gms.maps.model.LatLng;
@@ -20,9 +21,9 @@ public class JobFilterUtilUnitTest {
     @Before
     public void setup() {
         jobPostings = new Job[]{
-                new Job("1", "Software Engineer", "You get to engineer software. Such fun!", 44.6375399570769, -63.58739569999997, "6225 University Ave, Halifax", JobCategory.Technology, "cs@dal.ca", "open"),
-                new Job("2", "Landscaping", "You get to scape land. Such fun!", 44.6375399570769, -63.58739569999997, "6225 University Ave, Halifax", JobCategory.Construction, "landscape4money@gmail.com", "open"),
-                new Job("3", "Grocery Store Clerk", "You get to clerk the store. Such fun!", 44.6375399570769, -63.58739569999997, "6225 University Ave, Halifax", JobCategory.Retail, "walmart@gmail.com", "open"),
+                new Job("1", "Software Engineer", "You get to engineer software. Such fun!", 44.6375399570769, -63.58739569999997, "6225 University Ave, Halifax", JobCategory.Technology, "cs@dal.ca", JobStatus.OPEN),
+                new Job("2", "Landscaping", "You get to scape land. Such fun!", 44.6375399570769, -63.58739569999997, "6225 University Ave, Halifax", JobCategory.Construction, "landscape4money@gmail.com", JobStatus.OPEN),
+                new Job("3", "Grocery Store Clerk", "You get to clerk the store. Such fun!", 44.6375399570769, -63.58739569999997, "6225 University Ave, Halifax", JobCategory.Retail, "walmart@gmail.com", JobStatus.OPEN),
         };
     }
 
@@ -92,5 +93,23 @@ public class JobFilterUtilUnitTest {
         Job[] filteredJobsByCategory = JobFilterUtil.filterByCategory(jobPostings, JobCategory.Technology.name());
         Job[] filteredJobs = JobFilterUtil.filterByQuery(filteredJobsByCategory, "Cloud");
         assertEquals(0, filteredJobs.length);
+    }
+
+    @Test
+    public void FilterByJobDistance_ReturnOne() {
+        jobPostings[0].setDistanceFromUserKm(10);
+        jobPostings[1].setDistanceFromUserKm(100);
+        jobPostings[2].setDistanceFromUserKm(1000);
+        Job[] filteredJobsByDistance = JobFilterUtil.filterByDistance(jobPostings, 100);
+        assertEquals(2, filteredJobsByDistance.length);
+    }
+
+    @Test
+    public void FilterByJobDistance_ReturnNone() {
+        jobPostings[0].setDistanceFromUserKm(101);
+        jobPostings[1].setDistanceFromUserKm(1000);
+        jobPostings[2].setDistanceFromUserKm(10000);
+        Job[] filteredJobsByDistance = JobFilterUtil.filterByDistance(jobPostings, 100);
+        assertEquals(0, filteredJobsByDistance.length);
     }
 }

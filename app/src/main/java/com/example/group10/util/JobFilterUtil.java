@@ -38,4 +38,9 @@ public class JobFilterUtil {
 
         return filteredJobs.toArray(new Job[0]);
     }
+
+    public static Job[] filterByDistance(Job[] jobs, int distance) {
+        return jobs;
+
+    }
 }
