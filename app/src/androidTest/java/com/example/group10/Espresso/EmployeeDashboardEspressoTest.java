@@ -8,7 +8,9 @@ import static androidx.test.espresso.action.ViewActions.typeText;
 import static androidx.test.espresso.assertion.ViewAssertions.doesNotExist;
 import static androidx.test.espresso.assertion.ViewAssertions.matches;
 import static androidx.test.espresso.matcher.ViewMatchers.hasDescendant;
+import static androidx.test.espresso.matcher.ViewMatchers.isDescendantOfA;
 import static androidx.test.espresso.matcher.ViewMatchers.isDisplayed;
+import static androidx.test.espresso.matcher.ViewMatchers.isRoot;
 import static androidx.test.espresso.matcher.ViewMatchers.withId;
 import static androidx.test.espresso.matcher.ViewMatchers.withSpinnerText;
 import static androidx.test.espresso.matcher.ViewMatchers.withText;
@@ -19,6 +21,7 @@ import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.Matchers.containsString;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.timeout;
 
 import android.Manifest;
 
@@ -41,6 +44,7 @@ import com.example.group10.R;
 import com.example.group10.config.AppConstants;
 import com.example.group10.models.Job;
 import com.example.group10.models.JobCategory;
+import com.example.group10.models.JobStatus;
 import com.example.group10.services.IJobService;
 import com.example.group10.ui.EmployeeDashboardActivity;
 import com.example.group10.util.ResultCallback;
@@ -55,10 +59,6 @@ import com.example.group10.util.ResultCallback;
 public class EmployeeDashboardEspressoTest {
 
     @Rule
-    public ActivityScenarioRule<EmployeeDashboardActivity> activityRule =
-            new ActivityScenarioRule<>(EmployeeDashboardActivity.class);
-
-    @Rule
     public GrantPermissionRule permissionRule =
             GrantPermissionRule.grant(Manifest.permission.ACCESS_FINE_LOCATION);
 
@@ -70,12 +70,14 @@ public class EmployeeDashboardEspressoTest {
     @Mock
     private IJobService mockJobService;
 
+    private ActivityScenario<EmployeeDashboardActivity> scenario;
+
     @Before
-    public void setup() {
+    public void setup(){
         sampleJobPostings = new Job[]{
-                new Job("1", "Software Engineer", "You get to engineer software. Such fun!", 44.6375399570769, -63.58739569999997, "6225 University Ave, Halifax", JobCategory.Technology, "cs@dal.ca", "open"),
-                new Job("2", "Landscaping", "You get to scape land. Such fun!", 44.6375399570769, -63.58739569999997, "6225 University Ave, Halifax", JobCategory.Construction, "landscape4money@gmail.com", "open"),
-                new Job("3", "Grocery Store Clerk", "You get to clerk the store. Such fun!", 44.6375399570769, -63.58739569999997, "6225 University Ave, Halifax", JobCategory.Retail, "walmart@gmail.com", "open"),
+                new Job("1", "Software Engineer", "You get to engineer software. Such fun!", 44.6375399570769, -63.58739569999997, "6225 University Ave, Halifax", JobCategory.Technology, "cs@dal.ca", JobStatus.OPEN),
+                new Job("2", "Landscaping", "You get to scape land. Such fun!", 44.6375399570769, -63.58739569999997, "6225 University Ave, Halifax", JobCategory.Construction, "landscape4money@gmail.com", JobStatus.OPEN),
+                new Job("3", "Grocery Store Clerk", "You get to clerk the store. Such fun!", 44.6375399570769, -63.58739569999997, "6225 University Ave, Halifax", JobCategory.Retail, "walmart@gmail.com", JobStatus.OPEN),
         };
 
         doAnswer(invocation -> {
@@ -85,7 +87,7 @@ public class EmployeeDashboardEspressoTest {
         }).when(mockJobService).getJobs(any(ResultCallback.class));
 
         // Launch the activity and inject the mock service
-        ActivityScenario<EmployeeDashboardActivity> scenario = ActivityScenario.launch(EmployeeDashboardActivity.class);
+        scenario = ActivityScenario.launch(EmployeeDashboardActivity.class);
         scenario.moveToState(Lifecycle.State.CREATED);
         scenario.onActivity(activity -> activity.jobService = mockJobService);
         scenario.moveToState(Lifecycle.State.RESUMED);
@@ -122,7 +124,7 @@ public class EmployeeDashboardEspressoTest {
         onView(withId(R.id.job_listings_search_button)).perform(click());
 
         //Distance Seekbar
-        //TODO: Implement this
+        onView(withId(R.id.distance_seekbar)).perform(setProgress(10));
 
         //Checks
         onView(withId(R.id.job_postings_list)).check(matches(isDisplayed()));
@@ -133,9 +135,16 @@ public class EmployeeDashboardEspressoTest {
     }
 
     @Test
-    public void checkNoJobPostings() {
+    public void checkNoJobPostings() throws InterruptedException {
+        //wait for map to update
+        Thread.sleep(5000);
+
         //Job Category Spinner
-        onView(withId(R.id.job_category_spinner)).perform(click());
+        onView(allOf(
+                withId(R.id.job_category_spinner),
+                isDescendantOfA(withId(R.id.employee_dashboard)), // root layout
+                isDisplayed()
+        )).perform(click());
         onData(allOf(is(instanceOf(String.class)), is(JobCategory.Healthcare.name()))).perform(click());
 
         //Checks

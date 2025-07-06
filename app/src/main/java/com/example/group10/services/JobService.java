@@ -54,14 +54,6 @@ public class JobService implements IJobService {
     }
 
     /**
-     * Get all jobs from the database.
-     * @param callback Callback for result
-     */
-    public void getAllJobs(ResultCallback<List<Job>> callback) {
-        jobCRUD.getAllJobs(callback);
-    }
-
-    /**
      * Get jobs by category.
      * @param category The job category to filter by.
      * @param callback Callback for result

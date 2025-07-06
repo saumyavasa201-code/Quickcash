@@ -31,6 +31,7 @@ import com.example.group10.services.JobService;
 import com.example.group10.util.JobFilterUtil;
 import com.example.group10.util.ResultCallback;
 
+import java.sql.Array;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -58,8 +59,13 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+
+        //Prevent from crashing
+        jobPostings = new Job[]{};
+        jobPostingsAdapter = new JobPostingsAdapter(jobPostings);
     }
 
+    //So we have time to inject mock services for testing
     @Override
     protected void onStart(){
         super.onStart();
@@ -75,16 +81,30 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
 
     private void filterJobs(){
         Job[] filteredJobsByCategory = JobFilterUtil.filterByCategory(jobPostings, lastSelectedCategory);
-        Job[] filteredJobs = JobFilterUtil.filterByQuery(filteredJobsByCategory, lastSearchQuery);
-        if (filteredJobs != null) {
-            jobPostingsAdapter.updateData(filteredJobs);
-
-            if(filteredJobs.length == 0){
-                statusLabel.setText(AppConstants.NO_JOB_RESULTS);
-            } else{
-                statusLabel.setText("");
-            }
+        Job[] filteredJobsByCategoryAndQuery = JobFilterUtil.filterByQuery(filteredJobsByCategory, lastSearchQuery);
+        Job[] filteredJobs = JobFilterUtil.filterByDistance(filteredJobsByCategoryAndQuery, distanceProgress);
+        jobPostingsAdapter.updateData(filteredJobs);
+        updateGoogleMapMarkers(filteredJobs);
+        if (filteredJobs.length == 0) {
+            statusLabel.setText(AppConstants.NO_JOB_RESULTS);
+        } else {
+            statusLabel.setText("");
         }
+    }
+
+    private void updateGoogleMapMarkers(Job[] filteredJobs){
+        List<LatLng> jobLocations = new ArrayList<>();
+        Log.d("MapDebug", "Number of job locations: " + jobLocations.size());
+
+        for (Job job : filteredJobs) {
+            jobLocations.add(job.getLatLng());
+        }
+
+        MapFragment fragment = (MapFragment) Objects.requireNonNull(
+                getSupportFragmentManager().findFragmentById(R.id.map_fragment)
+        );
+
+        fragment.setlistOfLocations(jobLocations);
     }
 
     private void setupSearchButton() {
@@ -138,7 +158,7 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
         }
 
         if (jobPostingsAdapter != null) {
-            jobPostingsAdapter.notifyDataSetChanged(); // update RecyclerView
+            jobPostingsAdapter.notifyDataSetChanged();
         }
     }
 
@@ -176,147 +196,11 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
         });
     }
 
-    public List<LatLng> setupJobPostings() {
-        //Dummy job postings
-        Job exampleJob = new Job(
-                "jobId123", // id
-                "Software Engineer", // title
-                "You get to engineer software. Such fun!", // description
-                44.6375399570769, //latitude
-                -63.58739569999997, // longitude
-                "Killam Memorial Library", //Location
-                JobCategory.Technology, // category
-                "cs@dal.ca", // employerEmail
-                JobStatus.OPEN // status
-        );
-        Job exampleJob2 = new Job(
-                "jobId234",
-                "Software Engineer 2",
-                "Work near the waterfront in downtown Halifax!",
-                44.6488,
-                -63.5752,
-                "Downtown Halifax",
-                JobCategory.Technology,
-                "cs@dal.ca",
-                JobStatus.OPEN // status
-        );
-        Job exampleJob3 = new Job(
-                "jobId345",
-                "Software Engineer 3",
-                "Tech support role based in Dartmouth Crossing.",
-                44.7012,
-                -63.5606,
-                "Dartmouth Crossing",
-                JobCategory.Technology,
-                "cs@dal.ca",
-                JobStatus.OPEN // status
-        );
-        Job exampleJob4 = new Job(
-                "jobId456",
-                "Software Engineer 4",
-                "Backend engineer role in Bedford area.",
-                44.7390,
-                -63.6746,
-                "Bedford",
-                JobCategory.Technology,
-                "cs@dal.ca",
-                JobStatus.OPEN
-        );
-        Job exampleJob5 = new Job(
-                "jobId567",
-                "Software Engineer 5",
-                "Work on coastal projects in Eastern Passage.",
-                44.6045,
-                -63.4623,
-                "Eastern Passage",
-                JobCategory.Technology,
-                "cs@dal.ca",
-                JobStatus.OPEN
-        );
-        Job exampleJob6 = new Job(
-                "jobId678",
-                "Mobile App Developer",
-                "Develop intuitive Android and iOS apps for health monitoring.",
-                44.6650,
-                -63.6187,
-                "Clayton Park",
-                JobCategory.Technology,
-                "healthapps@dal.ca",
-                JobStatus.OPEN
-        );
-
-        Job exampleJob7 = new Job(
-                "jobId789",
-                "Data Analyst Intern",
-                "Analyze retail sales data to derive customer insights.",
-                44.6611,
-                -63.5827,
-                "Halifax Shopping Centre",
-                JobCategory.Technology,
-                "data@dal.ca",
-                JobStatus.OPEN
-        );
-
-        Job exampleJob8 = new Job(
-                "jobId891",
-                "DevOps Engineer",
-                "Maintain CI/CD pipelines for cloud-hosted applications.",
-                44.6489,
-                -63.5753,
-                "Citadel Hill",
-                JobCategory.Technology,
-                "devops@dal.ca",
-                JobStatus.OPEN
-        );
-
-        Job exampleJob9 = new Job(
-                "jobId910",
-                "QA Tester",
-                "Test enterprise software solutions for critical bugs.",
-                44.6756,
-                -63.7443,
-                "Hammonds Plains",
-                JobCategory.Technology,
-                "qa@dal.ca",
-                JobStatus.OPEN
-        );
-
-        Job exampleJob10 = new Job(
-                "jobId101",
-                "Cybersecurity Analyst",
-                "Monitor and secure internal networks from threats.",
-                37.444329,
-                -122.159846,
-                "California",
-                JobCategory.Technology,
-                "security@dal.ca",
-                JobStatus.OPEN
-        );
-
-        jobPostings = new Job[]{exampleJob, exampleJob2, exampleJob3, exampleJob4, exampleJob5,
-                            exampleJob6, exampleJob7, exampleJob8, exampleJob9, exampleJob10};
-
-        List<LatLng> jobLocations = new ArrayList<>();
-        Log.d("MapDebug", "Number of job locations: " + jobLocations.size());
-
-
-        for (Job job : jobPostings) {
-            jobLocations.add(job.getLatLng());
-        }
-
-        MapFragment fragment = (MapFragment) Objects.requireNonNull(
-                getSupportFragmentManager().findFragmentById(R.id.map_fragment)
-        );
-        fragment.getViewLifecycleOwnerLiveData().observe(this, viewLifecycleOwner -> {
-            fragment.setlistOfLocations(jobLocations);
-        });
-
-        jobPostingsAdapter = new JobPostingsAdapter(jobPostings);
+    public void setupJobPostings() {
+        filterJobs();
         RecyclerView recyclerView = findViewById(R.id.job_postings_list);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
         recyclerView.setAdapter(jobPostingsAdapter);
-
-        return jobLocations;
     }
 
     public void getJobPostings() {

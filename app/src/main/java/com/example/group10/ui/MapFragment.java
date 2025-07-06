@@ -44,6 +44,7 @@ public class MapFragment extends Fragment implements OnMapReadyCallback {
     private LocationManager locationManager;
     private LocationListener locationListener;
     private Marker marker;
+    private List<Marker> markerList;
 
     private boolean hasCenteredToCurrentLocation = false;
 
@@ -220,6 +221,7 @@ public class MapFragment extends Fragment implements OnMapReadyCallback {
 
 
     public void setlistOfLocations(List<LatLng> listOfLocations) {
+        googleMap.clear();
         this.listOfLocations = listOfLocations;
 
         // If map is already ready, plot them immediately
