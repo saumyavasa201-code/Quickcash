@@ -124,6 +124,8 @@ public class EmployeeDashboardUIAutomatorTest {
 
     @Test
     public void checkMarkersExistIfJobsPresent() {
+        // By default jobs are present as per EmployeeDashboardActivity dummy data
+
         UiObject2 allowButton = device.wait(
                 Until.findObject(By.text("Only this time")), TIMEOUT);
         if (allowButton != null) {
@@ -133,6 +135,7 @@ public class EmployeeDashboardUIAutomatorTest {
         // Wait for map to load and markers to appear
         device.waitForIdle(TIMEOUT);
 
+        // Try to find any job marker
         UiObject2 jobMarker = device.wait(
                 Until.findObject(By.descContains("Job Location")), 5000);
 

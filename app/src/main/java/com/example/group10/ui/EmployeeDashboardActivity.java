@@ -152,10 +152,10 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
         );
 
         Job exampleJob10 = new Job(
-                "jobId101"
+                "jobId101",
                 "Cybersecurity Analyst",
                 "Monitor and secure internal networks from threats.",
-                new LatLng(44.6488, -63.5859), // Spring Garden Road area
+                new LatLng(37.444329, -122.159846), // California
                 JobCategory.Technology,
                 "security@dal.ca",
                 JobStatus.OPEN
