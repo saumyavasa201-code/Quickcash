@@ -67,12 +67,13 @@ public class JobPostingsAdapter extends RecyclerView.Adapter<JobPostingsAdapter.
     // Replace the contents of a view
     @Override
     public void onBindViewHolder(ViewHolder viewHolder, final int position) {
+        Job job = jobPostings[position];
+        viewHolder.getJobTitleTextView().setText(job.getTitle());
+        viewHolder.getJobCategoryTextView().setText(job.getCategory().name());
 
-        // Get element from your dataset at this position and replace the
-        // contents of the view with that element
-        viewHolder.getJobTitleTextView().setText(jobPostings[position].getTitle());
-        viewHolder.getJobCategoryTextView().setText(jobPostings[position].getCategory().name());
-        viewHolder.getJobDistanceTextView().setText("?" + " km");
+        float distance = job.getDistanceFromUserKm();
+        String distanceText = String.format("%.1f km", distance); // format to 1 decimal
+        viewHolder.getJobDistanceTextView().setText(distanceText);
     }
 
     @Override

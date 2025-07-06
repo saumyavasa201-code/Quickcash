@@ -15,6 +15,7 @@ import androidx.annotation.NonNull;
 import androidx.core.app.ActivityCompat;
 import androidx.fragment.app.Fragment;
 
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -27,6 +28,7 @@ import com.google.android.gms.maps.CameraUpdateFactory;
 import com.google.android.gms.maps.GoogleMap;
 import com.google.android.gms.maps.MapView;
 import com.google.android.gms.maps.OnMapReadyCallback;
+import com.google.android.gms.maps.model.BitmapDescriptorFactory;
 import com.google.android.gms.maps.model.LatLng;
 import com.google.android.gms.maps.model.Marker;
 import com.google.android.gms.maps.model.MarkerOptions;
@@ -43,6 +45,8 @@ public class MapFragment extends Fragment implements OnMapReadyCallback {
     private LocationListener locationListener;
     private Marker marker;
 
+    private boolean hasCenteredToCurrentLocation = false;
+
     private static final int REQUEST_LOCATION_PERMISSION = 1;
 
     private ActivityResultLauncher<String> requestPermissionLauncher;
@@ -50,6 +54,8 @@ public class MapFragment extends Fragment implements OnMapReadyCallback {
     private EditText manualLocationInput;
     private Button manualLocationSubmit;
     private View manualLocationLayout;
+
+    private List<LatLng> listOfLocations;
 
     public MapFragment() {}
 
@@ -76,7 +82,6 @@ public class MapFragment extends Fragment implements OnMapReadyCallback {
         mapView = view.findViewById(R.id.mapView);
         mapView.onCreate(savedInstanceState);
         mapView.getMapAsync(this);
-        mapView.onResume();
 
         locationManager = (LocationManager) requireContext().getSystemService(getContext().LOCATION_SERVICE);
 
@@ -111,6 +116,11 @@ public class MapFragment extends Fragment implements OnMapReadyCallback {
                     }
                     marker = googleMap.addMarker(new MarkerOptions().position(position).title(enteredLocation));
 
+                    // Notify activity
+                    if (getActivity() instanceof EmployeeDashboardActivity) {
+                        ((EmployeeDashboardActivity) getActivity()).updateJobDistances(position);
+                    }
+
                     googleMap.moveCamera(CameraUpdateFactory.newLatLngZoom(position, 11));
                 } else {
                     Toast.makeText(requireContext(), "Location not found", Toast.LENGTH_SHORT).show();
@@ -143,8 +153,17 @@ public class MapFragment extends Fragment implements OnMapReadyCallback {
                     }
                     marker = googleMap.addMarker(new MarkerOptions().position(position).title("Current Location Marker"));
 
-                    googleMap.setMaxZoomPreference(15);
-                    googleMap.moveCamera(CameraUpdateFactory.newLatLngZoom(position, 11));
+                    // Notify activity
+                    if (getActivity() instanceof EmployeeDashboardActivity) {
+                        ((EmployeeDashboardActivity) getActivity()).updateJobDistances(position);
+                    }
+
+                    // Only center camera once
+                    if (!hasCenteredToCurrentLocation) {
+                        googleMap.setMaxZoomPreference(15);
+                        googleMap.moveCamera(CameraUpdateFactory.newLatLngZoom(position, 11));
+                        hasCenteredToCurrentLocation = true;
+                    }
 
                 } catch (IOException e) {
                     e.printStackTrace();
@@ -167,13 +186,46 @@ public class MapFragment extends Fragment implements OnMapReadyCallback {
     @Override
     public void onMapReady(GoogleMap gMap) {
         googleMap = gMap;
+        Log.d("MapDebug", "Map is ready");
 
+        // Always try adding job location markers
+        if (listOfLocations != null) {
+            Log.d("MapDebug", "List of locations found in onMapReady. Adding markers.");
+            addMarkersToMap();
+        } else {
+            Log.d("MapDebug", "listOfLocations is null in onMapReady");
+        }
+
+        // Then handle location permissions
         if (ActivityCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            Log.d("MapDebug", "Permission not granted, requesting...");
             requestPermissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION);
             return;
         }
 
         setupLocationListener();
+    }
+
+    private void addMarkersToMap() {
+        Log.d("MapDebug", "Adding " + listOfLocations.size() + " markers to map");
+
+        for (LatLng itemLocation : listOfLocations) {
+            Log.d("MapDebug", "Adding marker at: " + itemLocation.latitude + ", " + itemLocation.longitude);
+            googleMap.addMarker(new MarkerOptions()
+                    .position(itemLocation)
+                    .title("Job Location")
+                    .icon(BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_ROSE)));
+        }
+    }
+
+
+    public void setlistOfLocations(List<LatLng> listOfLocations) {
+        this.listOfLocations = listOfLocations;
+
+        // If map is already ready, plot them immediately
+        if (googleMap != null) {
+            addMarkersToMap();
+        }
     }
 
 

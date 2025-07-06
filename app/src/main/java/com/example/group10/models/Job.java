@@ -1,5 +1,7 @@
 package com.example.group10.models;
 
+import android.location.Location;
+
 import com.google.android.gms.maps.model.LatLng;
 
 public class Job {
@@ -11,13 +13,14 @@ public class Job {
     private String location;
     private JobCategory category;
     private String employerEmail;
-    private String status; // e.g., "open", "closed", "filled"
+    private JobStatus status;
+    private float distanceFromUserKm;
 
     //REQUIRED. Firebase will throw errors if this is not present.
     public Job() {
     }
 
-    public Job(String id, String title, String description, double latitude, double longitude, String location, JobCategory category, String employerEmail, String status) {
+    public Job(String id, String title, String description, double latitude, double longitude, String location, JobCategory category, String employerEmail, JobStatus status) {
         this.id = id;
         this.title = title;
         this.description = description;
@@ -93,11 +96,26 @@ public class Job {
         this.employerEmail = employerEmail;
     }
 
-    public String getStatus() {
+    public JobStatus getStatus() {
         return status;
     }
 
-    public void setStatus(String status) {
+    public void setStatus(JobStatus status) {
         this.status = status;
     }
+
+    public void setDistanceFromUserKm(float distance) {
+        this.distanceFromUserKm = distance;
+    }
+
+    public float getDistanceFromUserKm() {
+        return this.distanceFromUserKm;
+    }
+
+    public float calculateDistanceInKm(LatLng from, LatLng to) {
+        float[] results = new float[1];
+        Location.distanceBetween(from.latitude, from.longitude, to.latitude, to.longitude, results);
+        return results[0] / 1000f; // convert meters to kilometers
+    }
+
 }
