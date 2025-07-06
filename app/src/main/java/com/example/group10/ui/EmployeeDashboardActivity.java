@@ -27,6 +27,9 @@ import java.util.Objects;
 
 public class EmployeeDashboardActivity extends AppCompatActivity {
 
+    private Job[] jobPostings;
+    private JobPostingsAdapter adapter;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -61,6 +64,19 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
                 finish();
             }
         });
+    }
+
+    public void updateJobDistances(LatLng userLocation) {
+        if (jobPostings == null) return;
+
+        for (Job job : jobPostings) {
+            float distance = job.calculateDistanceInKm(userLocation, job.getLocation());
+            job.setDistanceFromUserKm(distance);
+        }
+
+        if (adapter != null) {
+            adapter.notifyDataSetChanged(); // update RecyclerView
+        }
     }
 
     public List<LatLng> setupJobPostingsList() {
@@ -161,15 +177,14 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
                 JobStatus.OPEN
         );
 
-
-        Job[] jobPostings = {exampleJob, exampleJob2, exampleJob3, exampleJob4, exampleJob5,
+        jobPostings = new Job[]{exampleJob, exampleJob2, exampleJob3, exampleJob4, exampleJob5,
                             exampleJob6, exampleJob7, exampleJob8, exampleJob9, exampleJob10};
 
         for (Job job : jobPostings) {
             jobLocations.add(job.getLocation());
         }
 
-        JobPostingsAdapter adapter = new JobPostingsAdapter(jobPostings);
+        adapter = new JobPostingsAdapter(jobPostings);
         RecyclerView recyclerView = findViewById(R.id.job_postings_list);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
         recyclerView.setAdapter(adapter);

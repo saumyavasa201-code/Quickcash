@@ -116,6 +116,11 @@ public class MapFragment extends Fragment implements OnMapReadyCallback {
                     }
                     marker = googleMap.addMarker(new MarkerOptions().position(position).title(enteredLocation));
 
+                    // Notify activity
+                    if (getActivity() instanceof EmployeeDashboardActivity) {
+                        ((EmployeeDashboardActivity) getActivity()).updateJobDistances(position);
+                    }
+
                     googleMap.moveCamera(CameraUpdateFactory.newLatLngZoom(position, 11));
                 } else {
                     Toast.makeText(requireContext(), "Location not found", Toast.LENGTH_SHORT).show();
@@ -147,6 +152,11 @@ public class MapFragment extends Fragment implements OnMapReadyCallback {
                         marker.remove();
                     }
                     marker = googleMap.addMarker(new MarkerOptions().position(position).title("Current Location Marker"));
+
+                    // Notify activity
+                    if (getActivity() instanceof EmployeeDashboardActivity) {
+                        ((EmployeeDashboardActivity) getActivity()).updateJobDistances(position);
+                    }
 
                     // Only center camera once
                     if (!hasCenteredToCurrentLocation) {
