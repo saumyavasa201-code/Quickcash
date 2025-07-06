@@ -99,7 +99,50 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
                 new LatLng(44.6045, -63.4623), // Eastern Passage
                 JobCategory.Technology,
                 "cs@dal.ca"
-        );Job[] jobPostings = {exampleJob, exampleJob2, exampleJob3, exampleJob4, exampleJob5};
+        );
+        Job exampleJob6 = new Job(
+                "Mobile App Developer",
+                "Develop intuitive Android and iOS apps for health monitoring.",
+                new LatLng(44.6650, -63.6187), // Clayton Park
+                JobCategory.Technology,
+                "healthapps@dal.ca"
+        );
+
+        Job exampleJob7 = new Job(
+                "Data Analyst Intern",
+                "Analyze retail sales data to derive customer insights.",
+                new LatLng(44.6611, -63.5827), // Halifax Shopping Centre
+                JobCategory.Technology,
+                "data@dal.ca"
+        );
+
+        Job exampleJob8 = new Job(
+                "DevOps Engineer",
+                "Maintain CI/CD pipelines for cloud-hosted applications.",
+                new LatLng(44.6489, -63.5753), // Near Citadel Hill
+                JobCategory.Technology,
+                "devops@dal.ca"
+        );
+
+        Job exampleJob9 = new Job(
+                "QA Tester",
+                "Test enterprise software solutions for critical bugs.",
+                new LatLng(44.6756, -63.7443), // Hammonds Plains
+                JobCategory.Technology,
+                "qa@dal.ca"
+        );
+
+        Job exampleJob10 = new Job(
+                "Cybersecurity Analyst",
+                "Monitor and secure internal networks from threats.",
+                new LatLng(44.6488, -63.5859), // Spring Garden Road area
+                JobCategory.Technology,
+                "security@dal.ca"
+        );
+
+
+        Job[] jobPostings = {exampleJob, exampleJob2, exampleJob3, exampleJob4, exampleJob5,
+                            exampleJob6, exampleJob7, exampleJob8, exampleJob9, exampleJob10};
 
         for (Job job : jobPostings) {
             jobLocations.add(job.getLocation());
