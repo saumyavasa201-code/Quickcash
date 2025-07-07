@@ -1,12 +1,12 @@
 package com.example.group10.models;
 
-import com.google.android.gms.maps.model.LatLng;
-
 public class Job {
     private String id;
     private String title;
     private String description;
-    private LatLng location;
+    private String location;
+    private Double latitude;
+    private Double longitude;
     private JobCategory category;
     private String employerEmail;
     private JobStatus status;
@@ -15,11 +15,13 @@ public class Job {
     public Job() {
     }
 
-    public Job(String id, String title, String description, LatLng location, JobCategory category, String employerEmail, JobStatus status) {
+    public Job(String id, String title, String description, String location, Double latitude, Double longitude, JobCategory category, String employerEmail, JobStatus status) {
         this.id = id;
         this.title = title;
         this.description = description;
         this.location = location;
+        this.latitude = latitude;
+        this.longitude = longitude;
         this.category = category;
         this.employerEmail = employerEmail;
         this.status = status;
@@ -49,12 +51,28 @@ public class Job {
         this.description = description;
     }
 
-    public LatLng getLocation() {
+    public String getLocation() {
         return location;
     }
 
-    public void setLocation(LatLng location) {
+    public void setLocation(String location) {
         this.location = location;
+    }
+
+    public Double getLatitude() {
+        return latitude;
+    }
+
+    public void setLatitude(Double latitude) {
+        this.latitude = latitude;
+    }
+
+    public Double getLongitude() {
+        return longitude;
+    }
+
+    public void setLongitude(Double longitude) {
+        this.longitude = longitude;
     }
 
     public JobCategory getCategory() {

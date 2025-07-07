@@ -17,7 +17,6 @@ import com.example.group10.models.Job;
 import com.example.group10.models.JobStatus;
 import com.example.group10.services.JobService;
 import com.example.group10.util.ResultCallback;
-import com.google.android.gms.maps.model.LatLng;
 import java.io.IOException;
 import java.util.List;
 import java.util.Locale;
@@ -26,7 +25,6 @@ public class JobDetailActivity extends AppCompatActivity {
     private JobService jobService;
     private Job job;
     private String jobId;
-    private LatLng jobLatLng;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -102,11 +100,11 @@ public class JobDetailActivity extends AppCompatActivity {
         descView.setText(job.getDescription());
         categoryView.setText(job.getCategory() != null ? job.getCategory().toString() : "N/A");
 
-        // Show human-readable address if possible
-        if (job.getLocation() != null) {
-            jobLatLng = job.getLocation();
-            String address = getAddressFromLatLng(jobLatLng);
-            locationView.setText(address != null ? address : jobLatLng.toString());
+        // Show address if available, otherwise show lat/lng if available
+        if (job.getLocation() != null && !job.getLocation().isEmpty()) {
+            locationView.setText(job.getLocation());
+        } else if (job.getLatitude() != null && job.getLongitude() != null) {
+            locationView.setText(job.getLatitude() + ", " + job.getLongitude());
         } else {
             locationView.setText("N/A");
         }
@@ -128,25 +126,6 @@ public class JobDetailActivity extends AppCompatActivity {
                 startActivity(intent);
             }
         });
-    }
-
-    private String getAddressFromLatLng(LatLng latLng) {
-        Geocoder geocoder = new Geocoder(this, Locale.getDefault());
-        try {
-            List<Address> addresses = geocoder.getFromLocation(latLng.latitude, latLng.longitude, 1);
-            if (addresses != null && !addresses.isEmpty()) {
-                Address address = addresses.get(0);
-                StringBuilder sb = new StringBuilder();
-                for (int i = 0; i <= address.getMaxAddressLineIndex(); i++) {
-                    sb.append(address.getAddressLine(i));
-                    if (i != address.getMaxAddressLineIndex()) sb.append(", ");
-                }
-                return sb.toString();
-            }
-        } catch (IOException e) {
-            // log or show a toast
-        }
-        return null;
     }
 
     private void showJobNotFound() {

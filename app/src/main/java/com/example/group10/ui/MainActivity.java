@@ -90,7 +90,7 @@ public class MainActivity extends AppCompatActivity {
                 authenticator.login(email, password, new ResultCallback<Role>() {
                     @Override
                     public void onSuccess(Role role) {
-                        navigateToDashboard(role);
+                        navigateToDashboard(role, email);
                     }
 
                     @Override
@@ -106,7 +106,7 @@ public class MainActivity extends AppCompatActivity {
      * Navigates the user to the DashboardActivity upon successful login.
      * @param role The role of the logged-in user, passed to the dashboard.
      */
-    private void navigateToDashboard(Role role) {
+    private void navigateToDashboard(Role role, String email) {
         Class dashboard_class;
         if(role == Role.EMPLOYEE){
             dashboard_class = EmployeeDashboardActivity.class;
@@ -119,6 +119,7 @@ public class MainActivity extends AppCompatActivity {
         }
         Intent intent = new Intent(MainActivity.this, dashboard_class);
         intent.putExtra("USER_ROLE", role.name());
+        intent.putExtra("userEmail", email);
         startActivity(intent);
         finish();
     }

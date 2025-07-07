@@ -55,4 +55,11 @@ public interface IJobCRUD {
      * @param callback Callback for result.
      */
     void getJobsByStatus(String status, ResultCallback<List<Job>> callback);
+
+    /**
+     * Get open jobs posted by the currently logged in employer.
+     * @param employerEmail The email of the currently logged in employer.
+     * @param callback Callback for result.
+     */
+    void getOpenJobsByEmployer(String employerEmail, ResultCallback<List<Job>> callback);
 } 

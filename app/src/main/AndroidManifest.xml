@@ -28,6 +28,12 @@
         <activity
             android:name=".ui.ReviewApplicationsActivity"
             android:exported="false" />
+        <activity
+            android:name=".ui.JobDetailsPlaceholder"
+            android:exported="false" />
+        <activity
+            android:name=".ui.JobApplicationActivity"
+            android:exported="false" />
 
         <meta-data
             android:name="com.google.android.geo.API_KEY"
@@ -56,10 +62,13 @@
             android:exported="false" />
         <activity
             android:name=".ui.EmployeeDashboardActivity"
-            android:exported="false" />
+            android:exported="false"/>
         <activity
             android:name=".ui.EmployerDashboardActivity"
-            android:exported="false" />
+            android:exported="false"/>
+        <activity
+            android:name=".ui.JobDetailActivity"
+            android:exported="false"/>
     </application>
 
 </manifest>

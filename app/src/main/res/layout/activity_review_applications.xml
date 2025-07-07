@@ -7,6 +7,20 @@
     android:layout_height="match_parent"
     tools:context=".ui.ReviewApplicationsActivity">
 
+    <TextView
+        android:id="@+id/statusLabelReviewApplications"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="55dp"
+        android:layout_marginBottom="26dp"
+        android:text=""
+        android:textSize="16sp"
+        app:layout_constraintBottom_toTopOf="@+id/viewApplicationsButton"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.0"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintVertical_bias="0.0"></TextView>
+
     <Button
         android:id="@+id/viewApplicationsButton"
         android:layout_width="300dp"
