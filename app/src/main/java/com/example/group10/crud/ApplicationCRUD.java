@@ -3,6 +3,8 @@ package com.example.group10.crud;
 import static com.example.group10.config.AppConstants.APPLICATION_ALREADY_EXISTS;
 import static com.example.group10.config.AppConstants.APPLICATION_NOT_FOUND;
 
+import android.util.Log;
+
 import androidx.annotation.NonNull;
 
 import com.example.group10.models.Application;
@@ -43,11 +45,11 @@ public class ApplicationCRUD implements IApplicationCRUD {
 
     @Override
     public void updateApplication(Application application, ResultCallback<Application> callback) {
-        databaseReference.child(application.getApplicationID()).addListenerForSingleValueEvent(new ValueEventListener() {
+        databaseReference.child(application.getApplicationId()).addListenerForSingleValueEvent(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
                 if (snapshot.exists()) {
-                    databaseReference.child(application.getApplicationID()).setValue(application)
+                    databaseReference.child(application.getApplicationId()).setValue(application)
                             .addOnSuccessListener(aVoid -> callback.onSuccess(application))
                             .addOnFailureListener(e -> callback.onFailure(e.getMessage()));
                 } else {
@@ -86,13 +88,24 @@ public class ApplicationCRUD implements IApplicationCRUD {
 
     @Override
     public void createApplication(Application application, ResultCallback<Application> callback) {
-        databaseReference.child(application.getApplicationID()).addListenerForSingleValueEvent(new ValueEventListener() {
+        String applicationId = application.getApplicationId();
+
+        if (applicationId == null || applicationId.isEmpty()) {
+            applicationId = databaseReference.push().getKey();
+            application.setApplicationId(applicationId);
+        }
+
+        String finalApplicationId = applicationId;
+
+        assert finalApplicationId != null;
+        databaseReference.child(finalApplicationId).addListenerForSingleValueEvent(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
                 if(snapshot.exists()) {
                     callback.onFailure(APPLICATION_ALREADY_EXISTS);
                 } else {
-                    databaseReference.child(application.getApplicationID()).setValue(application)
+                    Log.d("AppDebug", "Writing to path: applications/" + finalApplicationId);
+                    databaseReference.child(finalApplicationId).setValue(application)
                             .addOnSuccessListener(aVoid -> callback.onSuccess(application))
                             .addOnFailureListener(e -> callback.onFailure(e.getMessage()));
                 }
@@ -104,4 +117,5 @@ public class ApplicationCRUD implements IApplicationCRUD {
             }
         });
     }
+
 }

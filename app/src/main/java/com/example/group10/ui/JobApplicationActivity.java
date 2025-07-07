@@ -9,6 +9,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.util.Log;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
@@ -21,8 +22,17 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.example.group10.R;
+import com.example.group10.crud.ApplicationCRUD;
+import com.example.group10.models.Application;
+import com.example.group10.models.ApplicationStatus;
+import com.example.group10.models.User;
+import com.example.group10.util.ResultCallback;
 
 public class JobApplicationActivity extends AppCompatActivity {
+
+    private ApplicationCRUD applicationCRUD;
+    private Application application;
+    private String jobId;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -34,6 +44,11 @@ public class JobApplicationActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+
+        applicationCRUD = new ApplicationCRUD();
+
+        jobId = getIntent().getStringExtra("JOB_ID");
+
         this.setupSubmitButton();
         this.setUpBackButton();
     }
@@ -95,9 +110,27 @@ public class JobApplicationActivity extends AppCompatActivity {
                     return;
                 } else {
                     setSuccessMessage();
-                    new Handler(Looper.getMainLooper()).postDelayed(() -> {
-                        navigateToJobDetails();
-                    }, 3000);
+                    application = new Application(null, jobId, "testemail@dal.ca", getSubjectField(), getCoverLetter(), ApplicationStatus.APPLIED);
+                    Log.d("AppDebug", "Application to save: "
+                            + "\nID: " + application.getApplicationId()
+                            + "\nJob: " + application.getJobId()
+                            + "\nEmail: " + application.getApplicantEmail()
+                            + "\nSubject: " + application.getSubjectLine()
+                            + "\nMessage: " + application.getMessage()
+                            + "\nStatus: " + application.getStatus());
+                    applicationCRUD.createApplication(application, new ResultCallback<Application>() {
+                        @Override
+                        public void onSuccess(Application result) {
+                            new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                                navigateToJobDetails();
+                            }, 3000);
+                        }
+
+                        @Override
+                        public void onFailure(String errorMessage) {
+                            setStatusMessage("Submission failed: " + errorMessage);
+                        }
+                    });
                 }
             }
         });
@@ -114,7 +147,6 @@ public class JobApplicationActivity extends AppCompatActivity {
         backButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                //TODO: the placeholder should be replaced with the job details page upon merging
                 navigateToJobDetails();
             }
         });

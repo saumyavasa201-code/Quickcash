@@ -57,9 +57,6 @@
         <activity
             android:name=".ui.JobDetailActivity"
             android:exported="false"/>
-        <activity
-            android:name=".ui.JobApplicationActivity"
-            android:exported="false"/>
     </application>
 
 </manifest>

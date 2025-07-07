@@ -8,21 +8,23 @@ public class Application {
     private String applicantEmail;
     private String subjectLine;
     private String message;
+    private ApplicationStatus status;
 
     //REQUIRED. Firebase will throw errors if this is not present.
     public Application() {
 
     }
 
-    public Application(String applicationId, String jobId, String applicantEmail, String subjectLine, String message) {
+    public Application(String applicationId, String jobId, String applicantEmail, String subjectLine, String message, ApplicationStatus status) {
         this.applicationId = applicationId;
         this.jobId = jobId;
         this.applicantEmail = applicantEmail;
         this.subjectLine = subjectLine;
         this.message = message;
+        this.status = status;
     }
 
-    public String getApplicationID() { return applicationId; }
+    public String getApplicationId() { return applicationId; }
 
     public void setApplicationId(String applicationId) { this.applicationId = applicationId; }
 
@@ -49,10 +51,20 @@ public class Application {
     public void setSubjectLine(String subjectLine) {
         this.subjectLine = subjectLine;
     }
+
     public String getMessage() {
         return message;
     }
+
     public void setMessage(String message) {
         this.message = message;
+    }
+
+    public ApplicationStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(ApplicationStatus status) {
+        this.status = status;
     }
 }
