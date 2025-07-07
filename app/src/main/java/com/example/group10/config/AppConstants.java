@@ -29,6 +29,7 @@ public class AppConstants {
     public static final String JOB_APPLICATION_SUBMISSION_SUCCESS = "Your application has been submitted successfully";
     public static final String APPLICATION_NOT_FOUND = "Application not found";
     public static final String APPLICATION_ALREADY_EXISTS = "Application already exists";
+    public static final String ALREADY_APPLIED = "You have already applied to this job";
     public static final String FIREBASE_URL = "https://group10userdatabase-default-rtdb.firebaseio.com";
     public static final String JOB_NOT_FOUND = "Job not found";
     public static final String JOB_ALREADY_EXISTS = "Job with this ID already exists";

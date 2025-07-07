@@ -117,4 +117,25 @@ public class ApplicationCRUD implements IApplicationCRUD {
         });
     }
 
+    public void hasUserApplied(String jobId, String userEmail, ResultCallback<Boolean> callback) {
+        databaseReference.orderByChild("jobId").equalTo(jobId)
+                .addListenerForSingleValueEvent(new ValueEventListener() {
+                    @Override
+                    public void onDataChange(@NonNull DataSnapshot snapshot) {
+                        for (DataSnapshot applicationSnapshot : snapshot.getChildren()) {
+                            Application application = applicationSnapshot.getValue(Application.class);
+                            if (application != null && userEmail.equals(application.getApplicantEmail())) {
+                                callback.onSuccess(true);
+                                return;
+                            }
+                        }
+                        callback.onSuccess(false);
+                    }
+
+                    @Override
+                    public void onCancelled(@NonNull DatabaseError error) {
+                        callback.onFailure(error.getMessage());
+                    }
+                });
+    }
 }
