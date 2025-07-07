@@ -2,6 +2,7 @@ package com.example.group10.crud;
 
 import com.example.group10.config.AppConstants;
 import com.example.group10.models.Job;
+import com.example.group10.models.JobStatus;
 import com.example.group10.util.ResultCallback;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
@@ -183,5 +184,26 @@ public class JobCRUD implements IJobCRUD {
                         callback.onFailure(error.getMessage());
                     }
                 });
+    }
+
+    @Override
+    public void getOpenJobsByEmployer(String employerEmail, ResultCallback<List<Job>> callback) {
+        getJobsByStatus(JobStatus.OPEN.name(), new ResultCallback<>() {
+            @Override
+            public void onSuccess(List<Job> openJobs) {
+                List<Job> filtered = new ArrayList<>();
+                for (Job job : openJobs) {
+                    if (employerEmail.equals(job.getEmployerEmail())) {
+                        filtered.add(job);
+                    }
+                }
+                callback.onSuccess(filtered);
+            }
+
+            @Override
+            public void onFailure(String errorMessage) {
+                callback.onFailure(errorMessage);
+            }
+        });
     }
 } 

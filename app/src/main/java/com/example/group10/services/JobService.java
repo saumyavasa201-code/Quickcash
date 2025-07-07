@@ -85,4 +85,13 @@ public class JobService {
     public void getOpenJobs(ResultCallback<List<Job>> callback) {
         jobCRUD.getJobsByStatus(JobStatus.OPEN.name(), callback);
     }
+
+    /**
+     * Get open jobs posted by the currently logged in employer.
+     * @param employerEmail The email of the currently logged in employer.
+     * @param callback Callback for result.
+     */
+    public void getOpenJobsByEmployer(String employerEmail, ResultCallback<List<Job>> callback) {
+        jobCRUD.getOpenJobsByEmployer(employerEmail, callback);
+    }
 } 
