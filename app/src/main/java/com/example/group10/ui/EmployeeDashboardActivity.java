@@ -27,6 +27,7 @@ import java.util.List;
 
 public class EmployeeDashboardActivity extends AppCompatActivity {
 
+    private String userEmail;
     private JobPostingsAdapter jobPostingsAdapter;
 
     @Override
@@ -40,6 +41,12 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+
+        if (savedInstanceState != null) {
+            userEmail = savedInstanceState.getString("userEmail");
+        } else {
+            userEmail = getIntent().getStringExtra("userEmail");
+        }
 
         setupLogoutButton();
         setupJobPostings();
@@ -60,7 +67,7 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
     public void setupJobPostings() {
         RecyclerView recyclerView = findViewById(R.id.job_postings_list);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
-        jobPostingsAdapter = new JobPostingsAdapter(new ArrayList<>());
+        jobPostingsAdapter = new JobPostingsAdapter(new ArrayList<>(),userEmail);
         recyclerView.setAdapter(jobPostingsAdapter);
 
         JobService jobService = new JobService(new JobCRUD());

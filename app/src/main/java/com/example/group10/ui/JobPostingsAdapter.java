@@ -17,6 +17,7 @@ import java.util.ArrayList;
 public class JobPostingsAdapter extends RecyclerView.Adapter<JobPostingsAdapter.ViewHolder>{
 
     private List<Job> jobPostings;
+    private String userEmail;
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
         private final TextView jobTitleTextView;
@@ -50,8 +51,9 @@ public class JobPostingsAdapter extends RecyclerView.Adapter<JobPostingsAdapter.
      * @param jobPostings List<Job> containing the data to populate views to be used
      * by RecyclerView
      */
-    public JobPostingsAdapter(List<Job> jobPostings) {
+    public JobPostingsAdapter(List<Job> jobPostings, String userEmail) {
         this.jobPostings = jobPostings != null ? jobPostings : new ArrayList<>();
+        this.userEmail = userEmail;
     }
 
     public void updateJobs(List<Job> jobs) {
@@ -81,6 +83,7 @@ public class JobPostingsAdapter extends RecyclerView.Adapter<JobPostingsAdapter.
             android.content.Context context = v.getContext();
             android.content.Intent intent = new android.content.Intent(context, JobDetailActivity.class);
             intent.putExtra("JOB_ID", job.getId());
+            intent.putExtra("userEmail", userEmail);
             context.startActivity(intent);
         });
     }

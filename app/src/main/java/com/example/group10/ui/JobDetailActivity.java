@@ -25,6 +25,7 @@ public class JobDetailActivity extends AppCompatActivity {
     private JobService jobService;
     private Job job;
     private String jobId;
+    private String userEmail;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -60,6 +61,8 @@ public class JobDetailActivity extends AppCompatActivity {
             showJobNotFound();
             return;
         }
+
+        userEmail = getIntent().getStringExtra("userEmail");
 
         loadJobDetails(jobId);
     }
@@ -123,6 +126,7 @@ public class JobDetailActivity extends AppCompatActivity {
             if (job.getStatus() == JobStatus.OPEN) {
                 Intent intent = new Intent(JobDetailActivity.this, JobApplicationActivity.class);
                 intent.putExtra("JOB_ID", jobId);
+                intent.putExtra("userEmail", userEmail);
                 startActivity(intent);
             }
         });

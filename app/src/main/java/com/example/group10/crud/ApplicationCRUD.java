@@ -104,7 +104,6 @@ public class ApplicationCRUD implements IApplicationCRUD {
                 if(snapshot.exists()) {
                     callback.onFailure(APPLICATION_ALREADY_EXISTS);
                 } else {
-                    Log.d("AppDebug", "Writing to path: applications/" + finalApplicationId);
                     databaseReference.child(finalApplicationId).setValue(application)
                             .addOnSuccessListener(aVoid -> callback.onSuccess(application))
                             .addOnFailureListener(e -> callback.onFailure(e.getMessage()));
