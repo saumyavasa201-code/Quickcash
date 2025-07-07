@@ -20,6 +20,7 @@ public class AppConstants {
     public static final String USER_NOT_FOUND = "There is no account associated with this email";
     public static final String USER_ALREADY_EXISTS = "There is already an account with this email";
     public static final String NO_JOB_SELECTED = "Please select a job";
+    public static final String NO_JOBS_POSTED = "You have no jobs posted";
     public static final String NO_APPLICATION_SELECTED = "Please select an application";
     public static final String FIREBASE_URL = "https://group10userdatabase-default-rtdb.firebaseio.com";
     public static final String JOB_NOT_FOUND = "Job not found";
