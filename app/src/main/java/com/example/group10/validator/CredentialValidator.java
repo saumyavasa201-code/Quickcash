@@ -103,7 +103,7 @@ public class CredentialValidator {
      * @return True if the job title is valid, false if not
      */
     public boolean isValidJobTitle(String jobTitle) {
-        return false;
+        return jobTitle != null && !jobTitle.trim().isEmpty();
     }
 
     /**
@@ -112,7 +112,8 @@ public class CredentialValidator {
      * @return True if the job description is valid, false if not
      */
     public boolean isValidJobDescription(String jobDescription) {
-        return false;
+
+        return jobDescription != null && !jobDescription.trim().isEmpty();
     }
 
     /**
@@ -121,7 +122,7 @@ public class CredentialValidator {
      * @return True if the location is valid, false if not
      */
     public boolean isValidLocation(String location) {
-        return false;
+        return location != null && !location.trim().isEmpty();
     }
 
     /**
@@ -130,7 +131,7 @@ public class CredentialValidator {
      * @return True if the job category is valid, false if not
      */
     public boolean isValidJobCategory(JobCategory jobCategory) {
-        return false;
+        return jobCategory != null;
     }
 
     /**
@@ -140,7 +141,17 @@ public class CredentialValidator {
      * @return True if the wage is valid, false if not
      */
     public boolean isValidWage(String wage) {
-        return false;
+        if(wage == null || wage.trim().isEmpty()){
+            return false;
+        }
+        try
+        {
+            double wageNum = Double.parseDouble(wage.trim());
+            return wageNum >= 0;
+        }
+        catch (NumberFormatException e){
+            return false;
+        }
     }
 
     /**
@@ -149,6 +160,17 @@ public class CredentialValidator {
      * @return True if the positions value is valid, false if not
      */
     public boolean isValidPositions(String positions) {
-        return false;
+        if(positions == null || positions.trim().isEmpty()){
+            return false;
+        }
+        try{
+            int positionsVal = Integer.parseInt(positions.trim());
+            return positionsVal > 0;
+        }
+        catch (NumberFormatException e){
+            return false;
+        }
+
+
     }
 }
