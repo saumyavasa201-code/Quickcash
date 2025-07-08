@@ -4,6 +4,11 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.TextView;
+import android.widget.ArrayAdapter;
+import android.widget.EditText;
+import android.widget.Spinner;
+import android.widget.Button;
+
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -28,6 +33,7 @@ public class CreateJobPostingActivity extends AppCompatActivity {
 
         setupLogoutButton();
         setupBackButton();
+        loadCategorySpinner();
     }
 
     public void setupLogoutButton() {
@@ -49,5 +55,53 @@ public class CreateJobPostingActivity extends AppCompatActivity {
             CreateJobPostingActivity.this.startActivity(myIntent);
             finish();
         });
+    }
+    public void loadCategorySpinner(){
+        Spinner categorySpinner = (Spinner) findViewById(R.id.jobCategorySpinner);
+        String[] categories = new String[11];
+        categories[0] = "Technology";
+        categories[1] = "Finance";
+        categories[2] = "Marketing";
+        categories[3] = "Business";
+        categories[4] = "Healthcare";
+        categories[5] = "Education";
+        categories[6] = "Engineering";
+        categories[7] = "Legal";
+        categories[8] = "Construction";
+        categories[9] = "Retail";
+        categories[10] = "Transportation";
+        ArrayAdapter<String> categoryAdapter = new ArrayAdapter<String>(this, android.R.layout.simple_spinner_item, categories);
+        categoryAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        categorySpinner.setAdapter(categoryAdapter);
+    }
+
+    protected String getJobTitle() {
+        EditText jobTitle = findViewById(R.id.enterJobTitleEditText);
+        return jobTitle.getText().toString().trim();
+    }
+
+    protected String getJobDescription() {
+        EditText jobDescription = findViewById(R.id.jobDescriptionEditText);
+        return jobDescription.getText().toString().trim();
+    }
+
+    protected String getJobLocation() {
+        EditText jobLocation = findViewById(R.id.enterLocationEditText);
+        return jobLocation.getText().toString().trim();
+    }
+
+    protected String getJobWage() {
+        EditText jobWage = findViewById(R.id.enterWageEditText);
+        return jobWage.getText().toString().trim();
+    }
+
+    protected String getJobOpenings() {
+        EditText jobOpenings = findViewById(R.id.enterNumberOfOpeningEditText);
+        return jobOpenings.getText().toString().trim();
+    }
+
+    protected String getCategorySpinner() {
+        Spinner categorySpinner = findViewById(R.id.jobCategorySpinner);
+        return categorySpinner.getSelectedItem().toString().trim();
     }
 }
