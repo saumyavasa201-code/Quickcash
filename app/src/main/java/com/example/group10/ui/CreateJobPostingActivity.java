@@ -1,5 +1,14 @@
 package com.example.group10.ui;
 
+import static com.example.group10.config.AppConstants.JOB_TITLE_EMPTY;
+import static com.example.group10.config.AppConstants.JOB_DESCRIPTION_EMPTY;
+import static com.example.group10.config.AppConstants.JOB_LOCATION_EMPTY;
+import static com.example.group10.config.AppConstants.JOB_CATEGORY_NOT_SELECTED;
+import static com.example.group10.config.AppConstants.JOB_WAGE_EMPTY;
+import static com.example.group10.config.AppConstants.JOB_WAGE_INVALID;
+import static com.example.group10.config.AppConstants.JOB_POSITIONS_EMPTY;
+import static com.example.group10.config.AppConstants.JOB_POSITIONS_INVALID;
+
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
@@ -10,6 +19,8 @@ import android.widget.Spinner;
 import android.widget.Button;
 
 
+
+
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
@@ -17,9 +28,10 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.example.group10.R;
+import com.example.group10.validator.CredentialValidator;
 
 public class CreateJobPostingActivity extends AppCompatActivity {
-
+    CredentialValidator credentialValidator = new CredentialValidator();
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -103,5 +115,95 @@ public class CreateJobPostingActivity extends AppCompatActivity {
     protected String getCategorySpinner() {
         Spinner categorySpinner = findViewById(R.id.jobCategorySpinner);
         return categorySpinner.getSelectedItem().toString().trim();
+    }
+    private String validateJobTitle(String jobTitle){
+        if(jobTitle.isEmpty()){
+            return JOB_TITLE_EMPTY;
+        }
+        else if (!credentialValidator.isValidJobTitle(jobTitle)) {
+            return JOB_TITLE_EMPTY;
+        }
+        return "";
+    }
+    private String validateJobDescription(String jobDescription){
+        if(jobDescription.isEmpty()){
+            return JOB_DESCRIPTION_EMPTY;
+        }
+        else if(!credentialValidator.isValidJobDescription(jobDescription)){
+            return JOB_DESCRIPTION_EMPTY;
+        }
+        return "";
+    }
+
+    private String validateLocation(String location){
+        if(location.isEmpty()){
+            return JOB_LOCATION_EMPTY;
+        }
+        else if(!credentialValidator.isValidLocation(location)){
+            return JOB_LOCATION_EMPTY;
+        }
+        return "";
+    }
+
+    private String validateWage(String wage){
+        if(wage.isEmpty()){
+            return JOB_WAGE_EMPTY;
+        }
+        else if(!credentialValidator.isValidWage(wage)){
+            return JOB_WAGE_INVALID;
+        }
+        return "";
+    }
+
+    private String validatePositions(String positions){
+        if(positions.isEmpty()){
+            return JOB_POSITIONS_EMPTY;
+        }
+        else if(!credentialValidator.isValidPositions(positions)){
+            return JOB_POSITIONS_INVALID;
+        }
+        return "";
+    }
+
+    private String validateCategory(String category){
+        if(category.equals("Technology")){
+            return "";
+        } else if(category.equals("Finance")){
+            return "";
+        } else if(category.equals("Marketing")){
+            return "";
+        } else if(category.equals("Business")){
+            return "";
+        } else if(category.equals("Healthcare")){
+            return "";
+        } else if(category.equals("Education")){
+            return "";
+        } else if(category.equals("Engineering")){
+            return "";
+        } else if(category.equals("Legal")){
+            return "";
+        } else if(category.equals("Construction")){
+            return "";
+        } else if(category.equals("Retail")){
+            return "";
+        } else if(category.equals("Transportation")){
+            return "";
+        } else {
+            return JOB_CATEGORY_NOT_SELECTED;
+        }
+    }
+    private String validateFields(){
+        String error;
+        error = validateJobTitle(getJobTitle());
+        if (!error.isEmpty()) return error;
+        error = validateJobDescription(getJobDescription());
+        if (!error.isEmpty()) return error;
+        error = validateLocation(getJobLocation());
+        if (!error.isEmpty()) return error;
+        error = validateWage(getJobWage());
+        if (!error.isEmpty()) return error;
+        error = validatePositions(getJobOpenings());
+        if (!error.isEmpty()) return error;
+        return validateCategory(getCategorySpinner());
     }
 }
