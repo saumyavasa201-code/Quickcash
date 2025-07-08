@@ -1,5 +1,6 @@
 package com.example.group10.ui;
 
+import static com.example.group10.config.AppConstants.JOB_POSTING_SUCCESS;
 import static com.example.group10.config.AppConstants.JOB_TITLE_EMPTY;
 import static com.example.group10.config.AppConstants.JOB_DESCRIPTION_EMPTY;
 import static com.example.group10.config.AppConstants.JOB_LOCATION_EMPTY;
@@ -12,6 +13,7 @@ import static com.example.group10.config.AppConstants.JOB_POSITIONS_INVALID;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.Button;
 import android.widget.TextView;
 import android.widget.ArrayAdapter;
 import android.widget.EditText;
@@ -28,9 +30,18 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.example.group10.R;
 import com.example.group10.validator.CredentialValidator;
+import com.example.group10.crud.JobCRUD;
+import com.example.group10.models.Job;
+import com.example.group10.models.JobCategory;
+import com.example.group10.models.JobStatus;
+import com.example.group10.services.JobService;
+import com.example.group10.util.ResultCallback;
 
 public class CreateJobPostingActivity extends AppCompatActivity {
     CredentialValidator credentialValidator = new CredentialValidator();
+    String userEmail;
+    JobService jobService;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -41,10 +52,11 @@ public class CreateJobPostingActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
-
         setupLogoutButton();
         setupBackButton();
         loadCategorySpinner();
+        userEmail = getIntent().getStringExtra("userEmail");
+        jobService = new JobService(new JobCRUD());
     }
 
     public void setupLogoutButton() {
@@ -183,5 +195,41 @@ public class CreateJobPostingActivity extends AppCompatActivity {
         error = validatePositions(getJobOpenings());
         if (!error.isEmpty()) return error;
         return validateCategory(getCategorySpinner());
+    }
+    protected void setStatusMessage(String message) {
+        TextView statusLabel = findViewById(R.id.statusLabel);
+        statusLabel.setText(message.trim());
+    }
+    public void setupPostJobButton() {
+        Button postJobButton = findViewById(R.id.postJobButton);
+        postJobButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                String errorMessage = validateFields();
+                setStatusMessage(errorMessage);
+                if (!errorMessage.isEmpty()) {
+                    return;
+                }
+                Job job = new Job(
+                        null,
+                        getJobTitle(),
+                        getJobDescription(),
+                        getJobLocation(),
+                        null,
+                        null,
+                        JobCategory.valueOf(getCategorySpinner().toUpperCase()),userEmail,
+                        JobStatus.OPEN);
+                jobService.createJob(job, new ResultCallback<Job>(){
+                    @Override
+                    public void onSuccess(Job result) {
+                        setStatusMessage(JOB_POSTING_SUCCESS);
+                    }
+                    @Override
+                    public void onFailure(String errorMessage) {
+                        setStatusMessage(errorMessage);
+                    }
+                });
+            }
+        });
     }
 }
