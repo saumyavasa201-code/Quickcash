@@ -271,49 +271,6 @@ public class JobServiceUnitTest {
     }
 
     @Test
-    public void getAllJobs_Success() {
-        // Arrange
-        List<Job> jobList = new ArrayList<>();
-        jobList.add(testJob);
-
-        Job closedJob = new Job(
-            "job456",
-            "Closed Position",
-            "This position is closed",
-            testLat,
-            testLng,
-            testAddress,
-            JobCategory.Marketing,
-            "employer@company.com",
-            JobStatus.CLOSED
-        );
-        jobList.add(closedJob);
-
-        ArgumentCaptor<ResultCallback<List<Job>>> callbackCaptor = ArgumentCaptor.forClass(ResultCallback.class);
-
-        // Act
-        jobService.getAllJobs(new ResultCallback<List<Job>>() {
-            @Override
-            public void onSuccess(List<Job> result) {
-                assertEquals(2, result.size());
-                assertEquals(testJob.getId(), result.get(0).getId());
-                assertEquals(closedJob.getId(), result.get(1).getId());
-            }
-
-            @Override
-            public void onFailure(String errorMessage) {
-                fail("Should not fail");
-            }
-        });
-
-        // Assert
-        verify(mockJobCRUD).getAllJobs(callbackCaptor.capture());
-
-        // Simulate successful response
-        callbackCaptor.getValue().onSuccess(jobList);
-    }
-
-    @Test
     public void getJobsByCategory_Success() {
         // Arrange
         List<Job> techJobs = new ArrayList<>();

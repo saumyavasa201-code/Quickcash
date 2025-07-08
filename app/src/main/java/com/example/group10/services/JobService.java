@@ -21,6 +21,7 @@ public class JobService implements IJobService {
      * @param jobId The job's unique identifier
      * @param callback Callback for result
      */
+    @Override
     public void getJob(String jobId, ResultCallback<Job> callback) {
         jobCRUD.getJob(jobId, callback);
     }
@@ -30,6 +31,7 @@ public class JobService implements IJobService {
      * @param job The job to create
      * @param callback Callback for result
      */
+    @Override
     public void createJob(Job job, ResultCallback<Job> callback) {
         jobCRUD.createJob(job, callback);
     }
@@ -39,6 +41,7 @@ public class JobService implements IJobService {
      * @param job The job to update
      * @param callback Callback for result
      */
+    @Override
     public void updateJob(Job job, ResultCallback<Job> callback) {
         jobCRUD.updateJob(job, callback);
     }
@@ -48,16 +51,9 @@ public class JobService implements IJobService {
      * @param jobId The job's unique identifier
      * @param callback Callback for result
      */
+    @Override
     public void deleteJob(String jobId, ResultCallback<Job> callback) {
         jobCRUD.deleteJob(jobId, callback);
-    }
-
-    /**
-     * Get all jobs from the database.
-     * @param callback Callback for result
-     */
-    public void getAllJobs(ResultCallback<List<Job>> callback) {
-        jobCRUD.getAllJobs(callback);
     }
 
     /**
@@ -65,6 +61,7 @@ public class JobService implements IJobService {
      * @param category The job category to filter by.
      * @param callback Callback for result
      */
+    @Override
     public void getJobsByCategory(String category, ResultCallback<List<Job>> callback) {
         jobCRUD.getJobsByCategory(category, callback);
     }
@@ -74,6 +71,7 @@ public class JobService implements IJobService {
      * @param status The job status to filter by
      * @param callback Callback for result
      */
+    @Override
     public void getJobsByStatus(JobStatus status, ResultCallback<List<Job>> callback) {
         jobCRUD.getJobsByStatus(status.name(), callback);
     }
@@ -82,6 +80,7 @@ public class JobService implements IJobService {
      * Get only open jobs (convenience method).
      * @param callback Callback for result
      */
+    @Override
     public void getOpenJobs(ResultCallback<List<Job>> callback) {
         jobCRUD.getJobsByStatus(JobStatus.OPEN.name(), callback);
     }
@@ -90,6 +89,7 @@ public class JobService implements IJobService {
      * Fetch all jobs.
      * @param callback Callback for result.
      */
+    @Override
     public void getJobs(ResultCallback<Job[]> callback) {
         jobCRUD.getJobs(callback);
     }
@@ -99,6 +99,7 @@ public class JobService implements IJobService {
      * @param employerEmail The email of the currently logged in employer.
      * @param callback Callback for result.
      */
+    @Override
     public void getOpenJobsByEmployer(String employerEmail, ResultCallback<List<Job>> callback) {
         jobCRUD.getOpenJobsByEmployer(employerEmail, callback);
     }

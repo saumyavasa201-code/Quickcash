@@ -43,12 +43,6 @@ public interface IJobCRUD {
     void deleteJob(String jobId, ResultCallback<Job> callback);
 
     /**
-     * Get all jobs from the database.
-     * @param callback Callback for result.
-     */
-    void getAllJobs(ResultCallback<List<Job>> callback);
-
-    /**
      * Get jobs by category.
      * @param category The job category to filter by.
      * @param callback Callback for result.

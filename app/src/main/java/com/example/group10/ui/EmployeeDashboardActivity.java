@@ -23,23 +23,15 @@ import com.example.group10.config.AppConstants;
 import com.example.group10.crud.JobCRUD;
 import com.example.group10.models.Job;
 import com.example.group10.models.JobCategory;
-import com.example.group10.models.JobStatus;
-import com.google.android.gms.maps.SupportMapFragment;
-import com.google.android.gms.maps.model.LatLng;
 import com.example.group10.services.IJobService;
+import com.google.android.gms.maps.model.LatLng;
 import com.example.group10.services.JobService;
 import com.example.group10.util.JobFilterUtil;
 import com.example.group10.util.ResultCallback;
 
-import java.sql.Array;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import com.example.group10.services.JobService;
-import com.example.group10.crud.JobCRUD;
-import com.example.group10.util.ResultCallback;
-import java.util.ArrayList;
-import java.util.List;
 
 public class EmployeeDashboardActivity extends AppCompatActivity {
 
