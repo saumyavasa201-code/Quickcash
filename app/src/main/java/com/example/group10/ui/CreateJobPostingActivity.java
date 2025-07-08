@@ -16,7 +16,6 @@ import android.widget.TextView;
 import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.Spinner;
-import android.widget.Button;
 
 
 
@@ -166,31 +165,10 @@ public class CreateJobPostingActivity extends AppCompatActivity {
     }
 
     private String validateCategory(String category){
-        if(category.equals("Technology")){
-            return "";
-        } else if(category.equals("Finance")){
-            return "";
-        } else if(category.equals("Marketing")){
-            return "";
-        } else if(category.equals("Business")){
-            return "";
-        } else if(category.equals("Healthcare")){
-            return "";
-        } else if(category.equals("Education")){
-            return "";
-        } else if(category.equals("Engineering")){
-            return "";
-        } else if(category.equals("Legal")){
-            return "";
-        } else if(category.equals("Construction")){
-            return "";
-        } else if(category.equals("Retail")){
-            return "";
-        } else if(category.equals("Transportation")){
-            return "";
-        } else {
+        if(category==null||category.trim().isEmpty()){
             return JOB_CATEGORY_NOT_SELECTED;
         }
+    return "";
     }
     private String validateFields(){
         String error;
