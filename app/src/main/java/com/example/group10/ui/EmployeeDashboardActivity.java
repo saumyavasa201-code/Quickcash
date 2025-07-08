@@ -97,7 +97,7 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
         Job[] filteredJobsByCategory = JobFilterUtil.filterByCategory(jobPostings, lastSelectedCategory);
         Job[] filteredJobsByCategoryAndQuery = JobFilterUtil.filterByQuery(filteredJobsByCategory, lastSearchQuery);
         Job[] filteredJobs = JobFilterUtil.filterByDistance(filteredJobsByCategoryAndQuery, distanceProgress);
-        jobPostingsAdapter.updateData(filteredJobs);
+        jobPostingsAdapter.updateJobs(filteredJobs);
         updateGoogleMapMarkers(filteredJobs);
         if (filteredJobs.length == 0) {
             statusLabel.setText(AppConstants.NO_JOB_RESULTS);

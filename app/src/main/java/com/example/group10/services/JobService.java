@@ -90,11 +90,9 @@ public class JobService implements IJobService {
      * Fetch all jobs.
      * @param callback Callback for result.
      */
-    @Override
     public void getJobs(ResultCallback<Job[]> callback) {
         jobCRUD.getJobs(callback);
     }
-}
 
     /**
      * Get open jobs posted by the currently logged in employer.

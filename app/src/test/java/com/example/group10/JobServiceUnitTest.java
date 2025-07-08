@@ -53,9 +53,9 @@ public class JobServiceUnitTest {
             "job123",
             "Software Developer",
             "We are looking for a skilled software developer...",
-            testAddress,
             testLat,
             testLng,
+            testAddress,
             JobCategory.Technology,
             "employer@company.com",
             JobStatus.OPEN
@@ -280,9 +280,9 @@ public class JobServiceUnitTest {
             "job456",
             "Closed Position",
             "This position is closed",
-            testAddress,
             testLat,
             testLng,
+            testAddress,
             JobCategory.Marketing,
             "employer@company.com",
             JobStatus.CLOSED

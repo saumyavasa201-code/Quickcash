@@ -28,6 +28,10 @@ import com.example.group10.services.JobService;
 import com.example.group10.util.ResultCallback;
 import com.google.android.gms.maps.model.LatLng;
 
+import java.io.IOException;
+import java.util.List;
+import java.util.Locale;
+
 public class JobDetailActivity extends AppCompatActivity {
     private JobService jobService;
     private Job job;
