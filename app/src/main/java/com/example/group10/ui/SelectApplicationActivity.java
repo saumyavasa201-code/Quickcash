@@ -105,7 +105,7 @@ public class SelectApplicationActivity extends AppCompatActivity {
                 List<String> displayItems = new ArrayList<>();
                 displayItems.add("Select an application...");
                 for (Application app : applications) {
-                    displayItems.add(app.getSubjectLine() + " (" + app.getApplicantEmail() + ")");
+                    displayItems.add(app.getApplicantEmail() + " - " + app.getSubjectLine());
                 }
 
                 applicationAdapter = new ArrayAdapter<>(SelectApplicationActivity.this,

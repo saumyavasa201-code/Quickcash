@@ -4,7 +4,6 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
-import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -81,7 +80,7 @@ public class ApplicationDetailsActivity extends AppCompatActivity {
     public void showApplicationDetails() {
         TextView applicationTitleView = findViewById(R.id.userApplicationReviewText);
         TextView subjectLineView = findViewById(R.id.subjectLineReviewText);
-        EditText coverLetterView = findViewById(R.id.coverLetterReviewText);
+        TextView coverLetterView = findViewById(R.id.coverLetterReviewText);
 
         applicationTitleView.setText(applicationTitleGenerator(userEmail));
         subjectLineView.setText(subjectLine);
