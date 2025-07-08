@@ -10,12 +10,14 @@ public class Job {
     private JobCategory category;
     private String employerEmail;
     private JobStatus status;
+    private Double wage;
+    private  Integer positions;
 
     //REQUIRED. Firebase will throw errors if this is not present.
     public Job() {
     }
 
-    public Job(String id, String title, String description, String location, Double latitude, Double longitude, JobCategory category, String employerEmail, JobStatus status) {
+    public Job(String id, String title, String description, String location, Double latitude, Double longitude, JobCategory category, String employerEmail, JobStatus status, Double wage, Integer positions) {
         this.id = id;
         this.title = title;
         this.description = description;
@@ -25,6 +27,8 @@ public class Job {
         this.category = category;
         this.employerEmail = employerEmail;
         this.status = status;
+        this.wage = wage;
+        this.positions = positions;
     }
 
     public String getId() {
@@ -97,5 +101,17 @@ public class Job {
 
     public void setStatus(JobStatus status) {
         this.status = status;
+    }
+    public Double getWage() {
+        return wage;
+    }
+    public void setWage(Double wage) {
+        this.wage = wage;
+    }
+    public Integer getPositions() {
+        return positions;
+    }
+    public void setPositions(Integer positions) {
+        this.positions = positions;
     }
 }

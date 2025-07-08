@@ -18,7 +18,8 @@ import android.widget.TextView;
 import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.Spinner;
-
+import android.location.Address;
+import android.location.Geocoder;
 
 
 
@@ -36,6 +37,8 @@ import com.example.group10.models.JobCategory;
 import com.example.group10.models.JobStatus;
 import com.example.group10.services.JobService;
 import com.example.group10.util.ResultCallback;
+import java.io.IOException;
+import java.util.List;
 
 public class CreateJobPostingActivity extends AppCompatActivity {
     CredentialValidator credentialValidator = new CredentialValidator();
@@ -57,6 +60,8 @@ public class CreateJobPostingActivity extends AppCompatActivity {
         loadCategorySpinner();
         userEmail = getIntent().getStringExtra("userEmail");
         jobService = new JobService(new JobCRUD());
+
+        setupPostJobButton();
     }
 
     public void setupLogoutButton() {
@@ -73,11 +78,17 @@ public class CreateJobPostingActivity extends AppCompatActivity {
 
     public void setupBackButton() {
         TextView backButton = findViewById(R.id.backButtonPostJob);
-        backButton.setOnClickListener(v -> {
-            Intent myIntent = new Intent(CreateJobPostingActivity.this, EmployerDashboardActivity.class);
-            CreateJobPostingActivity.this.startActivity(myIntent);
-            finish();
-        });
+        backButton.setOnClickListener (new View.OnClickListener(){
+            @Override
+
+            public void onClick(View v){
+                Intent myIntent = new Intent(CreateJobPostingActivity.this, EmployerDashboardActivity.class);
+                CreateJobPostingActivity.this.startActivity(myIntent);
+                finish();
+            }
+
+        }
+        );
     }
     public void loadCategorySpinner(){
         Spinner categorySpinner = (Spinner) findViewById(R.id.jobCategorySpinner);
@@ -200,36 +211,99 @@ public class CreateJobPostingActivity extends AppCompatActivity {
         TextView statusLabel = findViewById(R.id.statusLabel);
         statusLabel.setText(message.trim());
     }
+    private void locationToCoordinates(String location, ResultCallback<Double[]> callback) {
+        if (location == null || location.isEmpty()) {
+            callback.onFailure("Location is empty");
+            return;
+        }
+        Geocoder geocoder = new Geocoder(this);
+        List<Address> addressList;
+        try {
+            addressList = geocoder.getFromLocationName(location, 1);
+            if (!addressList.isEmpty()) {
+                Address address = addressList.get(0);
+                Double[] coordinate = new Double[2];
+                coordinate[0] = address.getLatitude();
+                coordinate[1] = address.getLongitude();
+                callback.onSuccess(coordinate);
+            }
+            else {
+                callback.onFailure("Location is not found");
+            }
+        }
+        catch (IOException e) {
+         e.printStackTrace();
+         callback.onFailure("Error converting location");
+        }
+    }
     public void setupPostJobButton() {
         Button postJobButton = findViewById(R.id.postJobButton);
         postJobButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                String errorMessage = validateFields();
-                setStatusMessage(errorMessage);
-                if (!errorMessage.isEmpty()) {
-                    return;
-                }
+        @Override
+        public void onClick(View v) {
+            String errorMessage = validateFields();
+            setStatusMessage(errorMessage);
+            if (!errorMessage.isEmpty()) {
+                return;
+            }
+
+            String location = getJobLocation();
+            Double wage = Double.parseDouble(getJobWage());
+            Integer positions = Integer.parseInt(getJobOpenings());
+                locationToCoordinates(location, new ResultCallback<Double[]>() {
+                    @Override
+                public void onSuccess(Double[] coordinate) {
                 Job job = new Job(
-                        null,
-                        getJobTitle(),
-                        getJobDescription(),
-                        getJobLocation(),
-                        null,
-                        null,
-                        JobCategory.valueOf(getCategorySpinner().toUpperCase()),userEmail,
-                        JobStatus.OPEN);
+                                null,
+                                getJobTitle(),
+                                getJobDescription(),
+                                location,
+                                coordinate[0],
+                                coordinate[1],
+                                JobCategory.valueOf(getCategorySpinner().toUpperCase()),
+                                userEmail,
+                                JobStatus.OPEN,
+                                wage,
+                                positions);
                 jobService.createJob(job, new ResultCallback<Job>(){
-                    @Override
-                    public void onSuccess(Job result) {
-                        setStatusMessage(JOB_POSTING_SUCCESS);
-                    }
-                    @Override
-                    public void onFailure(String errorMessage) {
-                        setStatusMessage(errorMessage);
-                    }
+                @Override
+                public void onSuccess(Job result) {
+                    setStatusMessage(JOB_POSTING_SUCCESS);
+                }
+                @Override
+                public void onFailure(String errorMessage) {
+                    setStatusMessage(errorMessage);
+                }
                 });
+            }
+                @Override
+                public void onFailure(String errorMessage) {
+                        Job job = new Job(
+                                null,
+                                getJobTitle(),
+                                getJobDescription(),
+                                location,
+                                null,
+                                null,
+                                JobCategory.valueOf(getCategorySpinner().toUpperCase()),
+                                userEmail,
+                                JobStatus.OPEN,
+                                wage,
+                                positions);
+                jobService.createJob(job, new ResultCallback<Job>(){
+                @Override
+                public void onSuccess(Job result) {
+                    setStatusMessage(JOB_POSTING_SUCCESS);
+                }
+                @Override
+                public void onFailure(String errorMessage) {
+                    setStatusMessage(errorMessage);
+                }
+                });
+                }
+            }   );
             }
         });
     }
+
 }
