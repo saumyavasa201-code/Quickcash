@@ -22,6 +22,7 @@ import android.widget.Toast;
 
 import com.example.group10.crud.ApplicationCRUD;
 import com.example.group10.models.Application;
+import com.example.group10.services.ApplicationService;
 import com.example.group10.util.ResultCallback;
 
 import java.util.ArrayList;
@@ -35,7 +36,7 @@ public class SelectApplicationActivity extends AppCompatActivity {
     private Spinner applicationSpinner;
     private ArrayAdapter<String> applicationAdapter;
     private List<Application> applicationList = new ArrayList<>();
-    private ApplicationCRUD applicationCRUD;
+    private ApplicationService applicationService;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -50,12 +51,12 @@ public class SelectApplicationActivity extends AppCompatActivity {
 
         userEmail = getIntent().getStringExtra("userEmail");
         selectedJobId = getIntent().getStringExtra("selectedJobId");
-
         reviewApplicationButton = findViewById(R.id.reviewApplicationDetailsButton);
         applicationSpinner = findViewById(R.id.applicationSpinner);
-        applicationCRUD = new ApplicationCRUD();
-        loadApplicationsForJob(selectedJobId);
 
+        applicationService = new ApplicationService(new ApplicationCRUD());
+
+        loadApplicationsForJob(selectedJobId);
         setupNextPageButton();
         setupLogoutButton();
         setupBackButton();
@@ -89,7 +90,7 @@ public class SelectApplicationActivity extends AppCompatActivity {
     }
 
     private void loadApplicationsForJob(String jobId) {
-        applicationCRUD.getApplicationsByJobId(jobId, new ResultCallback<>() {
+        applicationService.getApplicationsByJobId(jobId, new ResultCallback<>() {
             @Override
             public void onSuccess(List<Application> applications) {
                 applicationList = applications;
