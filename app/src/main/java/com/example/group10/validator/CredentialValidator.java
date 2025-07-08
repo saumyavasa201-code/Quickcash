@@ -1,5 +1,6 @@
 package com.example.group10.validator;
 
+import com.example.group10.models.JobCategory;
 import com.example.group10.models.Role;
 
 public class CredentialValidator {
@@ -94,5 +95,60 @@ public class CredentialValidator {
      */
     public static boolean credentialsMatch(String firstCredential, String secondCredential){
         return firstCredential.trim().equals(secondCredential.trim());
+    }
+
+    /**
+     * Checks if a job title string is valid and it's not empty,
+     * @param jobTitle job title
+     * @return True if the job title is valid, false if not
+     */
+    public boolean isValidJobTitle(String jobTitle) {
+        return false;
+    }
+
+    /**
+     * Checks if a job description string is valid. A job description is valid if it's not empty,
+     * @param jobDescription The job description to validate
+     * @return True if the job description is valid, false if not
+     */
+    public boolean isValidJobDescription(String jobDescription) {
+        return false;
+    }
+
+    /**
+     * Checks if a location string is valid. A location is valid if it's not empty,
+     * @param location The location to validate
+     * @return True if the location is valid, false if not
+     */
+    public boolean isValidLocation(String location) {
+        return false;
+    }
+
+    /**
+     * Checks if a job category is valid. A job category is valid if it's not null
+     * @param jobCategory The job category to validate
+     * @return True if the job category is valid, false if not
+     */
+    public boolean isValidJobCategory(JobCategory jobCategory) {
+        return false;
+    }
+
+    /**
+     * Checks if a wage string is valid. A wage is valid if it's not empty,
+     * can be a double, and not negative.
+     * @param wage The wage to validate
+     * @return True if the wage is valid, false if not
+     */
+    public boolean isValidWage(String wage) {
+        return false;
+    }
+
+    /**
+     * Checks if a positions string is valid. A positions value is valid if it's not empty,
+     * @param positions The number of positions to validate
+     * @return True if the positions value is valid, false if not
+     */
+    public boolean isValidPositions(String positions) {
+        return false;
     }
 }
