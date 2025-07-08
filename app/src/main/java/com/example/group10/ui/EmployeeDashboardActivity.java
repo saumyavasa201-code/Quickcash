@@ -35,6 +35,11 @@ import java.sql.Array;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import com.example.group10.services.JobService;
+import com.example.group10.crud.JobCRUD;
+import com.example.group10.util.ResultCallback;
+import java.util.ArrayList;
+import java.util.List;
 
 public class EmployeeDashboardActivity extends AppCompatActivity {
 
@@ -48,6 +53,8 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
 
     public IJobService jobService = new JobService(new JobCRUD());
 
+    private String userEmail;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -60,9 +67,15 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
             return insets;
         });
 
+        if (savedInstanceState != null) {
+            userEmail = savedInstanceState.getString("userEmail");
+        } else {
+            userEmail = getIntent().getStringExtra("userEmail");
+        }
+
         //Prevent from crashing
         jobPostings = new Job[]{};
-        jobPostingsAdapter = new JobPostingsAdapter(jobPostings);
+        jobPostingsAdapter = new JobPostingsAdapter(jobPostings,userEmail);
     }
 
     //So we have time to inject mock services for testing
@@ -73,6 +86,7 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
         statusLabel = findViewById(R.id.no_jobs_found_label);
 
         getJobPostings();
+
         setupLogoutButton();
         setupSearchButton();
         setupDistanceSeekBar();

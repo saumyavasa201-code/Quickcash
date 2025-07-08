@@ -1,5 +1,9 @@
 package com.example.group10.ui;
 
+import static com.example.group10.config.AppConstants.ALREADY_APPLIED;
+
+import static com.example.group10.config.AppConstants.ALREADY_APPLIED;
+
 import android.content.Intent;
 import android.location.Address;
 import android.location.Geocoder;
@@ -9,23 +13,26 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.ImageButton;
 import android.widget.TextView;
+import android.widget.Toast;
+import android.widget.Toast;
+
+
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 import com.example.group10.R;
+import com.example.group10.crud.ApplicationCRUD;
 import com.example.group10.crud.JobCRUD;
 import com.example.group10.models.Job;
 import com.example.group10.models.JobStatus;
 import com.example.group10.services.JobService;
 import com.example.group10.util.ResultCallback;
 import com.google.android.gms.maps.model.LatLng;
-import java.io.IOException;
-import java.util.List;
-import java.util.Locale;
 
 public class JobDetailActivity extends AppCompatActivity {
     private JobService jobService;
     private Job job;
     private String jobId;
+    private String userEmail;
     private LatLng jobLatLng;
 
     @Override
@@ -62,6 +69,8 @@ public class JobDetailActivity extends AppCompatActivity {
             showJobNotFound();
             return;
         }
+
+        userEmail = getIntent().getStringExtra("userEmail");
 
         loadJobDetails(jobId);
     }
@@ -102,9 +111,9 @@ public class JobDetailActivity extends AppCompatActivity {
         descView.setText(job.getDescription());
         categoryView.setText(job.getCategory() != null ? job.getCategory().toString() : "N/A");
 
-        // Show human-readable address if possible
-        if (job.getLocation() != null) {
-            jobLatLng = new LatLng(job.getLatitude(), job.getLongitude());
+        // Show address if available, otherwise show lat/lng if available
+        if (job.getLocation() != null && !job.getLocation().isEmpty()) {
+            jobLatLng = job.getLatLng();
             String address = getAddressFromLatLng(jobLatLng);
             locationView.setText(address != null ? address : jobLatLng.toString());
         } else {
@@ -121,11 +130,27 @@ public class JobDetailActivity extends AppCompatActivity {
             applyButton.setEnabled(true);
         }
 
-        applyButton.setOnClickListener(v -> {
-            if (job.getStatus() == JobStatus.OPEN) {
-                Intent intent = new Intent(JobDetailActivity.this, JobApplicationActivity.class);
-                intent.putExtra("JOB_ID", jobId);
-                startActivity(intent);
+        applyButton.setOnClickListener(v -> handleApplyButtonClick(applyButton));
+    }
+
+    private void handleApplyButtonClick(Button applyButton) {
+        new ApplicationCRUD().hasUserApplied(jobId, userEmail, new ResultCallback<>() {
+            @Override
+            public void onSuccess(Boolean hasApplied) {
+                if (hasApplied) {
+                    Toast.makeText(JobDetailActivity.this, ALREADY_APPLIED, Toast.LENGTH_LONG).show();
+                    applyButton.setEnabled(false);
+                } else {
+                    Intent intent = new Intent(JobDetailActivity.this, JobApplicationActivity.class);
+                    intent.putExtra("JOB_ID", jobId);
+                    intent.putExtra("userEmail", userEmail);
+                    startActivity(intent);
+                }
+            }
+
+            @Override
+            public void onFailure(String errorMessage) {
+                Toast.makeText(JobDetailActivity.this, "Error: " + errorMessage, Toast.LENGTH_LONG).show();
             }
         });
     }

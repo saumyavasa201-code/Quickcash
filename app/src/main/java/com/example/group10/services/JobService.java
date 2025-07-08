@@ -21,7 +21,6 @@ public class JobService implements IJobService {
      * @param jobId The job's unique identifier
      * @param callback Callback for result
      */
-    @Override
     public void getJob(String jobId, ResultCallback<Job> callback) {
         jobCRUD.getJob(jobId, callback);
     }
@@ -51,6 +50,14 @@ public class JobService implements IJobService {
      */
     public void deleteJob(String jobId, ResultCallback<Job> callback) {
         jobCRUD.deleteJob(jobId, callback);
+    }
+
+    /**
+     * Get all jobs from the database.
+     * @param callback Callback for result
+     */
+    public void getAllJobs(ResultCallback<List<Job>> callback) {
+        jobCRUD.getAllJobs(callback);
     }
 
     /**
@@ -86,5 +93,15 @@ public class JobService implements IJobService {
     @Override
     public void getJobs(ResultCallback<Job[]> callback) {
         jobCRUD.getJobs(callback);
+    }
+}
+
+    /**
+     * Get open jobs posted by the currently logged in employer.
+     * @param employerEmail The email of the currently logged in employer.
+     * @param callback Callback for result.
+     */
+    public void getOpenJobsByEmployer(String employerEmail, ResultCallback<List<Job>> callback) {
+        jobCRUD.getOpenJobsByEmployer(employerEmail, callback);
     }
 }

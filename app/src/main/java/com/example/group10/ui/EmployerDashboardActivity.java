@@ -16,6 +16,8 @@ import com.example.group10.R;
 
 public class EmployerDashboardActivity extends AppCompatActivity {
 
+    private String userEmail;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -26,6 +28,8 @@ public class EmployerDashboardActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+
+        userEmail = getIntent().getStringExtra("userEmail");
 
         setupNextPageButton();
         setupLogoutButton();
@@ -64,6 +68,7 @@ public class EmployerDashboardActivity extends AppCompatActivity {
 
     protected void moveToNextPage(Class<?> page) {
         Intent intent = new Intent(EmployerDashboardActivity.this, page);
+        intent.putExtra("userEmail", userEmail);
         startActivity(intent);
         finish();
     }
