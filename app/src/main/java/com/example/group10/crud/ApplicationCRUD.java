@@ -8,12 +8,16 @@ import android.util.Log;
 import androidx.annotation.NonNull;
 
 import com.example.group10.models.Application;
+import com.example.group10.models.ApplicationStatus;
 import com.example.group10.util.ResultCallback;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class ApplicationCRUD implements IApplicationCRUD {
 
@@ -130,6 +134,33 @@ public class ApplicationCRUD implements IApplicationCRUD {
                             }
                         }
                         callback.onSuccess(false);
+                    }
+
+                    @Override
+                    public void onCancelled(@NonNull DatabaseError error) {
+                        callback.onFailure(error.getMessage());
+                    }
+                });
+    }
+
+    public void getApplicationsByJobId(String jobId, ResultCallback<List<Application>> callback) {
+        databaseReference.orderByChild("jobId").equalTo(jobId)
+                .addListenerForSingleValueEvent(new ValueEventListener() {
+                    @Override
+                    public void onDataChange(@NonNull DataSnapshot snapshot) {
+                        List<Application> applications = new ArrayList<>();
+
+                        for (DataSnapshot snap : snapshot.getChildren()) {
+                            Application app = snap.getValue(Application.class);
+                            if (app != null &&
+                                    jobId.equals(app.getJobId()) &&
+                                    app.getStatus() == ApplicationStatus.APPLIED) {
+
+                                applications.add(app);
+                            }
+                        }
+
+                        callback.onSuccess(applications);
                     }
 
                     @Override

@@ -17,6 +17,9 @@ import com.example.group10.R;
 
 public class ApplicationDetailsActivity extends AppCompatActivity {
 
+    private String userEmail;
+    public String selectedJobId;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -27,6 +30,9 @@ public class ApplicationDetailsActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+
+        userEmail = getIntent().getStringExtra("userEmail");
+        selectedJobId = getIntent().getStringExtra("selectedJobId");
 
         setupNextPageButton();
         setupLogoutButton();
@@ -49,6 +55,8 @@ public class ApplicationDetailsActivity extends AppCompatActivity {
         TextView backButton = findViewById(R.id.backButtonApplicationDetails);
         backButton.setOnClickListener(v -> {
             Intent myIntent = new Intent(ApplicationDetailsActivity.this, SelectApplicationActivity.class);
+            myIntent.putExtra("userEmail", userEmail);
+            myIntent.putExtra("selectedJobId", selectedJobId);
             ApplicationDetailsActivity.this.startActivity(myIntent);
             finish();
         });
@@ -78,6 +86,7 @@ public class ApplicationDetailsActivity extends AppCompatActivity {
     protected void moveToNextPage(String toastText) {
         Toast.makeText(this, toastText, Toast.LENGTH_LONG).show();
         Intent intent = new Intent(ApplicationDetailsActivity.this, ReviewApplicationsActivity.class);
+        intent.putExtra("userEmail", userEmail);
         startActivity(intent);
         finish();
     }

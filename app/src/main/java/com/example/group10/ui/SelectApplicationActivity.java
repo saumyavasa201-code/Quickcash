@@ -1,5 +1,8 @@
 package com.example.group10.ui;
 
+import static com.example.group10.config.AppConstants.NO_APPLICATION_POSTED;
+import static com.example.group10.config.AppConstants.NO_APPLICATION_SELECTED;
+
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
@@ -13,11 +16,26 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.example.group10.R;
+import android.widget.Spinner;
+import android.widget.ArrayAdapter;
+import android.widget.Toast;
+
+import com.example.group10.crud.ApplicationCRUD;
+import com.example.group10.models.Application;
+import com.example.group10.util.ResultCallback;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class SelectApplicationActivity extends AppCompatActivity {
 
     private String userEmail;
     private String selectedJobId;
+    private Button reviewApplicationButton;
+    private Spinner applicationSpinner;
+    private ArrayAdapter<String> applicationAdapter;
+    private List<Application> applicationList = new ArrayList<>();
+    private ApplicationCRUD applicationCRUD;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -33,8 +51,10 @@ public class SelectApplicationActivity extends AppCompatActivity {
         userEmail = getIntent().getStringExtra("userEmail");
         selectedJobId = getIntent().getStringExtra("selectedJobId");
 
-        TextView statusLabel = findViewById(R.id.statusLabelSelectApplication);
-        statusLabel.setText(selectedJobId.trim());
+        reviewApplicationButton = findViewById(R.id.reviewApplicationDetailsButton);
+        applicationSpinner = findViewById(R.id.applicationSpinner);
+        applicationCRUD = new ApplicationCRUD();
+        loadApplicationsForJob(selectedJobId);
 
         setupNextPageButton();
         setupLogoutButton();
@@ -63,18 +83,67 @@ public class SelectApplicationActivity extends AppCompatActivity {
         });
     }
 
-    public void setupNextPageButton() {
-        Button viewApplicationsButton = findViewById(R.id.reviewApplicationDetailsButton);
-        viewApplicationsButton.setOnClickListener(new View.OnClickListener() {
+    protected void setStatusMessage(String message) {
+        TextView statusLabel = findViewById(R.id.statusLabelSelectApplication);
+        statusLabel.setText(message.trim());
+    }
+
+    private void loadApplicationsForJob(String jobId) {
+        applicationCRUD.getApplicationsByJobId(jobId, new ResultCallback<>() {
             @Override
-            public void onClick(View v) {
-                moveToNextPage();
+            public void onSuccess(List<Application> applications) {
+                applicationList = applications;
+
+                if (applications.isEmpty()) {
+                    applicationSpinner.setEnabled(false);
+                    reviewApplicationButton.setEnabled(false);
+                    setStatusMessage(NO_APPLICATION_POSTED);
+                    return;
+                }
+
+                List<String> displayItems = new ArrayList<>();
+                displayItems.add("Select an application...");
+                for (Application app : applications) {
+                    displayItems.add(app.getSubjectLine() + " (" + app.getApplicantEmail() + ")");
+                }
+
+                applicationAdapter = new ArrayAdapter<>(SelectApplicationActivity.this,
+                        android.R.layout.simple_spinner_item, displayItems);
+                applicationAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+                applicationSpinner.setAdapter(applicationAdapter);
+                applicationSpinner.setEnabled(true);
+            }
+
+            @Override
+            public void onFailure(String errorMessage) {
+                Toast.makeText(SelectApplicationActivity.this,
+                        "Failed to load applications", Toast.LENGTH_LONG).show();
             }
         });
     }
 
-    protected void moveToNextPage() {
+    public void setupNextPageButton() {
+        Button viewApplicationsButton = findViewById(R.id.reviewApplicationDetailsButton);
+        viewApplicationsButton.setOnClickListener(v -> {
+            int selectedIndex = applicationSpinner.getSelectedItemPosition();
+
+            if (selectedIndex == 0 || applicationList.isEmpty()) {
+                setStatusMessage(NO_APPLICATION_SELECTED);
+                return;
+            }
+
+            Application selectedApp = applicationList.get(selectedIndex - 1);
+            moveToNextPage(selectedApp);
+        });
+    }
+
+    protected void moveToNextPage(Application application) {
         Intent intent = new Intent(SelectApplicationActivity.this, ApplicationDetailsActivity.class);
+        intent.putExtra("userEmail", userEmail);
+        intent.putExtra("selectedJobId", selectedJobId);
+        intent.putExtra("applicationId", application.getApplicationId());
+        intent.putExtra("subjectLine", application.getSubjectLine());
+        intent.putExtra("coverLetter", application.getMessage());
         startActivity(intent);
         finish();
     }
