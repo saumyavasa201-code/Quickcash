@@ -278,28 +278,7 @@ public class CreateJobPostingActivity extends AppCompatActivity {
             }
                 @Override
                 public void onFailure(String errorMessage) {
-                        Job job = new Job(
-                                null,
-                                getJobTitle(),
-                                getJobDescription(),
-                                location,
-                                null,
-                                null,
-                                JobCategory.valueOf(getCategorySpinner().toUpperCase()),
-                                userEmail,
-                                JobStatus.OPEN,
-                                wage,
-                                positions);
-                jobService.createJob(job, new ResultCallback<Job>(){
-                @Override
-                public void onSuccess(Job result) {
-                    setStatusMessage(JOB_POSTING_SUCCESS);
-                }
-                @Override
-                public void onFailure(String errorMessage) {
-                    setStatusMessage(errorMessage);
-                }
-                });
+                        setStatusMessage("Invalid location. Please enter valid location");
                 }
             }   );
             }
