@@ -5,10 +5,6 @@ import static com.example.group10.config.AppConstants.JOB_TITLE_EMPTY;
 import static com.example.group10.config.AppConstants.JOB_DESCRIPTION_EMPTY;
 import static com.example.group10.config.AppConstants.JOB_LOCATION_EMPTY;
 import static com.example.group10.config.AppConstants.JOB_CATEGORY_NOT_SELECTED;
-import static com.example.group10.config.AppConstants.JOB_WAGE_EMPTY;
-import static com.example.group10.config.AppConstants.JOB_WAGE_INVALID;
-import static com.example.group10.config.AppConstants.JOB_POSITIONS_EMPTY;
-import static com.example.group10.config.AppConstants.JOB_POSITIONS_INVALID;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -92,18 +88,19 @@ public class CreateJobPostingActivity extends AppCompatActivity {
     }
     public void loadCategorySpinner(){
         Spinner categorySpinner = (Spinner) findViewById(R.id.jobCategorySpinner);
-        String[] categories = new String[11];
-        categories[0] = "Technology";
-        categories[1] = "Finance";
-        categories[2] = "Marketing";
-        categories[3] = "Business";
-        categories[4] = "Healthcare";
-        categories[5] = "Education";
-        categories[6] = "Engineering";
-        categories[7] = "Legal";
-        categories[8] = "Construction";
-        categories[9] = "Retail";
-        categories[10] = "Transportation";
+        String[] categories = new String[12];
+        categories[0] = "";
+        categories[1] = "Technology";
+        categories[2] = "Finance";
+        categories[3] = "Marketing";
+        categories[4] = "Business";
+        categories[5] = "Healthcare";
+        categories[6] = "Education";
+        categories[7] = "Engineering";
+        categories[8] = "Legal";
+        categories[9] = "Construction";
+        categories[10] = "Retail";
+        categories[11] = "Transportation";
         ArrayAdapter<String> categoryAdapter = new ArrayAdapter<String>(this, android.R.layout.simple_spinner_item, categories);
         categoryAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         categorySpinner.setAdapter(categoryAdapter);
@@ -122,16 +119,6 @@ public class CreateJobPostingActivity extends AppCompatActivity {
     protected String getJobLocation() {
         EditText jobLocation = findViewById(R.id.enterLocationEditText);
         return jobLocation.getText().toString().trim();
-    }
-
-    protected String getJobWage() {
-        EditText jobWage = findViewById(R.id.enterWageEditText);
-        return jobWage.getText().toString().trim();
-    }
-
-    protected String getJobOpenings() {
-        EditText jobOpenings = findViewById(R.id.enterNumberOfOpeningEditText);
-        return jobOpenings.getText().toString().trim();
     }
 
     protected String getCategorySpinner() {
@@ -167,26 +154,6 @@ public class CreateJobPostingActivity extends AppCompatActivity {
         return "";
     }
 
-    private String validateWage(String wage){
-        if(wage.isEmpty()){
-            return JOB_WAGE_EMPTY;
-        }
-        else if(!credentialValidator.isValidWage(wage)){
-            return JOB_WAGE_INVALID;
-        }
-        return "";
-    }
-
-    private String validatePositions(String positions){
-        if(positions.isEmpty()){
-            return JOB_POSITIONS_EMPTY;
-        }
-        else if(!credentialValidator.isValidPositions(positions)){
-            return JOB_POSITIONS_INVALID;
-        }
-        return "";
-    }
-
     private String validateCategory(String category){
         if(category==null||category.trim().isEmpty()){
             return JOB_CATEGORY_NOT_SELECTED;
@@ -200,10 +167,6 @@ public class CreateJobPostingActivity extends AppCompatActivity {
         error = validateJobDescription(getJobDescription());
         if (!error.isEmpty()) return error;
         error = validateLocation(getJobLocation());
-        if (!error.isEmpty()) return error;
-        error = validateWage(getJobWage());
-        if (!error.isEmpty()) return error;
-        error = validatePositions(getJobOpenings());
         if (!error.isEmpty()) return error;
         return validateCategory(getCategorySpinner());
     }
@@ -248,11 +211,17 @@ public class CreateJobPostingActivity extends AppCompatActivity {
             }
 
             String location = getJobLocation();
-            Double wage = Double.parseDouble(getJobWage());
-            Integer positions = Integer.parseInt(getJobOpenings());
                 locationToCoordinates(location, new ResultCallback<Double[]>() {
                     @Override
                 public void onSuccess(Double[] coordinate) {
+
+                        String selectedCategory = getCategorySpinner();
+                        if(selectedCategory==null||selectedCategory.trim().isEmpty()){
+                            setStatusMessage(JOB_CATEGORY_NOT_SELECTED);
+                            return;
+                        }
+
+                JobCategory jobCategory = JobCategory.valueOf(getCategorySpinner());
                 Job job = new Job(
                                 null,
                                 getJobTitle(),
@@ -260,11 +229,10 @@ public class CreateJobPostingActivity extends AppCompatActivity {
                                 location,
                                 coordinate[0],
                                 coordinate[1],
-                                JobCategory.valueOf(getCategorySpinner().toUpperCase()),
+                                jobCategory,
                                 userEmail,
-                                JobStatus.OPEN,
-                                wage,
-                                positions);
+                                JobStatus.OPEN
+                                );
                 jobService.createJob(job, new ResultCallback<Job>(){
                 @Override
                 public void onSuccess(Job result) {

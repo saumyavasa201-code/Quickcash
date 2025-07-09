@@ -134,43 +134,5 @@ public class CredentialValidator {
         return jobCategory != null;
     }
 
-    /**
-     * Checks if a wage string is valid. A wage is valid if it's not empty,
-     * can be a double, and not negative.
-     * @param wage The wage to validate
-     * @return True if the wage is valid, false if not
-     */
-    public boolean isValidWage(String wage) {
-        if(wage == null || wage.trim().isEmpty()){
-            return false;
-        }
-        try
-        {
-            double wageNum = Double.parseDouble(wage.trim());
-            return wageNum >= 0;
-        }
-        catch (NumberFormatException e){
-            return false;
-        }
-    }
-
-    /**
-     * Checks if a positions string is valid. A positions value is valid if it's not empty,
-     * @param positions The number of positions to validate
-     * @return True if the positions value is valid, false if not
-     */
-    public boolean isValidPositions(String positions) {
-        if(positions == null || positions.trim().isEmpty()){
-            return false;
-        }
-        try{
-            int positionsVal = Integer.parseInt(positions.trim());
-            return positionsVal > 0;
-        }
-        catch (NumberFormatException e){
-            return false;
-        }
-
 
     }
-}

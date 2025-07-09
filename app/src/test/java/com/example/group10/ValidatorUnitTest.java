@@ -147,24 +147,4 @@ public class ValidatorUnitTest {
     public void checkIfJobCategoryIsValid() {
         assertTrue(validator.isValidJobCategory(JobCategory.Technology));
     }
-
-    @Test
-    public void checkIfWageIsValid() {
-        assertTrue(validator.isValidWage("20.00"));
-    }
-
-    @Test
-    public void checkIfWageIsNotValid() {
-        assertFalse(validator.isValidWage("invalid wage"));
-    }
-
-    @Test
-    public void checkIfPositionsIsValid() {
-        assertTrue(validator.isValidPositions("3"));
-    }
-
-    @Test
-    public void checkIfPositionsIsNotValid() {
-        assertFalse(validator.isValidPositions("invalid position"));
-    }
 }

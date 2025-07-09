@@ -12,12 +12,8 @@ import static androidx.test.espresso.matcher.ViewMatchers.isDisplayed;
 import static com.example.group10.config.AppConstants.JOB_CATEGORY_NOT_SELECTED;
 import static com.example.group10.config.AppConstants.JOB_DESCRIPTION_EMPTY;
 import static com.example.group10.config.AppConstants.JOB_LOCATION_EMPTY;
-import static com.example.group10.config.AppConstants.JOB_POSITIONS_EMPTY;
-import static com.example.group10.config.AppConstants.JOB_POSITIONS_INVALID;
 import static com.example.group10.config.AppConstants.JOB_POSTING_SUCCESS;
 import static com.example.group10.config.AppConstants.JOB_TITLE_EMPTY;
-import static com.example.group10.config.AppConstants.JOB_WAGE_EMPTY;
-import static com.example.group10.config.AppConstants.JOB_WAGE_INVALID;
 import static org.hamcrest.CoreMatchers.allOf;
 import static org.hamcrest.CoreMatchers.instanceOf;
 import static org.hamcrest.CoreMatchers.is;
@@ -49,11 +45,9 @@ public class JobPostingEspressoTest {
 
     @Test
     public void checkIfJobTitleIsEmpty() {
-        onView(withId(R.id.enterJobTitleEditText)).perform(typeText(""));
-        onView(withId(R.id.jobDescriptionEditText)).perform(typeText("This is a job description"));
-        onView(withId(R.id.enterLocationEditText)).perform(typeText("Halifax, NS"));
-        onView(withId(R.id.enterWageEditText)).perform(typeText("20.00"));
-        onView(withId(R.id.enterNumberOfOpeningEditText)).perform(typeText("1"), closeSoftKeyboard());
+        onView(withId(R.id.enterJobTitleEditText)).perform(typeText(""),closeSoftKeyboard());
+        onView(withId(R.id.jobDescriptionEditText)).perform(typeText("This is a job description"),closeSoftKeyboard());
+        onView(withId(R.id.enterLocationEditText)).perform(typeText("Halifax, NS"),closeSoftKeyboard());
         onView(withId(R.id.jobCategorySpinner)).perform(click());
         onData(allOf(is(instanceOf(String.class)), is("Technology"))).perform(click());
         onView(withId(R.id.postJobButton)).perform(click());
@@ -62,11 +56,9 @@ public class JobPostingEspressoTest {
 
     @Test
     public void checkIfJobDescriptionIsEmpty() {
-        onView(withId(R.id.enterJobTitleEditText)).perform(typeText("Software Developer"));
-        onView(withId(R.id.jobDescriptionEditText)).perform(typeText(""));
-        onView(withId(R.id.enterLocationEditText)).perform(typeText("Halifax, NS"));
-        onView(withId(R.id.enterWageEditText)).perform(typeText("20.00"));
-        onView(withId(R.id.enterNumberOfOpeningEditText)).perform(typeText("1"), closeSoftKeyboard());
+        onView(withId(R.id.enterJobTitleEditText)).perform(typeText("Software Developer"),closeSoftKeyboard());
+        onView(withId(R.id.jobDescriptionEditText)).perform(typeText(""),closeSoftKeyboard());
+        onView(withId(R.id.enterLocationEditText)).perform(typeText("Halifax, NS"),closeSoftKeyboard());
         onView(withId(R.id.jobCategorySpinner)).perform(click());
         onData(allOf(is(instanceOf(String.class)), is("Technology"))).perform(click());
         onView(withId(R.id.postJobButton)).perform(click());
@@ -75,11 +67,9 @@ public class JobPostingEspressoTest {
 
     @Test
     public void checkIfLocationIsEmpty() {
-        onView(withId(R.id.enterJobTitleEditText)).perform(typeText("Software Developer"));
-        onView(withId(R.id.jobDescriptionEditText)).perform(typeText("This is a job description"));
+        onView(withId(R.id.enterJobTitleEditText)).perform(typeText("Software Developer"),closeSoftKeyboard());
+        onView(withId(R.id.jobDescriptionEditText)).perform(typeText("This is a job description"),closeSoftKeyboard());
         onView(withId(R.id.enterLocationEditText)).perform(typeText(""));
-        onView(withId(R.id.enterWageEditText)).perform(typeText("20.00"));
-        onView(withId(R.id.enterNumberOfOpeningEditText)).perform(typeText("1"), closeSoftKeyboard());
         onView(withId(R.id.jobCategorySpinner)).perform(click());
         onData(allOf(is(instanceOf(String.class)), is("Technology"))).perform(click());
         onView(withId(R.id.postJobButton)).perform(click());
@@ -87,80 +77,22 @@ public class JobPostingEspressoTest {
     }
 
     @Test
-    public void checkIfWageIsEmpty() {
-        onView(withId(R.id.enterJobTitleEditText)).perform(typeText("Software Developer"));
-        onView(withId(R.id.jobDescriptionEditText)).perform(typeText("This is a job description"));
-        onView(withId(R.id.enterLocationEditText)).perform(typeText("Halifax, NS"));
-        onView(withId(R.id.enterWageEditText)).perform(typeText(""));
-        onView(withId(R.id.enterNumberOfOpeningEditText)).perform(typeText("1"), closeSoftKeyboard());
-        onView(withId(R.id.jobCategorySpinner)).perform(click());
-        onData(allOf(is(instanceOf(String.class)), is("Technology"))).perform(click());
-        onView(withId(R.id.postJobButton)).perform(click());
-        onView(withId(R.id.statusLabel)).check(matches(withText(JOB_WAGE_EMPTY)));
-    }
-
-    @Test
-    public void checkIfPositionsIsEmpty() {
-        onView(withId(R.id.enterJobTitleEditText)).perform(typeText("Software Developer"));
-        onView(withId(R.id.jobDescriptionEditText)).perform(typeText("This is a job description"));
-        onView(withId(R.id.enterLocationEditText)).perform(typeText("Halifax, NS"));
-        onView(withId(R.id.enterWageEditText)).perform(typeText("20.00"));
-        onView(withId(R.id.enterNumberOfOpeningEditText)).perform(typeText(""), closeSoftKeyboard());
-        onView(withId(R.id.jobCategorySpinner)).perform(click());
-        onData(allOf(is(instanceOf(String.class)), is("Technology"))).perform(click());
-        onView(withId(R.id.postJobButton)).perform(click());
-        onView(withId(R.id.statusLabel)).check(matches(withText(JOB_POSITIONS_EMPTY)));
-    }
-
-    @Test
     public void checkIfCategoryNotSelected() {
-        onView(withId(R.id.enterJobTitleEditText)).perform(typeText("Software Developer"));
-        onView(withId(R.id.jobDescriptionEditText)).perform(typeText("This is a job description"));
-        onView(withId(R.id.enterLocationEditText)).perform(typeText("Halifax, NS"));
-        onView(withId(R.id.enterWageEditText)).perform(typeText("20.00"));
-        onView(withId(R.id.enterNumberOfOpeningEditText)).perform(typeText("1"), closeSoftKeyboard());
+        onView(withId(R.id.enterJobTitleEditText)).perform(typeText("Software Developer"),closeSoftKeyboard());
+        onView(withId(R.id.jobDescriptionEditText)).perform(typeText("This is a job description"),closeSoftKeyboard());
+        onView(withId(R.id.enterLocationEditText)).perform(typeText("Halifax, NS"),closeSoftKeyboard());
         onView(withId(R.id.postJobButton)).perform(click());
         onView(withId(R.id.statusLabel)).check(matches(withText(JOB_CATEGORY_NOT_SELECTED)));
     }
 
     @Test
-    public void checkIfWageIsInvalid() {
-        onView(withId(R.id.enterJobTitleEditText)).perform(typeText("Software Developer"));
-        onView(withId(R.id.jobDescriptionEditText)).perform(typeText("This is a job description"));
-        onView(withId(R.id.enterLocationEditText)).perform(typeText("Halifax, NS"));
-        onView(withId(R.id.enterWageEditText)).perform(typeText("invalid wage"));
-        onView(withId(R.id.enterNumberOfOpeningEditText)).perform(typeText("1"), closeSoftKeyboard());
-        onView(withId(R.id.jobCategorySpinner)).perform(click());
-        onData(allOf(is(instanceOf(String.class)), is("Technology"))).perform(click());
-        onView(withId(R.id.postJobButton)).perform(click());
-        onView(withId(R.id.statusLabel)).check(matches(withText(JOB_WAGE_INVALID)));
-    }
-
-    @Test
-    public void checkIfPositionsIsInvalid() {
-        onView(withId(R.id.enterJobTitleEditText)).perform(typeText("Software Developer"));
-        onView(withId(R.id.jobDescriptionEditText)).perform(typeText("This is a job description"));
-        onView(withId(R.id.enterLocationEditText)).perform(typeText("Halifax, NS"));
-        onView(withId(R.id.enterWageEditText)).perform(typeText("20.00"));
-        onView(withId(R.id.enterNumberOfOpeningEditText)).perform(typeText("invalid position"), closeSoftKeyboard());
-        onView(withId(R.id.jobCategorySpinner)).perform(click());
-        onData(allOf(is(instanceOf(String.class)), is("Technology"))).perform(click());
-        onView(withId(R.id.postJobButton)).perform(click());
-        onView(withId(R.id.statusLabel)).check(matches(withText(JOB_POSITIONS_INVALID)));
-    }
-
-    @Test
     public void checkIfSuccessMessageShown() {
-        onView(withId(R.id.enterJobTitleEditText)).perform(typeText("Software Developer"));
-        onView(withId(R.id.jobDescriptionEditText)).perform(typeText("This is a job description"));
-        onView(withId(R.id.enterLocationEditText)).perform(typeText("Halifax, NS"));
-        onView(withId(R.id.enterWageEditText)).perform(typeText("25.00"));
-        onView(withId(R.id.enterNumberOfOpeningEditText)).perform(typeText("2"), closeSoftKeyboard());
+        onView(withId(R.id.enterJobTitleEditText)).perform(typeText("Software Developer"),closeSoftKeyboard());
+        onView(withId(R.id.jobDescriptionEditText)).perform(typeText("This is a job description"),closeSoftKeyboard());
+        onView(withId(R.id.enterLocationEditText)).perform(typeText("Halifax, NS"),closeSoftKeyboard());
         onView(withId(R.id.jobCategorySpinner)).perform(click());
         onData(allOf(is(instanceOf(String.class)), is("Technology"))).perform(click());
         onView(withId(R.id.postJobButton)).perform(click());
         onView(withId(R.id.statusLabel)).check(matches(withText(JOB_POSTING_SUCCESS)));
     }
-
-
 }
