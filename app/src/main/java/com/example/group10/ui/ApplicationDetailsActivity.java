@@ -14,8 +14,20 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.example.group10.R;
+import com.example.group10.crud.ApplicationCRUD;
+import com.example.group10.models.Application;
+import com.example.group10.models.ApplicationStatus;
+import com.example.group10.services.ApplicationService;
+import com.example.group10.util.ResultCallback;
 
 public class ApplicationDetailsActivity extends AppCompatActivity {
+
+    private String userEmail;
+    public String selectedJobId;
+    public String applicationId;
+    public String subjectLine;
+    public String coverLetter;
+    private ApplicationService applicationService;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -28,9 +40,18 @@ public class ApplicationDetailsActivity extends AppCompatActivity {
             return insets;
         });
 
-        setupNextPageButton();
+        userEmail = getIntent().getStringExtra("userEmail");
+        selectedJobId = getIntent().getStringExtra("selectedJobId");
+        applicationId = getIntent().getStringExtra("applicationId");
+        subjectLine = getIntent().getStringExtra("subjectLine");
+        coverLetter = getIntent().getStringExtra("coverLetter");
+
+        applicationService = new ApplicationService(new ApplicationCRUD());
+
+        setupStatusButtons();
         setupLogoutButton();
         setupBackButton();
+        showApplicationDetails();
     }
 
     public void setupLogoutButton() {
@@ -49,35 +70,71 @@ public class ApplicationDetailsActivity extends AppCompatActivity {
         TextView backButton = findViewById(R.id.backButtonApplicationDetails);
         backButton.setOnClickListener(v -> {
             Intent myIntent = new Intent(ApplicationDetailsActivity.this, SelectApplicationActivity.class);
+            myIntent.putExtra("userEmail", userEmail);
+            myIntent.putExtra("selectedJobId", selectedJobId);
             ApplicationDetailsActivity.this.startActivity(myIntent);
             finish();
         });
     }
 
-    public void setupNextPageButton() {
+    public void showApplicationDetails() {
+        TextView applicationTitleView = findViewById(R.id.userApplicationReviewText);
+        TextView subjectLineView = findViewById(R.id.subjectLineReviewText);
+        TextView coverLetterView = findViewById(R.id.coverLetterReviewText);
+
+        applicationTitleView.setText(applicationTitleGenerator(userEmail));
+        subjectLineView.setText(subjectLine);
+        coverLetterView.setText(coverLetter);
+    }
+
+    public String applicationTitleGenerator(String userEmail) {
+        return "Application sent by " + userEmail;
+    }
+
+    public void setupStatusButtons() {
         Button acceptApplicationButton = findViewById(R.id.acceptApplicationButton);
         Button declineApplicationButton = findViewById(R.id.declineApplicationButton);
 
-        acceptApplicationButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                String toastMessage = "Application accepted";
-                moveToNextPage(toastMessage);
-            }
+        acceptApplicationButton.setOnClickListener(v -> {
+            updateApplicationStatus(ApplicationStatus.ACCEPTED, "Application accepted");
         });
 
-        declineApplicationButton.setOnClickListener(new View.OnClickListener() {
+        declineApplicationButton.setOnClickListener(v -> {
+            updateApplicationStatus(ApplicationStatus.DECLINED, "Application declined");
+        });
+    }
+
+    private void updateApplicationStatus(ApplicationStatus status, String toastText) {
+        applicationService.getApplication(applicationId, new ResultCallback<>() {
             @Override
-            public void onClick(View v) {
-                String toastText = "Application declined";
-                moveToNextPage(toastText);
+            public void onSuccess(Application application) {
+                application.setStatus(status);
+                applicationService.updateApplication(application, new ResultCallback<>() {
+                    @Override
+                    public void onSuccess(Application updatedApp) {
+                        Toast.makeText(ApplicationDetailsActivity.this, toastText, Toast.LENGTH_LONG).show();
+                        moveToNextPage();
+                    }
+
+                    @Override
+                    public void onFailure(String errorMessage) {
+                        Toast.makeText(ApplicationDetailsActivity.this,
+                                "Failed to update status: " + errorMessage, Toast.LENGTH_LONG).show();
+                    }
+                });
+            }
+
+            @Override
+            public void onFailure(String errorMessage) {
+                Toast.makeText(ApplicationDetailsActivity.this,
+                        "Failed to load application: " + errorMessage, Toast.LENGTH_LONG).show();
             }
         });
     }
 
-    protected void moveToNextPage(String toastText) {
-        Toast.makeText(this, toastText, Toast.LENGTH_LONG).show();
+    protected void moveToNextPage() {
         Intent intent = new Intent(ApplicationDetailsActivity.this, ReviewApplicationsActivity.class);
+        intent.putExtra("userEmail", userEmail);
         startActivity(intent);
         finish();
     }

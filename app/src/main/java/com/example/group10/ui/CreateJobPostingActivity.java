@@ -14,6 +14,7 @@ import androidx.core.view.WindowInsetsCompat;
 import com.example.group10.R;
 
 public class CreateJobPostingActivity extends AppCompatActivity {
+    private String userEmail;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -25,6 +26,8 @@ public class CreateJobPostingActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+
+        userEmail = getIntent().getStringExtra("userEmail");
 
         setupLogoutButton();
         setupBackButton();
@@ -46,6 +49,7 @@ public class CreateJobPostingActivity extends AppCompatActivity {
         TextView backButton = findViewById(R.id.backButtonPostJob);
         backButton.setOnClickListener(v -> {
             Intent myIntent = new Intent(CreateJobPostingActivity.this, EmployerDashboardActivity.class);
+            myIntent.putExtra("userEmail", userEmail);
             CreateJobPostingActivity.this.startActivity(myIntent);
             finish();
         });
