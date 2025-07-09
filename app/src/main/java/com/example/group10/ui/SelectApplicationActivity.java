@@ -55,8 +55,9 @@ public class SelectApplicationActivity extends AppCompatActivity {
         applicationSpinner = findViewById(R.id.applicationSpinner);
 
         applicationService = new ApplicationService(new ApplicationCRUD());
-
-        loadApplicationsForJob(selectedJobId);
+        if(selectedJobId != null){
+            loadApplicationsForJob(selectedJobId);
+        }
         setupNextPageButton();
         setupLogoutButton();
         setupBackButton();

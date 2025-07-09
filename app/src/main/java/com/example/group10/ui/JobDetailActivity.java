@@ -69,7 +69,7 @@ public class JobDetailActivity extends AppCompatActivity {
 
         // Get jobId from intent
         jobId = getIntent().getStringExtra("JOB_ID");
-        if (jobId == null) {
+        if (jobId == null || jobId.isEmpty()) {
             showJobNotFound();
             return;
         }

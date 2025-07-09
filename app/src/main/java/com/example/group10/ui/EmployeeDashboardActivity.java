@@ -214,6 +214,7 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
             @Override
             public void onSuccess(Job[] result) {
                 jobPostings = result;
+                filterJobs();
                 if(jobPostings.length == 0){
                     statusLabel.setText(AppConstants.NO_JOB_RESULTS);
                 }else{

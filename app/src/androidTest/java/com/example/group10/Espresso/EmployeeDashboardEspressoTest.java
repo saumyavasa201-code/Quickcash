@@ -20,6 +20,8 @@ import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.Matchers.containsString;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.spy;
 
 import android.Manifest;
 
@@ -46,6 +48,7 @@ import com.example.group10.models.JobStatus;
 import com.example.group10.services.IJobService;
 import com.example.group10.ui.EmployeeDashboardActivity;
 import com.example.group10.util.ResultCallback;
+import com.google.android.gms.maps.model.LatLng;
 
 /**
  * Instrumented test, which will execute on an Android device.
@@ -72,11 +75,21 @@ public class EmployeeDashboardEspressoTest {
 
     @Before
     public void setup(){
-        sampleJobPostings = new Job[]{
-                new Job("1", "Software Engineer", "You get to engineer software. Such fun!", 44.6375399570769, -63.58739569999997, "6225 University Ave, Halifax", JobCategory.Technology, "cs@dal.ca", JobStatus.OPEN),
-                new Job("2", "Landscaping", "You get to scape land. Such fun!", 44.6375399570769, -63.58739569999997, "6225 University Ave, Halifax", JobCategory.Construction, "landscape4money@gmail.com", JobStatus.OPEN),
-                new Job("3", "Grocery Store Clerk", "You get to clerk the store. Such fun!", 44.6375399570769, -63.58739569999997, "6225 University Ave, Halifax", JobCategory.Retail, "walmart@gmail.com", JobStatus.OPEN),
+
+        Job job1 = new Job("1", "Software Engineer", "You get to engineer software. Such fun!", 44.6375399570769, -63.58739569999997, "6225 University Ave, Halifax", JobCategory.Technology, "cs@dal.ca", JobStatus.OPEN) {
+            @Override public float calculateDistanceInKm(LatLng from, LatLng to) { return 10f; }
+            @Override public void setDistanceFromUserKm(float distance) {}
         };
+        Job job2 = new Job("2", "Landscaping", "You get to scape land. Such fun!", 44.6375399570769, -63.58739569999997, "6225 University Ave, Halifax", JobCategory.Construction, "landscape4money@gmail.com", JobStatus.OPEN) {
+            @Override public float calculateDistanceInKm(LatLng from, LatLng to) { return 50f; }
+            @Override public void setDistanceFromUserKm(float distance) {}
+        };
+        Job job3 = new Job("3", "Grocery Store Clerk", "You get to clerk the store. Such fun!", 44.6375399570769, -63.58739569999997, "6225 University Ave, Halifax", JobCategory.Retail, "walmart@gmail.com", JobStatus.OPEN) {
+            @Override public float calculateDistanceInKm(LatLng from, LatLng to) { return 100f; }
+            @Override public void setDistanceFromUserKm(float distance) {}
+        };
+
+        sampleJobPostings = new Job[]{job1, job2, job3};
 
         doAnswer(invocation -> {
             ResultCallback<Job[]> callback = invocation.getArgument(0);
