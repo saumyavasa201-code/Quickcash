@@ -46,8 +46,7 @@ public class PasswordResetP1EspressoTest {
     @Before
     public void setup() {
         scenario = ActivityScenario.launch(PasswordResetP1Activity.class);
-        scenario.onActivity(activity -> {activity.userService = mockUserService;
-        });
+        scenario.onActivity(activity -> activity.setUserService(mockUserService));
     }
 
     /**

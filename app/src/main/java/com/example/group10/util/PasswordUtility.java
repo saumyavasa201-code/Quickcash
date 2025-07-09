@@ -5,7 +5,7 @@ import java.security.NoSuchAlgorithmException;
 
 public class PasswordUtility {
 
-
+    private PasswordUtility(){}
 
     public static String makeHash(String password) {
         try {

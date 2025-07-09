@@ -5,6 +5,7 @@ import static androidx.test.espresso.assertion.ViewAssertions.matches;
 import static androidx.test.espresso.matcher.ViewMatchers.withId;
 import static androidx.test.espresso.matcher.ViewMatchers.withText;
 
+import static com.example.group10.config.AppConstants.USER_EMAIL_KEY;
 import static org.hamcrest.Matchers.not;
 
 import android.content.Intent;
@@ -28,7 +29,7 @@ public class ApplicationDetailsEspressoTest {
     @Before
     public void setup() {
         Intent intent = new Intent(ApplicationProvider.getApplicationContext(), ApplicationDetailsActivity.class);
-        intent.putExtra("userEmail", "jobtest@dal.ca");
+        intent.putExtra(USER_EMAIL_KEY, "jobtest@dal.ca");
         intent.putExtra("selectedJobId", "newJobId");
         intent.putExtra("applicationId", "newApplicationId");
         intent.putExtra("subjectLine", "testSubjectLine");

@@ -6,7 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class JobFilterUtil {
-
+    private JobFilterUtil(){}
     public static Job[] filterByQuery(Job[] jobs, String query) {
         if (query == null || query.trim().isEmpty()) {
             return jobs;

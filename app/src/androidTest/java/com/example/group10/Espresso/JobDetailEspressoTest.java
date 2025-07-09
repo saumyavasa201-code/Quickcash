@@ -8,7 +8,6 @@ import static androidx.test.espresso.matcher.ViewMatchers.isEnabled;
 import static androidx.test.espresso.matcher.ViewMatchers.withId;
 import static androidx.test.espresso.matcher.ViewMatchers.withText;
 import static org.junit.Assert.assertTrue;
-import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.isEmptyOrNullString;
 
@@ -26,8 +25,6 @@ import org.junit.runner.RunWith;
 
 import com.example.group10.R;
 import com.example.group10.ui.ApplicationDetailsActivity;
-import com.example.group10.ui.EmployeeDashboardActivity;
-import com.example.group10.ui.JobApplicationActivity;
 import com.example.group10.ui.JobDetailActivity;
 
 /**
@@ -37,14 +34,10 @@ import com.example.group10.ui.JobDetailActivity;
 @RunWith(AndroidJUnit4.class)
 public class JobDetailEspressoTest {
 
-    private static final int TIMEOUT = 5000;
-
-    private ActivityScenario<JobDetailActivity> scenario;
-
     @Before
     public void setUp() {
         Intent intent = new Intent(ApplicationProvider.getApplicationContext(), ApplicationDetailsActivity.class);
-        scenario = ActivityScenario.launch(intent);
+        ActivityScenario.launch(intent);
     }
 
     @After
@@ -58,14 +51,7 @@ public class JobDetailEspressoTest {
         Intent intent = new Intent(ApplicationProvider.getApplicationContext(), JobDetailActivity.class);
         intent.putExtra("JOB_ID", "nonexistent_job_12345");
         
-        ActivityScenario<JobDetailActivity> scenario = ActivityScenario.launch(intent);
-        
-        // Wait a bit for the activity to load and handle the job loading
-        try {
-            Thread.sleep(TIMEOUT);
-        } catch (InterruptedException e) {
-            // Ignore
-        }
+        ActivityScenario.launch(intent);
         
         // Verify job not found message is displayed
         onView(withId(R.id.jobNotFoundMessage))
@@ -84,14 +70,7 @@ public class JobDetailEspressoTest {
         Intent intent = new Intent(ApplicationProvider.getApplicationContext(), JobDetailActivity.class);
         // No JOB_ID extra
         
-        ActivityScenario<JobDetailActivity> scenario = ActivityScenario.launch(intent);
-        
-        // Wait a bit for the activity to load and handle the job loading
-        try {
-            Thread.sleep(TIMEOUT);
-        } catch (InterruptedException e) {
-            // Ignore
-        }
+        ActivityScenario.launch(intent);
         
         // Verify job not found layout is displayed
         onView(withId(R.id.jobNotFoundMessage))
@@ -106,13 +85,6 @@ public class JobDetailEspressoTest {
         intent.putExtra("JOB_ID", "nonexistent_job_12345");
         
         ActivityScenario<JobDetailActivity> scenario = ActivityScenario.launch(intent);
-        
-        // Wait a bit for the activity to load and handle the job loading
-        try {
-            Thread.sleep(TIMEOUT);
-        } catch (InterruptedException e) {
-            // Ignore
-        }
         
         // Click return to list button
         onView(withId(R.id.returnToListButton))
@@ -130,14 +102,7 @@ public class JobDetailEspressoTest {
         Intent intent = new Intent(ApplicationProvider.getApplicationContext(), JobDetailActivity.class);
         intent.putExtra("JOB_ID", "test_job_12345");
         
-        ActivityScenario<JobDetailActivity> scenario = ActivityScenario.launch(intent);
-        
-        // Wait a bit for the activity to load and handle the job loading
-        try {
-            Thread.sleep(TIMEOUT);
-        } catch (InterruptedException e) {
-            // Ignore
-        }
+        ActivityScenario.launch(intent);
         
         // Verify activity launches and shows job not found layout
         onView(withId(R.id.jobNotFoundMessage))
@@ -150,14 +115,7 @@ public class JobDetailEspressoTest {
         Intent intent = new Intent(ApplicationProvider.getApplicationContext(), JobDetailActivity.class);
         intent.putExtra("JOB_ID", "");
         
-        ActivityScenario<JobDetailActivity> scenario = ActivityScenario.launch(intent);
-        
-        // Wait a bit for the activity to load and handle the job loading
-        try {
-            Thread.sleep(TIMEOUT);
-        } catch (InterruptedException e) {
-            // Ignore
-        }
+        ActivityScenario.launch(intent);
         
         // Verify job not found layout is displayed
         onView(withId(R.id.jobNotFoundMessage))
@@ -171,14 +129,7 @@ public class JobDetailEspressoTest {
         Intent intent = new Intent(ApplicationProvider.getApplicationContext(), JobDetailActivity.class);
         intent.putExtra("JOB_ID", "1");
 
-        ActivityScenario<JobDetailActivity> scenario = ActivityScenario.launch(intent);
-
-        // Wait a bit for the activity to load and fetch data from Firebase
-        try {
-            Thread.sleep(TIMEOUT);
-        } catch (InterruptedException e) {
-            // Ignore
-        }
+        ActivityScenario.launch(intent);
 
         // Check that job title is displayed and not empty
         onView(withId(R.id.jobTitle))

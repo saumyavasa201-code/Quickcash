@@ -9,6 +9,7 @@ import static androidx.test.espresso.matcher.ViewMatchers.withText;
 
 import static com.example.group10.config.AppConstants.NO_JOBS_POSTED;
 import static com.example.group10.config.AppConstants.NO_JOB_SELECTED;
+import static com.example.group10.config.AppConstants.USER_EMAIL_KEY;
 
 import static org.hamcrest.Matchers.not;
 
@@ -33,7 +34,7 @@ public class ReviewApplicationsEspressoTest {
     @Before
     public void setup() {
         Intent intent = new Intent(ApplicationProvider.getApplicationContext(), ReviewApplicationsActivity.class);
-        intent.putExtra("userEmail", "cs@dal.ca");
+        intent.putExtra(USER_EMAIL_KEY, "cs@dal.ca");
         scenario = ActivityScenario.launch(intent);
     }
 
@@ -46,7 +47,7 @@ public class ReviewApplicationsEspressoTest {
     @Test
     public void checkIfNoJobsPosted() {
         Intent intent = new Intent(ApplicationProvider.getApplicationContext(), ReviewApplicationsActivity.class);
-        intent.putExtra("userEmail", "nojobsposted@dal.ca");
+        intent.putExtra(USER_EMAIL_KEY, "nojobsposted@dal.ca");
         scenario = ActivityScenario.launch(intent);
         onView(withId(R.id.jobSpinner)).check(matches(not(isEnabled())));
         onView(withId(R.id.viewApplicationsButton)).check(matches(not(isEnabled())));

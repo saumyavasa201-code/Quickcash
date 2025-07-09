@@ -1,6 +1,7 @@
 package com.example.group10.UIAutomator;
 
 import static androidx.test.platform.app.InstrumentationRegistry.getInstrumentation;
+import static com.example.group10.config.AppConstants.USER_EMAIL_KEY;
 import static org.junit.Assert.assertTrue;
 
 import android.content.Context;
@@ -35,7 +36,7 @@ public class ApplicationDetailsUIAutomatorTest {
         device = UiDevice.getInstance(getInstrumentation());
         Context context = ApplicationProvider.getApplicationContext();
         Intent intent = new Intent(context, ApplicationDetailsActivity.class);
-        intent.putExtra("userEmail", "jobtest@dal.ca");
+        intent.putExtra(USER_EMAIL_KEY, "jobtest@dal.ca");
         intent.putExtra("selectedJobId", "newJobId");
         intent.putExtra("applicationId", "-OUfibjVF1_RLoVmQE-7");
         intent.putExtra("subjectLine", "testSubjectLine");

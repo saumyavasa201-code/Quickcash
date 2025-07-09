@@ -3,8 +3,6 @@ package com.example.group10.crud;
 import static com.example.group10.config.AppConstants.APPLICATION_ALREADY_EXISTS;
 import static com.example.group10.config.AppConstants.APPLICATION_NOT_FOUND;
 
-import android.util.Log;
-
 import androidx.annotation.NonNull;
 
 import com.example.group10.models.Application;
@@ -68,7 +66,7 @@ public class ApplicationCRUD implements IApplicationCRUD {
 
             @Override
             public void onCancelled(@NonNull DatabaseError error) {
-
+                callback.onFailure(error.getMessage());
             }
         });
     }

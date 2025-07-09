@@ -1,15 +1,12 @@
 package com.example.group10;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
 
 import com.example.group10.config.AppConstants;
 import com.example.group10.models.Job;
 import com.example.group10.models.JobCategory;
 import com.example.group10.models.JobStatus;
 import com.example.group10.util.JobFilterUtil;
-import com.example.group10.validator.CredentialValidator;
-import com.google.android.gms.maps.model.LatLng;
 
 import org.junit.Before;
 import org.junit.Test;

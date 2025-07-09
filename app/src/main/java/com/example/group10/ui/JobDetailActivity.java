@@ -2,11 +2,12 @@ package com.example.group10.ui;
 
 import static com.example.group10.config.AppConstants.ALREADY_APPLIED;
 
-import static com.example.group10.config.AppConstants.ALREADY_APPLIED;
+import static com.example.group10.config.AppConstants.USER_EMAIL_KEY;
 
 import android.content.Intent;
 import android.location.Address;
 import android.location.Geocoder;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.MenuItem;
 import android.view.View;
@@ -14,9 +15,9 @@ import android.widget.Button;
 import android.widget.ImageButton;
 import android.widget.TextView;
 import android.widget.Toast;
-import android.widget.Toast;
 
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 import com.example.group10.R;
@@ -33,11 +34,11 @@ import java.util.List;
 import java.util.Locale;
 
 public class JobDetailActivity extends AppCompatActivity {
+
     private JobService jobService;
     private Job job;
     private String jobId;
     private String userEmail;
-    private LatLng jobLatLng;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -54,11 +55,11 @@ public class JobDetailActivity extends AppCompatActivity {
         }
         
         // Add click listener for back button
-        toolbar.setNavigationOnClickListener(v -> onBackPressed());
+        toolbar.setNavigationOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
         
         // Setup fallback back button
         ImageButton fallbackBackButton = findViewById(R.id.backButton);
-        fallbackBackButton.setOnClickListener(v -> onBackPressed());
+        fallbackBackButton.setOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
         
         // Show fallback button if toolbar navigation doesn't work
         if (getSupportActionBar() == null || !getSupportActionBar().isShowing()) {
@@ -74,7 +75,7 @@ public class JobDetailActivity extends AppCompatActivity {
             return;
         }
 
-        userEmail = getIntent().getStringExtra("userEmail");
+        userEmail = getIntent().getStringExtra(USER_EMAIL_KEY);
 
         loadJobDetails(jobId);
     }
@@ -82,7 +83,7 @@ public class JobDetailActivity extends AppCompatActivity {
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         if (item.getItemId() == android.R.id.home) {
-            onBackPressed();
+            getOnBackPressedDispatcher().onBackPressed();
             return true;
         }
         return super.onOptionsItemSelected(item);
@@ -115,11 +116,21 @@ public class JobDetailActivity extends AppCompatActivity {
         descView.setText(job.getDescription());
         categoryView.setText(job.getCategory() != null ? job.getCategory().toString() : "N/A");
 
+        LatLng jobLatLng;
         // Show address if available, otherwise show lat/lng if available
         if (job.getLocation() != null && !job.getLocation().isEmpty()) {
             jobLatLng = job.getLatLng();
-            String address = getAddressFromLatLng(jobLatLng);
-            locationView.setText(address != null ? address : jobLatLng.toString());
+            getAddressFromLatLng(jobLatLng, new ResultCallback<String>() {
+                @Override
+                public void onSuccess(String address) {
+                    locationView.setText(address);
+                }
+
+                @Override
+                public void onFailure(String errorMessage) {
+                    locationView.setText(jobLatLng.toString());
+                }
+            });
         } else {
             locationView.setText("N/A");
         }
@@ -141,13 +152,13 @@ public class JobDetailActivity extends AppCompatActivity {
         new ApplicationCRUD().hasUserApplied(jobId, userEmail, new ResultCallback<>() {
             @Override
             public void onSuccess(Boolean hasApplied) {
-                if (hasApplied) {
+                if (Boolean.TRUE.equals(hasApplied)) {
                     Toast.makeText(JobDetailActivity.this, ALREADY_APPLIED, Toast.LENGTH_LONG).show();
                     applyButton.setEnabled(false);
                 } else {
                     Intent intent = new Intent(JobDetailActivity.this, JobApplicationActivity.class);
                     intent.putExtra("JOB_ID", jobId);
-                    intent.putExtra("userEmail", userEmail);
+                    intent.putExtra(USER_EMAIL_KEY, userEmail);
                     startActivity(intent);
                 }
             }
@@ -159,23 +170,33 @@ public class JobDetailActivity extends AppCompatActivity {
         });
     }
 
-    private String getAddressFromLatLng(LatLng latLng) {
+    private void getAddressFromLatLng(LatLng latLng, ResultCallback<String> callback) {
         Geocoder geocoder = new Geocoder(this, Locale.getDefault());
-        try {
-            List<Address> addresses = geocoder.getFromLocation(latLng.latitude, latLng.longitude, 1);
-            if (addresses != null && !addresses.isEmpty()) {
-                Address address = addresses.get(0);
-                StringBuilder sb = new StringBuilder();
-                for (int i = 0; i <= address.getMaxAddressLineIndex(); i++) {
-                    sb.append(address.getAddressLine(i));
-                    if (i != address.getMaxAddressLineIndex()) sb.append(", ");
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            geocoder.getFromLocation(latLng.latitude, latLng.longitude, 1, new Geocoder.GeocodeListener() {
+                @Override
+                public void onGeocode(@NonNull List<Address> addresses) {
+                    if (!addresses.isEmpty()) {
+                        Address address = addresses.get(0);
+                        StringBuilder sb = new StringBuilder();
+                        for (int i = 0; i <= address.getMaxAddressLineIndex(); i++) {
+                            sb.append(address.getAddressLine(i));
+                            if (i != address.getMaxAddressLineIndex()) sb.append(", ");
+                        }
+                        callback.onSuccess(sb.toString());
+                    } else {
+                        // Empty result fallback
+                        callback.onSuccess(latLng.toString());
+                    }
                 }
-                return sb.toString();
-            }
-        } catch (IOException e) {
-            // log or show a toast
+
+                @Override
+                public void onError(String errorMessage) {
+                    // Error fallback
+                    callback.onSuccess(latLng.toString());
+                }
+            });
         }
-        return null;
     }
 
     private void showJobNotFound() {

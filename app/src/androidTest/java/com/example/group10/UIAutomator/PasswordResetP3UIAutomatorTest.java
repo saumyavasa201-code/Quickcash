@@ -75,7 +75,7 @@ public class PasswordResetP3UIAutomatorTest {
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
 
         ActivityScenario<PasswordResetP3Activity> scenario = ActivityScenario.launch(intent);
-        scenario.onActivity(activity -> activity.userService = mockUserService);
+        scenario.onActivity(activity -> activity.setUserService(mockUserService));
 
         device.wait(Until.hasObject(By.pkg(launcherPackage).depth(0)), LAUNCH_TIMEOUT);
     }

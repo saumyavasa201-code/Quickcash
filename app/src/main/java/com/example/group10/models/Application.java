@@ -1,7 +1,5 @@
 package com.example.group10.models;
 
-import com.google.android.gms.maps.model.LatLng;
-
 public class Application {
     private String applicationId;
     private String jobId;

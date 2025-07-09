@@ -50,8 +50,7 @@ public class PasswordResetP2EspressoTest {
         Intent intent = new Intent(ApplicationProvider.getApplicationContext(), PasswordResetP2Activity.class);
         intent.putExtra("emailAddress", "test@example_com");
         scenario = ActivityScenario.launch(intent);
-        scenario.onActivity(activity -> {activity.userService = mockUserService;
-        });
+        scenario.onActivity(activity -> activity.setUserService(mockUserService));
     }
 
     /**

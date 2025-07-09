@@ -2,6 +2,7 @@ package com.example.group10.ui;
 
 import static com.example.group10.config.AppConstants.NO_APPLICATION_POSTED;
 import static com.example.group10.config.AppConstants.NO_APPLICATION_SELECTED;
+import static com.example.group10.config.AppConstants.USER_EMAIL_KEY;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -49,7 +50,7 @@ public class SelectApplicationActivity extends AppCompatActivity {
             return insets;
         });
 
-        userEmail = getIntent().getStringExtra("userEmail");
+        userEmail = getIntent().getStringExtra(USER_EMAIL_KEY);
         selectedJobId = getIntent().getStringExtra("selectedJobId");
         reviewApplicationButton = findViewById(R.id.reviewApplicationDetailsButton);
         applicationSpinner = findViewById(R.id.applicationSpinner);
@@ -65,13 +66,10 @@ public class SelectApplicationActivity extends AppCompatActivity {
 
     public void setupLogoutButton() {
         TextView loginButton = findViewById(R.id.dashboard_logout_4);
-        loginButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent myIntent = new Intent(SelectApplicationActivity.this, MainActivity.class);
-                SelectApplicationActivity.this.startActivity(myIntent);
-                finish();
-            }
+        loginButton.setOnClickListener(v -> {
+            Intent myIntent = new Intent(SelectApplicationActivity.this, MainActivity.class);
+            SelectApplicationActivity.this.startActivity(myIntent);
+            finish();
         });
     }
 
@@ -79,7 +77,7 @@ public class SelectApplicationActivity extends AppCompatActivity {
         TextView backButton = findViewById(R.id.backButtonSelectApplication);
         backButton.setOnClickListener(v -> {
             Intent myIntent = new Intent(SelectApplicationActivity.this, ReviewApplicationsActivity.class);
-            myIntent.putExtra("userEmail", userEmail);
+            myIntent.putExtra(USER_EMAIL_KEY, userEmail);
             SelectApplicationActivity.this.startActivity(myIntent);
             finish();
         });
@@ -141,7 +139,7 @@ public class SelectApplicationActivity extends AppCompatActivity {
 
     protected void moveToNextPage(Application application) {
         Intent intent = new Intent(SelectApplicationActivity.this, ApplicationDetailsActivity.class);
-        intent.putExtra("userEmail", userEmail);
+        intent.putExtra(USER_EMAIL_KEY, userEmail);
         intent.putExtra("selectedJobId", selectedJobId);
         intent.putExtra("applicationId", application.getApplicationId());
         intent.putExtra("subjectLine", application.getSubjectLine());

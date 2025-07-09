@@ -1,5 +1,7 @@
 package com.example.group10.ui;
 
+import static com.example.group10.config.AppConstants.USER_EMAIL_KEY;
+
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
@@ -29,7 +31,7 @@ public class EmployerDashboardActivity extends AppCompatActivity {
             return insets;
         });
 
-        userEmail = getIntent().getStringExtra("userEmail");
+        userEmail = getIntent().getStringExtra(USER_EMAIL_KEY);
 
         setupNextPageButton();
         setupLogoutButton();
@@ -37,13 +39,10 @@ public class EmployerDashboardActivity extends AppCompatActivity {
 
     public void setupLogoutButton() {
         TextView loginButton = findViewById(R.id.dashboard_logout);
-        loginButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent myIntent = new Intent(EmployerDashboardActivity.this, MainActivity.class);
-                EmployerDashboardActivity.this.startActivity(myIntent);
-                finish();
-            }
+        loginButton.setOnClickListener(v -> {
+            Intent myIntent = new Intent(EmployerDashboardActivity.this, MainActivity.class);
+            EmployerDashboardActivity.this.startActivity(myIntent);
+            finish();
         });
     }
 
@@ -51,24 +50,14 @@ public class EmployerDashboardActivity extends AppCompatActivity {
         Button reviewApplicationsButton = findViewById(R.id.reviewApplicationsButton);
         Button createJobPostingButton = findViewById(R.id.createJobPostingButton);
 
-        reviewApplicationsButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                moveToNextPage(ReviewApplicationsActivity.class);
-            }
-        });
+        reviewApplicationsButton.setOnClickListener(v -> moveToNextPage(ReviewApplicationsActivity.class));
 
-        createJobPostingButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                moveToNextPage(CreateJobPostingActivity.class);
-            }
-        });
+        createJobPostingButton.setOnClickListener(v -> moveToNextPage(CreateJobPostingActivity.class));
     }
 
     protected void moveToNextPage(Class<?> page) {
         Intent intent = new Intent(EmployerDashboardActivity.this, page);
-        intent.putExtra("userEmail", userEmail);
+        intent.putExtra(USER_EMAIL_KEY, userEmail);
         startActivity(intent);
         finish();
     }

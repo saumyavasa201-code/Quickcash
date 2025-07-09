@@ -1,5 +1,7 @@
 package com.example.group10.ui;
 
+import static com.example.group10.config.AppConstants.USER_EMAIL_KEY;
+
 import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
@@ -43,9 +45,11 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
     private int distanceProgress = 50;
     private TextView statusLabel;
 
-    public IJobService jobService = new JobService(new JobCRUD());
+    private IJobService jobService = new JobService(new JobCRUD());
 
-    private String userEmail;
+    public void setJobService(IJobService jobService) {
+        this.jobService = jobService;
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -59,10 +63,11 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
             return insets;
         });
 
+        String userEmail;
         if (savedInstanceState != null) {
-            userEmail = savedInstanceState.getString("userEmail");
+            userEmail = savedInstanceState.getString(USER_EMAIL_KEY);
         } else {
-            userEmail = getIntent().getStringExtra("userEmail");
+            userEmail = getIntent().getStringExtra(USER_EMAIL_KEY);
         }
 
         //Prevent from crashing
@@ -114,26 +119,20 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
     }
 
     private void setupSearchButton() {
-        findViewById(R.id.job_listings_search_button).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                EditText searchBar = findViewById(R.id.job_listings_search_bar);
+        findViewById(R.id.job_listings_search_button).setOnClickListener(v -> {
+            EditText searchBar = findViewById(R.id.job_listings_search_bar);
 
-                lastSearchQuery = searchBar.getText().toString();
-                filterJobs();
-            }
+            lastSearchQuery = searchBar.getText().toString();
+            filterJobs();
         });
     }
 
     public void setupLogoutButton() {
         TextView loginButton = findViewById(R.id.dashboard_logout);
-        loginButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent myIntent = new Intent(EmployeeDashboardActivity.this, MainActivity.class);
-                EmployeeDashboardActivity.this.startActivity(myIntent);
-                finish();
-            }
+        loginButton.setOnClickListener(v -> {
+            Intent myIntent = new Intent(EmployeeDashboardActivity.this, MainActivity.class);
+            EmployeeDashboardActivity.this.startActivity(myIntent);
+            finish();
         });
     }
 
@@ -147,7 +146,7 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
                 distanceSeekValueTextView.setText(progress + " km");
                 distanceProgress = progress;
             }
-            @Override public void onStartTrackingTouch(SeekBar seekBar) {}
+            @Override public void onStartTrackingTouch(SeekBar seekBar) {/*No implementation*/}
             @Override public void onStopTrackingTouch(SeekBar seekBar) {
                 filterJobs();
             }

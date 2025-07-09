@@ -1,5 +1,7 @@
 package com.example.group10.ui;
 
+import static com.example.group10.config.AppConstants.USER_EMAIL_KEY;
+
 import android.content.Intent;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -86,7 +88,7 @@ public class JobPostingsAdapter extends RecyclerView.Adapter<JobPostingsAdapter.
             android.content.Context context = v.getContext();
             android.content.Intent intent = new android.content.Intent(context, JobDetailActivity.class);
             intent.putExtra("JOB_ID", job.getId());
-            intent.putExtra("userEmail", userEmail);
+            intent.putExtra(USER_EMAIL_KEY, userEmail);
             context.startActivity(intent);
         });
     }

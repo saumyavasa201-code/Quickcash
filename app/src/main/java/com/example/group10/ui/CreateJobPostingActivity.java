@@ -1,5 +1,7 @@
 package com.example.group10.ui;
 
+import static com.example.group10.config.AppConstants.USER_EMAIL_KEY;
+
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
@@ -27,7 +29,7 @@ public class CreateJobPostingActivity extends AppCompatActivity {
             return insets;
         });
 
-        userEmail = getIntent().getStringExtra("userEmail");
+        userEmail = getIntent().getStringExtra(USER_EMAIL_KEY);
 
         setupLogoutButton();
         setupBackButton();
@@ -35,13 +37,10 @@ public class CreateJobPostingActivity extends AppCompatActivity {
 
     public void setupLogoutButton() {
         TextView loginButton = findViewById(R.id.dashboard_logout_2);
-        loginButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent myIntent = new Intent(CreateJobPostingActivity.this, MainActivity.class);
-                CreateJobPostingActivity.this.startActivity(myIntent);
-                finish();
-            }
+        loginButton.setOnClickListener(v -> {
+            Intent myIntent = new Intent(CreateJobPostingActivity.this, MainActivity.class);
+            CreateJobPostingActivity.this.startActivity(myIntent);
+            finish();
         });
     }
 
@@ -49,7 +48,7 @@ public class CreateJobPostingActivity extends AppCompatActivity {
         TextView backButton = findViewById(R.id.backButtonPostJob);
         backButton.setOnClickListener(v -> {
             Intent myIntent = new Intent(CreateJobPostingActivity.this, EmployerDashboardActivity.class);
-            myIntent.putExtra("userEmail", userEmail);
+            myIntent.putExtra(USER_EMAIL_KEY, userEmail);
             CreateJobPostingActivity.this.startActivity(myIntent);
             finish();
         });
