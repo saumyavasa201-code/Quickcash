@@ -16,8 +16,8 @@ public class JobModelUnitTest {
 
     private Job testJob;
     private String testAddress;
-    private Double testLat;
-    private Double testLng;
+    private double testLat;
+    private double testLng;
 
     @Before
     public void setUp() {
@@ -28,9 +28,9 @@ public class JobModelUnitTest {
             "job123",
             "Software Developer",
             "We are looking for a skilled software developer...",
-            testAddress,
             testLat,
             testLng,
+            testAddress,
             JobCategory.Technology,
             "employer@company.com",
             JobStatus.OPEN
@@ -44,8 +44,8 @@ public class JobModelUnitTest {
         assertEquals("Software Developer", testJob.getTitle());
         assertEquals("We are looking for a skilled software developer...", testJob.getDescription());
         assertEquals(testAddress, testJob.getLocation());
-        assertEquals(testLat, testJob.getLatitude());
-        assertEquals(testLng, testJob.getLongitude());
+        assertEquals(testLat, testJob.getLatitude(), 0);
+        assertEquals(testLng, testJob.getLongitude(), 0);
         assertEquals(JobCategory.Technology, testJob.getCategory());
         assertEquals("employer@company.com", testJob.getEmployerEmail());
         assertEquals(JobStatus.OPEN, testJob.getStatus());
@@ -60,8 +60,8 @@ public class JobModelUnitTest {
         assertNull(emptyJob.getTitle());
         assertNull(emptyJob.getDescription());
         assertNull(emptyJob.getLocation());
-        assertNull(emptyJob.getLatitude());
-        assertNull(emptyJob.getLongitude());
+        assertEquals(0, emptyJob.getLatitude(), 0);
+        assertEquals(0, emptyJob.getLongitude(), 0);
         assertNull(emptyJob.getCategory());
         assertNull(emptyJob.getEmployerEmail());
         assertNull(emptyJob.getStatus());
@@ -91,14 +91,14 @@ public class JobModelUnitTest {
     @Test
     public void testSetAndGetLocation() {
         String newAddress = "456 Park Ave, New York";
-        Double newLat = 40.7128;
-        Double newLng = -74.0060;
+        double newLat = 40.7128;
+        double newLng = -74.0060;
         testJob.setLocation(newAddress);
         testJob.setLatitude(newLat);
         testJob.setLongitude(newLng);
         assertEquals(newAddress, testJob.getLocation());
-        assertEquals(newLat, testJob.getLatitude());
-        assertEquals(newLng, testJob.getLongitude());
+        assertEquals(newLat, testJob.getLatitude(), 0);
+        assertEquals(newLng, testJob.getLongitude(), 0);
     }
 
     @Test
@@ -143,8 +143,8 @@ public class JobModelUnitTest {
 
     @Test
     public void testJobEquality() {
-        Job job1 = new Job("job123", "Title", "Description", testAddress, testLat, testLng, JobCategory.Technology, "email@test.com", JobStatus.OPEN);
-        Job job2 = new Job("job123", "Title", "Description", testAddress, testLat, testLng, JobCategory.Technology, "email@test.com", JobStatus.OPEN);
+        Job job1 = new Job("job123", "Title", "Description", testLat, testLng, testAddress, JobCategory.Technology, "email@test.com", JobStatus.OPEN);
+        Job job2 = new Job("job123", "Title", "Description", testLat, testLng, testAddress, JobCategory.Technology, "email@test.com", JobStatus.OPEN);
         
         // Jobs with same ID should be considered equal
         assertEquals(job1.getId(), job2.getId());
@@ -152,8 +152,8 @@ public class JobModelUnitTest {
 
     @Test
     public void testJobInequality() {
-        Job job1 = new Job("job123", "Title", "Description", testAddress, testLat, testLng, JobCategory.Technology, "email@test.com", JobStatus.OPEN);
-        Job job2 = new Job("job456", "Title", "Description", testAddress, testLat, testLng, JobCategory.Technology, "email@test.com", JobStatus.OPEN);
+        Job job1 = new Job("job123", "Title", "Description", testLat, testLng, testAddress, JobCategory.Technology, "email@test.com", JobStatus.OPEN);
+        Job job2 = new Job("job456", "Title", "Description", testLat, testLng, testAddress, JobCategory.Technology, "email@test.com", JobStatus.OPEN);
         
         // Jobs with different IDs should not be equal
         assertNotEquals(job1.getId(), job2.getId());
@@ -168,9 +168,9 @@ public class JobModelUnitTest {
         jobWithNulls.setTitle(null);
         jobWithNulls.setDescription(null);
         jobWithNulls.setLocation(null);
-        jobWithNulls.setLatitude(null);
-        jobWithNulls.setLongitude(null);
         jobWithNulls.setCategory(null);
+        jobWithNulls.setLatitude(0);
+        jobWithNulls.setLongitude(0);
         jobWithNulls.setEmployerEmail(null);
         jobWithNulls.setStatus(null);
         
@@ -179,9 +179,9 @@ public class JobModelUnitTest {
         assertNull(jobWithNulls.getTitle());
         assertNull(jobWithNulls.getDescription());
         assertNull(jobWithNulls.getLocation());
-        assertNull(jobWithNulls.getLatitude());
-        assertNull(jobWithNulls.getLongitude());
         assertNull(jobWithNulls.getCategory());
+        assertEquals(0, jobWithNulls.getLatitude(),  0);
+        assertEquals(0, jobWithNulls.getLongitude(), 0);
         assertNull(jobWithNulls.getEmployerEmail());
         assertNull(jobWithNulls.getStatus());
     }

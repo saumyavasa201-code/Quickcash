@@ -2,6 +2,7 @@ package com.example.group10.UIAutomator;
 
 import static androidx.test.platform.app.InstrumentationRegistry.getInstrumentation;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import android.content.Context;
@@ -27,9 +28,14 @@ import org.junit.Rule;
 import org.junit.Test;
 import org.mockito.junit.MockitoJUnit;
 import org.mockito.junit.MockitoRule;
+import org.junit.runners.MethodSorters;
+import org.junit.FixMethodOrder;
+
 
 import java.io.IOException;
+import java.util.regex.Pattern;
 
+@FixMethodOrder(MethodSorters.NAME_ASCENDING)
 public class EmployeeDashboardUIAutomatorTest {
     private static final int LAUNCH_TIMEOUT = 5000;
     private static final int TIMEOUT = 5000;
@@ -99,10 +105,8 @@ public class EmployeeDashboardUIAutomatorTest {
     }
 
     @Test
-    public void checkIfPermissionDeniedIsHandled() {
-
+    public void A_checkIfPermissionDeniedIsHandled() {
         device.pressHome();
-
         Context context = ApplicationProvider.getApplicationContext();
         Intent intent = new Intent(context, EmployeeDashboardActivity.class);
         intent.putExtra("USER_ROLE", Role.EMPLOYEE.name());
@@ -120,5 +124,77 @@ public class EmployeeDashboardUIAutomatorTest {
                 Until.findObject(By.textContains("Enter complete address")), TIMEOUT);
 
         assertTrue("App did not show fallback message after permission denial", fallbackMessage != null);
+    }
+
+    @Test
+    public void checkMarkersExistIfJobsPresent() {
+        // By default jobs are present as per EmployeeDashboardActivity dummy data
+
+        UiObject2 allowButton = device.wait(
+                Until.findObject(By.text("Only this time")), TIMEOUT);
+        if (allowButton != null) {
+            allowButton.click();
+        }
+
+        // Wait for map to load and markers to appear
+        device.waitForIdle(TIMEOUT);
+
+        // Try to find any job marker
+        UiObject2 jobMarker = device.wait(
+                Until.findObject(By.descContains("Job Location")), 5000);
+
+        assertTrue("Job markers should be visible when job list is populated", jobMarker != null);
+    }
+
+    @Test
+    public void checkIfJobDistanceIsDisplayedInList() {
+        UiObject2 allowButton = device.wait(
+                Until.findObject(By.text("Only this time")), TIMEOUT);
+        if (allowButton != null) {
+            allowButton.click();
+        }
+
+        // Wait for the location and distances to be calculated
+        device.waitForIdle(5000);
+
+        // Find any TextView showing distance
+        UiObject2 distanceText = device.wait(
+                Until.findObject(By.text(Pattern.compile(".*km"))), TIMEOUT);
+
+        assertTrue("Distance text was not found in job list", distanceText != null);
+
+        String distanceValue = distanceText.getText();
+        System.out.println("Found distance text: " + distanceValue);
+    }
+
+    @Test
+    public void checkIfJobDistanceIsGreaterThanZero() {
+        UiObject2 allowButton = device.wait(
+                Until.findObject(By.text("Only this time")), TIMEOUT);
+        if (allowButton != null) {
+            allowButton.click();
+        }
+
+        // Wait for UI to settle and distances to update
+        device.waitForIdle(5000);
+
+        // Find the job distance TextView by resource ID
+        UiObject2 distanceText = device.wait(
+                Until.findObject(By.res("com.example.group10", "job_distance")), TIMEOUT);
+
+        assertTrue("Distance TextView not found", distanceText != null);
+        String distanceStr = distanceText.getText(); // e.g., "4.27 km"
+        // Remove non-numeric parts (like " km") to parse float easily
+        String numericPart = distanceStr.replaceAll("[^0-9.]", "");
+        float distanceValue = Float.parseFloat(numericPart);
+
+        assertTrue("Distance should be greater than 0, but was: " + distanceValue, distanceValue > 0f);
+    }
+
+
+
+    @Test
+    public void checkIfMovedFromEmployeeDashboardToJobDetailsPage() throws UiObjectNotFoundException {
+
     }
 }

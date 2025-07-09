@@ -35,6 +35,11 @@ public class ApplicationDetailsUIAutomatorTest {
         device = UiDevice.getInstance(getInstrumentation());
         Context context = ApplicationProvider.getApplicationContext();
         Intent intent = new Intent(context, ApplicationDetailsActivity.class);
+        intent.putExtra("userEmail", "jobtest@dal.ca");
+        intent.putExtra("selectedJobId", "newJobId");
+        intent.putExtra("applicationId", "-OUfibjVF1_RLoVmQE-7");
+        intent.putExtra("subjectLine", "testSubjectLine");
+        intent.putExtra("coverLetter", "testCoverLetter");
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_NEW_TASK);
         context.startActivity(intent);
 

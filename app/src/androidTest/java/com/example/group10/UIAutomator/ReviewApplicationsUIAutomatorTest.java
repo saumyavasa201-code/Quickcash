@@ -26,15 +26,12 @@ public class ReviewApplicationsUIAutomatorTest {
     final String launcherPackage = "com.example.group10";
     private UiDevice device;
 
-    @Rule
-    public ActivityScenarioRule<ReviewApplicationsActivity> activityRule =
-            new ActivityScenarioRule<>(ReviewApplicationsActivity.class);
-
     @Before
     public void setup() {
         device = UiDevice.getInstance(getInstrumentation());
         Context context = ApplicationProvider.getApplicationContext();
         Intent intent = new Intent(context, ReviewApplicationsActivity.class);
+        intent.putExtra("userEmail", "jobtest@dal.ca");
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_NEW_TASK);
         context.startActivity(intent);
 
@@ -51,7 +48,7 @@ public class ReviewApplicationsUIAutomatorTest {
     public void checkIfMovedFromReviewApplicationsToSelectApplication() throws UiObjectNotFoundException {
         UiObject spinner = device.findObject(new UiSelector().className("android.widget.Spinner"));
         spinner.click();
-        UiObject option = device.findObject(new UiSelector().className("android.widget.CheckedTextView").index(0));
+        UiObject option = device.findObject(new UiSelector().className("android.widget.CheckedTextView").index(1));
         option.click();
 
         UiObject viewApplicationsButton = device.findObject(new UiSelector().text("View Applications"));

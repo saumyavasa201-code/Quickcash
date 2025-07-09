@@ -79,6 +79,7 @@ public class CreateJobPostingActivity extends AppCompatActivity {
 
             public void onClick(View v){
                 Intent myIntent = new Intent(CreateJobPostingActivity.this, EmployerDashboardActivity.class);
+                myIntent.putExtra("userEmail", userEmail);
                 CreateJobPostingActivity.this.startActivity(myIntent);
                 finish();
             }
@@ -226,9 +227,9 @@ public class CreateJobPostingActivity extends AppCompatActivity {
                                 null,
                                 getJobTitle(),
                                 getJobDescription(),
-                                location,
                                 coordinate[0],
                                 coordinate[1],
+                                location,
                                 jobCategory,
                                 userEmail,
                                 JobStatus.OPEN

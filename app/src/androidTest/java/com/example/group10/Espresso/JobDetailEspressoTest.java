@@ -25,6 +25,9 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 
 import com.example.group10.R;
+import com.example.group10.ui.ApplicationDetailsActivity;
+import com.example.group10.ui.EmployeeDashboardActivity;
+import com.example.group10.ui.JobApplicationActivity;
 import com.example.group10.ui.JobDetailActivity;
 
 /**
@@ -34,9 +37,14 @@ import com.example.group10.ui.JobDetailActivity;
 @RunWith(AndroidJUnit4.class)
 public class JobDetailEspressoTest {
 
+    private static final int TIMEOUT = 5000;
+
+    private ActivityScenario<JobDetailActivity> scenario;
+
     @Before
     public void setUp() {
-        Intents.init();
+        Intent intent = new Intent(ApplicationProvider.getApplicationContext(), ApplicationDetailsActivity.class);
+        scenario = ActivityScenario.launch(intent);
     }
 
     @After
@@ -54,7 +62,7 @@ public class JobDetailEspressoTest {
         
         // Wait a bit for the activity to load and handle the job loading
         try {
-            Thread.sleep(2000);
+            Thread.sleep(TIMEOUT);
         } catch (InterruptedException e) {
             // Ignore
         }
@@ -80,7 +88,7 @@ public class JobDetailEspressoTest {
         
         // Wait a bit for the activity to load and handle the job loading
         try {
-            Thread.sleep(2000);
+            Thread.sleep(TIMEOUT);
         } catch (InterruptedException e) {
             // Ignore
         }
@@ -101,7 +109,7 @@ public class JobDetailEspressoTest {
         
         // Wait a bit for the activity to load and handle the job loading
         try {
-            Thread.sleep(2000);
+            Thread.sleep(TIMEOUT);
         } catch (InterruptedException e) {
             // Ignore
         }
@@ -126,7 +134,7 @@ public class JobDetailEspressoTest {
         
         // Wait a bit for the activity to load and handle the job loading
         try {
-            Thread.sleep(2000);
+            Thread.sleep(TIMEOUT);
         } catch (InterruptedException e) {
             // Ignore
         }
@@ -146,7 +154,7 @@ public class JobDetailEspressoTest {
         
         // Wait a bit for the activity to load and handle the job loading
         try {
-            Thread.sleep(2000);
+            Thread.sleep(TIMEOUT);
         } catch (InterruptedException e) {
             // Ignore
         }
@@ -167,7 +175,7 @@ public class JobDetailEspressoTest {
 
         // Wait a bit for the activity to load and fetch data from Firebase
         try {
-            Thread.sleep(3000);
+            Thread.sleep(TIMEOUT);
         } catch (InterruptedException e) {
             // Ignore
         }

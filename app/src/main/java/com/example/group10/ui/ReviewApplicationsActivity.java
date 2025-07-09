@@ -32,9 +32,9 @@ public class ReviewApplicationsActivity extends AppCompatActivity {
     private String userEmail;
     private Button viewApplicationsButton;
     private Spinner jobSpinner;
-    private JobService jobService;
     private List<Job> jobList = new ArrayList<>();
     private ArrayAdapter<String> jobAdapter;
+    private JobService jobService;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -48,11 +48,10 @@ public class ReviewApplicationsActivity extends AppCompatActivity {
         });
 
         userEmail = getIntent().getStringExtra("userEmail");
-
         viewApplicationsButton = findViewById(R.id.viewApplicationsButton);
         jobSpinner = findViewById(R.id.jobSpinner);
-        JobCRUD jobCRUD = new JobCRUD();
-        jobService = new JobService(jobCRUD);
+
+        jobService = new JobService(new JobCRUD());
 
         loadOpenJobsIntoSpinner();
         setupNextPageButton();

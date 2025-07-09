@@ -1,5 +1,9 @@
 package com.example.group10.ui;
 
+import static com.example.group10.config.AppConstants.ALREADY_APPLIED;
+
+import static com.example.group10.config.AppConstants.ALREADY_APPLIED;
+
 import android.content.Intent;
 import android.location.Address;
 import android.location.Geocoder;
@@ -9,14 +13,21 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.ImageButton;
 import android.widget.TextView;
+import android.widget.Toast;
+import android.widget.Toast;
+
+
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 import com.example.group10.R;
+import com.example.group10.crud.ApplicationCRUD;
 import com.example.group10.crud.JobCRUD;
 import com.example.group10.models.Job;
 import com.example.group10.models.JobStatus;
 import com.example.group10.services.JobService;
 import com.example.group10.util.ResultCallback;
+import com.google.android.gms.maps.model.LatLng;
+
 import java.io.IOException;
 import java.util.List;
 import java.util.Locale;
@@ -25,6 +36,8 @@ public class JobDetailActivity extends AppCompatActivity {
     private JobService jobService;
     private Job job;
     private String jobId;
+    private String userEmail;
+    private LatLng jobLatLng;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -56,10 +69,12 @@ public class JobDetailActivity extends AppCompatActivity {
 
         // Get jobId from intent
         jobId = getIntent().getStringExtra("JOB_ID");
-        if (jobId == null) {
+        if (jobId == null || jobId.isEmpty()) {
             showJobNotFound();
             return;
         }
+
+        userEmail = getIntent().getStringExtra("userEmail");
 
         loadJobDetails(jobId);
     }
@@ -102,9 +117,9 @@ public class JobDetailActivity extends AppCompatActivity {
 
         // Show address if available, otherwise show lat/lng if available
         if (job.getLocation() != null && !job.getLocation().isEmpty()) {
-            locationView.setText(job.getLocation());
-        } else if (job.getLatitude() != null && job.getLongitude() != null) {
-            locationView.setText(job.getLatitude() + ", " + job.getLongitude());
+            jobLatLng = job.getLatLng();
+            String address = getAddressFromLatLng(jobLatLng);
+            locationView.setText(address != null ? address : jobLatLng.toString());
         } else {
             locationView.setText("N/A");
         }
@@ -119,13 +134,48 @@ public class JobDetailActivity extends AppCompatActivity {
             applyButton.setEnabled(true);
         }
 
-        applyButton.setOnClickListener(v -> {
-            if (job.getStatus() == JobStatus.OPEN) {
-                Intent intent = new Intent(JobDetailActivity.this, JobApplicationActivity.class);
-                intent.putExtra("JOB_ID", jobId);
-                startActivity(intent);
+        applyButton.setOnClickListener(v -> handleApplyButtonClick(applyButton));
+    }
+
+    private void handleApplyButtonClick(Button applyButton) {
+        new ApplicationCRUD().hasUserApplied(jobId, userEmail, new ResultCallback<>() {
+            @Override
+            public void onSuccess(Boolean hasApplied) {
+                if (hasApplied) {
+                    Toast.makeText(JobDetailActivity.this, ALREADY_APPLIED, Toast.LENGTH_LONG).show();
+                    applyButton.setEnabled(false);
+                } else {
+                    Intent intent = new Intent(JobDetailActivity.this, JobApplicationActivity.class);
+                    intent.putExtra("JOB_ID", jobId);
+                    intent.putExtra("userEmail", userEmail);
+                    startActivity(intent);
+                }
+            }
+
+            @Override
+            public void onFailure(String errorMessage) {
+                Toast.makeText(JobDetailActivity.this, "Error: " + errorMessage, Toast.LENGTH_LONG).show();
             }
         });
+    }
+
+    private String getAddressFromLatLng(LatLng latLng) {
+        Geocoder geocoder = new Geocoder(this, Locale.getDefault());
+        try {
+            List<Address> addresses = geocoder.getFromLocation(latLng.latitude, latLng.longitude, 1);
+            if (addresses != null && !addresses.isEmpty()) {
+                Address address = addresses.get(0);
+                StringBuilder sb = new StringBuilder();
+                for (int i = 0; i <= address.getMaxAddressLineIndex(); i++) {
+                    sb.append(address.getAddressLine(i));
+                    if (i != address.getMaxAddressLineIndex()) sb.append(", ");
+                }
+                return sb.toString();
+            }
+        } catch (IOException e) {
+            // log or show a toast
+        }
+        return null;
     }
 
     private void showJobNotFound() {

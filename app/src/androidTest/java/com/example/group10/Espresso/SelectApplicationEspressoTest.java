@@ -3,10 +3,14 @@ package com.example.group10.Espresso;
 import static androidx.test.espresso.Espresso.onView;
 import static androidx.test.espresso.action.ViewActions.click;
 import static androidx.test.espresso.assertion.ViewAssertions.matches;
+import static androidx.test.espresso.matcher.ViewMatchers.isEnabled;
 import static androidx.test.espresso.matcher.ViewMatchers.withId;
 import static androidx.test.espresso.matcher.ViewMatchers.withText;
 
+import static com.example.group10.config.AppConstants.NO_APPLICATION_POSTED;
 import static com.example.group10.config.AppConstants.NO_APPLICATION_SELECTED;
+
+import static org.hamcrest.Matchers.not;
 
 import android.content.Intent;
 
@@ -29,6 +33,8 @@ public class SelectApplicationEspressoTest {
     @Before
     public void setup() {
         Intent intent = new Intent(ApplicationProvider.getApplicationContext(), SelectApplicationActivity.class);
+        intent.putExtra("userEmail", "jobtest@dal.ca");
+        intent.putExtra("selectedJobId", "1");
         scenario = ActivityScenario.launch(intent);
     }
 
@@ -36,5 +42,15 @@ public class SelectApplicationEspressoTest {
     public void checkIfNoApplicationSelected() {
         onView(withId(R.id.reviewApplicationDetailsButton)).perform(click());
         onView(withId(R.id.statusLabelSelectApplication)).check(matches(withText(NO_APPLICATION_SELECTED)));
+    }
+
+    @Test
+    public void checkIfNoApplications() {
+        Intent intent = new Intent(ApplicationProvider.getApplicationContext(), SelectApplicationActivity.class);
+        intent.putExtra("selectedJobId", "invalidId");
+        scenario = ActivityScenario.launch(intent);
+        onView(withId(R.id.applicationSpinner)).check(matches(not(isEnabled())));
+        onView(withId(R.id.reviewApplicationDetailsButton)).check(matches(not(isEnabled())));
+        onView(withId(R.id.statusLabelSelectApplication)).check(matches(withText(NO_APPLICATION_POSTED)));
     }
 }
