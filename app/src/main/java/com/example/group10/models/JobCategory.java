@@ -11,5 +11,6 @@ public enum JobCategory {
     Legal,
     Construction,
     Retail,
-    Transportation
+    Transportation,
+    Other
 }

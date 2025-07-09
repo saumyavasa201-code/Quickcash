@@ -51,6 +51,7 @@ android {
         androidTestImplementation(libs.androidx.test.runner)
         androidTestImplementation(libs.androidx.test.rules)
         androidTestImplementation(libs.espresso.core)
+        androidTestImplementation(libs.androidx.espresso.contrib)
         androidTestImplementation(libs.mockito.android)
         androidTestImplementation(libs.uiautomator)
 
@@ -66,5 +67,7 @@ dependencies {
     implementation(libs.play.services.maps)
     implementation(libs.appcompat)
     implementation(libs.constraintlayout)
+    implementation(libs.material)
+    implementation(libs.activity)
     implementation(libs.androidx.espresso.intents)
 }

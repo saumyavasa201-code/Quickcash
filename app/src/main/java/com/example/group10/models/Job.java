@@ -1,21 +1,26 @@
 package com.example.group10.models;
 
+import android.location.Location;
+
+import com.google.android.gms.maps.model.LatLng;
+
 public class Job {
     private String id;
     private String title;
     private String description;
+    private double latitude;
+    private double longitude;
     private String location;
-    private Double latitude;
-    private Double longitude;
     private JobCategory category;
     private String employerEmail;
     private JobStatus status;
+    private float distanceFromUserKm;
 
     //REQUIRED. Firebase will throw errors if this is not present.
     public Job() {
     }
 
-    public Job(String id, String title, String description, String location, Double latitude, Double longitude, JobCategory category, String employerEmail, JobStatus status) {
+    public Job(String id, String title, String description, double latitude, double longitude, String location, JobCategory category, String employerEmail, JobStatus status) {
         this.id = id;
         this.title = title;
         this.description = description;
@@ -59,19 +64,19 @@ public class Job {
         this.location = location;
     }
 
-    public Double getLatitude() {
+    public double getLatitude() {
         return latitude;
     }
 
-    public void setLatitude(Double latitude) {
+    public void setLatitude(double latitude) {
         this.latitude = latitude;
     }
 
-    public Double getLongitude() {
+    public double getLongitude() {
         return longitude;
     }
 
-    public void setLongitude(Double longitude) {
+    public void setLongitude(double longitude) {
         this.longitude = longitude;
     }
 
@@ -98,4 +103,23 @@ public class Job {
     public void setStatus(JobStatus status) {
         this.status = status;
     }
+
+    public void setDistanceFromUserKm(float distance) {
+        this.distanceFromUserKm = distance;
+    }
+
+    public float getDistanceFromUserKm() {
+        return this.distanceFromUserKm;
+    }
+
+    public float calculateDistanceInKm(LatLng from, LatLng to) {
+        float[] results = new float[1];
+        Location.distanceBetween(from.latitude, from.longitude, to.latitude, to.longitude, results);
+        return results[0] / 1000f; // convert meters to kilometers
+    }
+
+    public LatLng getLatLng(){
+        return new LatLng(this.getLatitude(), this.getLongitude());
+    }
+
 }

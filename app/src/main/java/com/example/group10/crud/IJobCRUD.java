@@ -16,6 +16,12 @@ public interface IJobCRUD {
     void getJob(String jobId, ResultCallback<Job> callback);
 
     /**
+     * Fetch all jobs.
+     * @param callback Callback for result.
+     */
+    void getJobs(ResultCallback<Job[]> callback);
+
+    /**
      * Create a new job in the database.
      * @param job The job to create.
      * @param callback Callback for result.
@@ -37,12 +43,6 @@ public interface IJobCRUD {
     void deleteJob(String jobId, ResultCallback<Job> callback);
 
     /**
-     * Get all jobs from the database.
-     * @param callback Callback for result.
-     */
-    void getAllJobs(ResultCallback<List<Job>> callback);
-
-    /**
      * Get jobs by category.
      * @param category The job category to filter by.
      * @param callback Callback for result.
@@ -55,4 +55,11 @@ public interface IJobCRUD {
      * @param callback Callback for result.
      */
     void getJobsByStatus(String status, ResultCallback<List<Job>> callback);
-} 
+
+    /**
+     * Get open jobs posted by the currently logged in employer.
+     * @param employerEmail The email of the currently logged in employer.
+     * @param callback Callback for result.
+     */
+    void getOpenJobsByEmployer(String employerEmail, ResultCallback<List<Job>> callback);
+}

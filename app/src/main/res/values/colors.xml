@@ -3,4 +3,6 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
     <color name="primary">#7D79FF</color>
+    <color name="accept">#41B038</color>
+    <color name="decline">#DB4242</color>
 </resources>
