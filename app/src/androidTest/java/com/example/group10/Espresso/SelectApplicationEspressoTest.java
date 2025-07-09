@@ -33,8 +33,8 @@ public class SelectApplicationEspressoTest {
     @Before
     public void setup() {
         Intent intent = new Intent(ApplicationProvider.getApplicationContext(), SelectApplicationActivity.class);
-        intent.putExtra("userEmail", "cs@dal.ca");
-        intent.putExtra("selectedJobId", "jobId234");
+        intent.putExtra("userEmail", "jobtest@dal.ca");
+        intent.putExtra("selectedJobId", "1");
         scenario = ActivityScenario.launch(intent);
     }
 
@@ -47,7 +47,7 @@ public class SelectApplicationEspressoTest {
     @Test
     public void checkIfNoApplications() {
         Intent intent = new Intent(ApplicationProvider.getApplicationContext(), SelectApplicationActivity.class);
-        intent.putExtra("selectedJobId", "1");
+        intent.putExtra("selectedJobId", "invalidId");
         scenario = ActivityScenario.launch(intent);
         onView(withId(R.id.applicationSpinner)).check(matches(not(isEnabled())));
         onView(withId(R.id.reviewApplicationDetailsButton)).check(matches(not(isEnabled())));

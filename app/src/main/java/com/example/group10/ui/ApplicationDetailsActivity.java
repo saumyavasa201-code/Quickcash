@@ -4,7 +4,6 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
-import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -18,6 +17,7 @@ import com.example.group10.R;
 import com.example.group10.crud.ApplicationCRUD;
 import com.example.group10.models.Application;
 import com.example.group10.models.ApplicationStatus;
+import com.example.group10.services.ApplicationService;
 import com.example.group10.util.ResultCallback;
 
 public class ApplicationDetailsActivity extends AppCompatActivity {
@@ -27,6 +27,7 @@ public class ApplicationDetailsActivity extends AppCompatActivity {
     public String applicationId;
     public String subjectLine;
     public String coverLetter;
+    private ApplicationService applicationService;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -45,10 +46,11 @@ public class ApplicationDetailsActivity extends AppCompatActivity {
         subjectLine = getIntent().getStringExtra("subjectLine");
         coverLetter = getIntent().getStringExtra("coverLetter");
 
-        setupNextPageButton();
+        applicationService = new ApplicationService(new ApplicationCRUD());
+
+        setupStatusButtons();
         setupLogoutButton();
         setupBackButton();
-
         showApplicationDetails();
     }
 
@@ -78,7 +80,7 @@ public class ApplicationDetailsActivity extends AppCompatActivity {
     public void showApplicationDetails() {
         TextView applicationTitleView = findViewById(R.id.userApplicationReviewText);
         TextView subjectLineView = findViewById(R.id.subjectLineReviewText);
-        EditText coverLetterView = findViewById(R.id.coverLetterReviewText);
+        TextView coverLetterView = findViewById(R.id.coverLetterReviewText);
 
         applicationTitleView.setText(applicationTitleGenerator(userEmail));
         subjectLineView.setText(subjectLine);
@@ -89,26 +91,25 @@ public class ApplicationDetailsActivity extends AppCompatActivity {
         return "Application sent by " + userEmail;
     }
 
-    public void setupNextPageButton() {
+    public void setupStatusButtons() {
         Button acceptApplicationButton = findViewById(R.id.acceptApplicationButton);
         Button declineApplicationButton = findViewById(R.id.declineApplicationButton);
-        ApplicationCRUD applicationCRUD = new ApplicationCRUD();
 
         acceptApplicationButton.setOnClickListener(v -> {
-            updateApplicationStatus(applicationCRUD, ApplicationStatus.ACCEPTED, "Application accepted");
+            updateApplicationStatus(ApplicationStatus.ACCEPTED, "Application accepted");
         });
 
         declineApplicationButton.setOnClickListener(v -> {
-            updateApplicationStatus(applicationCRUD, ApplicationStatus.DECLINED, "Application declined");
+            updateApplicationStatus(ApplicationStatus.DECLINED, "Application declined");
         });
     }
 
-    private void updateApplicationStatus(ApplicationCRUD applicationCRUD, ApplicationStatus status, String toastText) {
-        applicationCRUD.getApplication(applicationId, new ResultCallback<>() {
+    private void updateApplicationStatus(ApplicationStatus status, String toastText) {
+        applicationService.getApplication(applicationId, new ResultCallback<>() {
             @Override
             public void onSuccess(Application application) {
                 application.setStatus(status);
-                applicationCRUD.updateApplication(application, new ResultCallback<>() {
+                applicationService.updateApplication(application, new ResultCallback<>() {
                     @Override
                     public void onSuccess(Application updatedApp) {
                         Toast.makeText(ApplicationDetailsActivity.this, toastText, Toast.LENGTH_LONG).show();

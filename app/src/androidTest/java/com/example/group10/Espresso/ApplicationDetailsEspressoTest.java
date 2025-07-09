@@ -28,6 +28,11 @@ public class ApplicationDetailsEspressoTest {
     @Before
     public void setup() {
         Intent intent = new Intent(ApplicationProvider.getApplicationContext(), ApplicationDetailsActivity.class);
+        intent.putExtra("userEmail", "jobtest@dal.ca");
+        intent.putExtra("selectedJobId", "newJobId");
+        intent.putExtra("applicationId", "newApplicationId");
+        intent.putExtra("subjectLine", "testSubjectLine");
+        intent.putExtra("coverLetter", "testCoverLetter");
         scenario = ActivityScenario.launch(intent);
     }
 

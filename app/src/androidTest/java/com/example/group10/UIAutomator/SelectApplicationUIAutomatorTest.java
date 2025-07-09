@@ -35,6 +35,8 @@ public class SelectApplicationUIAutomatorTest {
         device = UiDevice.getInstance(getInstrumentation());
         Context context = ApplicationProvider.getApplicationContext();
         Intent intent = new Intent(context, SelectApplicationActivity.class);
+        intent.putExtra("userEmail", "jobtest@dal.ca");
+        intent.putExtra("selectedJobId", "1");
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_NEW_TASK);
         context.startActivity(intent);
 
@@ -51,7 +53,7 @@ public class SelectApplicationUIAutomatorTest {
     public void checkIfMovedFromSelectApplicationToApplicationDetails() throws UiObjectNotFoundException {
         UiObject spinner = device.findObject(new UiSelector().className("android.widget.Spinner"));
         spinner.click();
-        UiObject option = device.findObject(new UiSelector().className("android.widget.CheckedTextView").index(0));
+        UiObject option = device.findObject(new UiSelector().className("android.widget.CheckedTextView").index(1));
         option.click();
 
         UiObject reviewApplicationButton = device.findObject(new UiSelector().text("Review Application"));

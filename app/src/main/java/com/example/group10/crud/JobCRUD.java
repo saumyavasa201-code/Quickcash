@@ -197,7 +197,7 @@ public class JobCRUD implements IJobCRUD {
             public void onSuccess(List<Job> openJobs) {
                 List<Job> filtered = new ArrayList<>();
                 for (Job job : openJobs) {
-                    if (employerEmail.equals(job.getEmployerEmail())) {
+                    if (job != null && job.getEmployerEmail() != null && employerEmail.equals(job.getEmployerEmail())) {
                         filtered.add(job);
                     }
                 }
