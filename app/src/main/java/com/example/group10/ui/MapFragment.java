@@ -48,8 +48,6 @@ public class MapFragment extends Fragment implements OnMapReadyCallback {
     private LocationListener locationListener;
     private Marker marker;
 
-    private boolean hasCenteredToCurrentLocation = false;
-
     private ActivityResultLauncher<String> requestPermissionLauncher;
 
     private EditText manualLocationInput;
