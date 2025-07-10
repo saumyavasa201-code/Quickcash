@@ -80,7 +80,7 @@ public class LoginEspressoTest {
 
         // Launch the activity and inject the mock authenticator
         ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class);
-        scenario.onActivity(activity -> activity.authenticator = mockAuthenticator);
+        scenario.onActivity(activity -> activity.setAuthenticator(mockAuthenticator));
 
         // Perform UI actions
         onView(withId(R.id.emailEditField)).perform(typeText("emailnotindatabase@example.com"));
@@ -110,7 +110,7 @@ public class LoginEspressoTest {
 
         // Launch the activity and inject the mock authenticator
         ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class);
-        scenario.onActivity(activity -> activity.authenticator = mockAuthenticator);
+        scenario.onActivity(activity -> activity.setAuthenticator(mockAuthenticator));
 
         onView(withId(R.id.emailEditField)).perform(typeText("test@example.com"));
         onView(withId(R.id.passwordEditField)).perform(typeText("incorrectPass123!"), closeSoftKeyboard());

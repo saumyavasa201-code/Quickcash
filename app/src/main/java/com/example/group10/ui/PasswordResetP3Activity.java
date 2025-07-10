@@ -33,8 +33,12 @@ public class PasswordResetP3Activity extends AppCompatActivity implements View.O
 
     CredentialValidator validator;
 
-    public IUserService userService;
+    private IUserService userService;
     private String emailAddress;
+
+    public void setUserService(IUserService userService) {
+        this.userService = userService;
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {

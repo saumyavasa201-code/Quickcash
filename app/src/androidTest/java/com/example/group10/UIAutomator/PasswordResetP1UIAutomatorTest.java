@@ -64,7 +64,7 @@ public class PasswordResetP1UIAutomatorTest {
         }).when(mockUserService).getUser(anyString(), any(ResultCallback.class));
 
         ActivityScenario<PasswordResetP1Activity> scenario = ActivityScenario.launch(PasswordResetP1Activity.class);
-        scenario.onActivity(activity -> activity.userService = mockUserService);
+        scenario.onActivity(activity -> activity.setUserService(mockUserService));
 
         device.wait(Until.hasObject(By.pkg(launcherPackage).depth(0)), LAUNCH_TIMEOUT);
     }

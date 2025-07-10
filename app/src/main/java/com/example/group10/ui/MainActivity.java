@@ -3,6 +3,7 @@ package com.example.group10.ui;
 import static com.example.group10.config.AppConstants.EMAIL_ADDRESS_EMPTY;
 import static com.example.group10.config.AppConstants.EMAIL_ADDRESS_INVALID;
 import static com.example.group10.config.AppConstants.PASSWORD_EMPTY;
+import static com.example.group10.config.AppConstants.USER_EMAIL_KEY;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -30,11 +31,15 @@ import com.example.group10.validator.CredentialValidator;
 
 public class MainActivity extends AppCompatActivity {
 
-    public ILoginAuthenticator authenticator;
+    private ILoginAuthenticator authenticator;
     private EditText emailEditText;
     private EditText passwordEditText;
     private TextView statusLabel;
     private CredentialValidator validator;
+
+    public void setAuthenticator(ILoginAuthenticator authenticator) {
+        this.authenticator = authenticator;
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -66,39 +71,36 @@ public class MainActivity extends AppCompatActivity {
     public void setupLoginButton() {
         Button loginButton = findViewById(R.id.loginButton);
 
-        loginButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                String email = emailEditText.getText().toString().trim();
-                String password = passwordEditText.getText().toString().trim();
+        loginButton.setOnClickListener(v -> {
+            String email = emailEditText.getText().toString().trim();
+            String password = passwordEditText.getText().toString().trim();
 
-                if (email.isEmpty()) {
-                    statusLabel.setText(EMAIL_ADDRESS_EMPTY);
-                    return;
-                }
-
-                if (password.isEmpty()) {
-                    statusLabel.setText(PASSWORD_EMPTY);
-                    return;
-                }
-
-                if (!validator.isValidEmailAddress(email)) {
-                    statusLabel.setText(EMAIL_ADDRESS_INVALID);
-                    return;
-                }
-
-                authenticator.login(email, password, new ResultCallback<Role>() {
-                    @Override
-                    public void onSuccess(Role role) {
-                        navigateToDashboard(role, email);
-                    }
-
-                    @Override
-                    public void onFailure(String errorMessage) {
-                        statusLabel.setText(errorMessage);
-                    }
-                });
+            if (email.isEmpty()) {
+                statusLabel.setText(EMAIL_ADDRESS_EMPTY);
+                return;
             }
+
+            if (password.isEmpty()) {
+                statusLabel.setText(PASSWORD_EMPTY);
+                return;
+            }
+
+            if (!validator.isValidEmailAddress(email)) {
+                statusLabel.setText(EMAIL_ADDRESS_INVALID);
+                return;
+            }
+
+            authenticator.login(email, password, new ResultCallback<Role>() {
+                @Override
+                public void onSuccess(Role role) {
+                    navigateToDashboard(role, email);
+                }
+
+                @Override
+                public void onFailure(String errorMessage) {
+                    statusLabel.setText(errorMessage);
+                }
+            });
         });
     }
 
@@ -107,44 +109,38 @@ public class MainActivity extends AppCompatActivity {
      * @param role The role of the logged-in user, passed to the dashboard.
      */
     private void navigateToDashboard(Role role, String email) {
-        Class dashboard_class;
+        Class<?> dashboardClass;
         if(role == Role.EMPLOYEE){
-            dashboard_class = EmployeeDashboardActivity.class;
+            dashboardClass = EmployeeDashboardActivity.class;
         }
         else if(role == Role.EMPLOYER) {
-            dashboard_class = EmployerDashboardActivity.class;
+            dashboardClass = EmployerDashboardActivity.class;
         }
         else{
             return;
         }
-        Intent intent = new Intent(MainActivity.this, dashboard_class);
+        Intent intent = new Intent(MainActivity.this, dashboardClass);
         intent.putExtra("USER_ROLE", role.name());
-        intent.putExtra("userEmail", email);
+        intent.putExtra(USER_EMAIL_KEY, email);
         startActivity(intent);
         finish();
     }
 
     public void setupCreateAccountButton() {
         Button button = findViewById(R.id.createAccountButton);
-        button.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent myIntent = new Intent(MainActivity.this, SignupActivity.class);
-                MainActivity.this.startActivity(myIntent);
-                finish();
-            }
+        button.setOnClickListener(v -> {
+            Intent myIntent = new Intent(MainActivity.this, SignupActivity.class);
+            MainActivity.this.startActivity(myIntent);
+            finish();
         });
     }
 
     public void setupResetPasswordButton() {
         TextView button = findViewById(R.id.forgotPasswordButton);
-        button.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent myIntent = new Intent(MainActivity.this, PasswordResetP1Activity.class);
-                MainActivity.this.startActivity(myIntent);
-                finish();
-            }
+        button.setOnClickListener(v -> {
+            Intent myIntent = new Intent(MainActivity.this, PasswordResetP1Activity.class);
+            MainActivity.this.startActivity(myIntent);
+            finish();
         });
     }
 }

@@ -1,5 +1,7 @@
 package com.example.group10.ui;
 
+import static com.example.group10.config.AppConstants.USER_EMAIL_KEY;
+
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
@@ -23,10 +25,10 @@ import com.example.group10.util.ResultCallback;
 public class ApplicationDetailsActivity extends AppCompatActivity {
 
     private String userEmail;
-    public String selectedJobId;
-    public String applicationId;
-    public String subjectLine;
-    public String coverLetter;
+    private String selectedJobId;
+    private String applicationId;
+    private String subjectLine;
+    private String coverLetter;
     private ApplicationService applicationService;
 
     @Override
@@ -40,7 +42,7 @@ public class ApplicationDetailsActivity extends AppCompatActivity {
             return insets;
         });
 
-        userEmail = getIntent().getStringExtra("userEmail");
+        userEmail = getIntent().getStringExtra(USER_EMAIL_KEY);
         selectedJobId = getIntent().getStringExtra("selectedJobId");
         applicationId = getIntent().getStringExtra("applicationId");
         subjectLine = getIntent().getStringExtra("subjectLine");
@@ -56,13 +58,10 @@ public class ApplicationDetailsActivity extends AppCompatActivity {
 
     public void setupLogoutButton() {
         TextView loginButton = findViewById(R.id.dashboard_logout_5);
-        loginButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent myIntent = new Intent(ApplicationDetailsActivity.this, MainActivity.class);
-                ApplicationDetailsActivity.this.startActivity(myIntent);
-                finish();
-            }
+        loginButton.setOnClickListener(v -> {
+            Intent myIntent = new Intent(ApplicationDetailsActivity.this, MainActivity.class);
+            ApplicationDetailsActivity.this.startActivity(myIntent);
+            finish();
         });
     }
 
@@ -70,7 +69,7 @@ public class ApplicationDetailsActivity extends AppCompatActivity {
         TextView backButton = findViewById(R.id.backButtonApplicationDetails);
         backButton.setOnClickListener(v -> {
             Intent myIntent = new Intent(ApplicationDetailsActivity.this, SelectApplicationActivity.class);
-            myIntent.putExtra("userEmail", userEmail);
+            myIntent.putExtra(USER_EMAIL_KEY, userEmail);
             myIntent.putExtra("selectedJobId", selectedJobId);
             ApplicationDetailsActivity.this.startActivity(myIntent);
             finish();
@@ -95,13 +94,9 @@ public class ApplicationDetailsActivity extends AppCompatActivity {
         Button acceptApplicationButton = findViewById(R.id.acceptApplicationButton);
         Button declineApplicationButton = findViewById(R.id.declineApplicationButton);
 
-        acceptApplicationButton.setOnClickListener(v -> {
-            updateApplicationStatus(ApplicationStatus.ACCEPTED, "Application accepted");
-        });
+        acceptApplicationButton.setOnClickListener(v -> updateApplicationStatus(ApplicationStatus.ACCEPTED, "Application accepted"));
 
-        declineApplicationButton.setOnClickListener(v -> {
-            updateApplicationStatus(ApplicationStatus.DECLINED, "Application declined");
-        });
+        declineApplicationButton.setOnClickListener(v -> updateApplicationStatus(ApplicationStatus.DECLINED, "Application declined"));
     }
 
     private void updateApplicationStatus(ApplicationStatus status, String toastText) {
@@ -134,7 +129,7 @@ public class ApplicationDetailsActivity extends AppCompatActivity {
 
     protected void moveToNextPage() {
         Intent intent = new Intent(ApplicationDetailsActivity.this, ReviewApplicationsActivity.class);
-        intent.putExtra("userEmail", userEmail);
+        intent.putExtra(USER_EMAIL_KEY, userEmail);
         startActivity(intent);
         finish();
     }

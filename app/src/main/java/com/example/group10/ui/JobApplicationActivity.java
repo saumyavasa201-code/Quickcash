@@ -3,6 +3,7 @@ package com.example.group10.ui;
 import static com.example.group10.config.AppConstants.EMPTY_SUBJECT_FIELD;
 import static com.example.group10.config.AppConstants.EMPTY_COVER_LETTER;
 import static com.example.group10.config.AppConstants.JOB_APPLICATION_SUBMISSION_SUCCESS;
+import static com.example.group10.config.AppConstants.USER_EMAIL_KEY;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -47,7 +48,7 @@ public class JobApplicationActivity extends AppCompatActivity {
         applicationService = new ApplicationService(new ApplicationCRUD());
 
         jobId = getIntent().getStringExtra("JOB_ID");
-        userEmail = getIntent().getStringExtra("userEmail");
+        userEmail = getIntent().getStringExtra(USER_EMAIL_KEY);
 
         this.setupSubmitButton();
         this.setUpBackButton();
@@ -101,36 +102,30 @@ public class JobApplicationActivity extends AppCompatActivity {
 
     public void setupSubmitButton() {
         Button submitButton = findViewById(R.id.submitButton);
-        submitButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                String errorMessage = validateFields();
-                setStatusMessage(errorMessage);
-                if (!errorMessage.isEmpty()) {
-                    return;
-                } else {
-                    setSuccessMessage();
-                    application = new Application(null, jobId, userEmail, getSubjectField(), getCoverLetter(), ApplicationStatus.APPLIED);
-                    applicationService.createApplication(application, new ResultCallback<Application>() {
-                        @Override
-                        public void onSuccess(Application result) {
-                            new Handler(Looper.getMainLooper()).postDelayed(() -> {
-                                navigateToEmployeeDashboard();
-                            }, 3000);
-                        }
+        submitButton.setOnClickListener(v -> {
+            String errorMessage = validateFields();
+            setStatusMessage(errorMessage);
+            if (errorMessage.isEmpty()) {
+                setSuccessMessage();
+                application = new Application(null, jobId, userEmail, getSubjectField(), getCoverLetter(), ApplicationStatus.APPLIED);
+                applicationService.createApplication(application, new ResultCallback<Application>() {
+                    @Override
+                    public void onSuccess(Application result) {
+                        new Handler(Looper.getMainLooper()).postDelayed(() -> navigateToEmployeeDashboard(), 3000);
+                    }
 
-                        @Override
-                        public void onFailure(String errorMessage) {
-                            setStatusMessage("Submission failed: " + errorMessage);
-                        }
-                    });
-                }
+                    @Override
+                    public void onFailure(String errorMessage) {
+                        setStatusMessage("Submission failed: " + errorMessage);
+                    }
+                });
             }
         });
     }
+
     private void navigateToEmployeeDashboard(){
         Intent intent = new Intent(JobApplicationActivity.this, EmployeeDashboardActivity.class);
-        intent.putExtra("userEmail", userEmail);
+        intent.putExtra(USER_EMAIL_KEY, userEmail);
         startActivity(intent);
         finish();
     }
@@ -138,11 +133,6 @@ public class JobApplicationActivity extends AppCompatActivity {
     public void setUpBackButton() {
 
         Button backButton = findViewById(R.id.backButton);
-        backButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                navigateToEmployeeDashboard();
-            }
-        });
+        backButton.setOnClickListener(v -> navigateToEmployeeDashboard());
     }
 }

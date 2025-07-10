@@ -82,7 +82,7 @@ public class LoginUIAutomatorTest {
         }).when(mockAuthenticator).login(anyString(), anyString(), any(ResultCallback.class));
 
         ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class);
-        scenario.onActivity(activity -> activity.authenticator = mockAuthenticator);
+        scenario.onActivity(activity -> activity.setAuthenticator(mockAuthenticator));
 
         UiObject emailBox = device.findObject(new UiSelector().text("Email"));
         emailBox.setText("test@example.com");
@@ -103,7 +103,7 @@ public class LoginUIAutomatorTest {
         }).when(mockAuthenticator).login(anyString(), anyString(), any(ResultCallback.class));
 
         ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class);
-        scenario.onActivity(activity -> activity.authenticator = mockAuthenticator);
+        scenario.onActivity(activity -> activity.setAuthenticator(mockAuthenticator));
 
         UiObject emailBox = device.findObject(new UiSelector().text("Email"));
         emailBox.setText("test@example.com");

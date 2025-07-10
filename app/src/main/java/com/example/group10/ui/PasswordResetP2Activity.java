@@ -27,8 +27,12 @@ import com.example.group10.validator.CredentialValidator;
 public class PasswordResetP2Activity extends AppCompatActivity implements View.OnClickListener {
 
     CredentialValidator validator;
-    public IUserService userService;
+    private IUserService userService;
     private String emailAddress;
+
+    public void setUserService(IUserService userService) {
+        this.userService = userService;
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {

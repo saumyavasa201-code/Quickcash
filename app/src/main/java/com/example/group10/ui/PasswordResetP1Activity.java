@@ -29,7 +29,11 @@ public class PasswordResetP1Activity extends AppCompatActivity {
 
     CredentialValidator validator;
 
-    public IUserService userService;
+    private IUserService userService;
+
+    public void setUserService(IUserService userService) {
+        this.userService = userService;
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -49,18 +53,15 @@ public class PasswordResetP1Activity extends AppCompatActivity {
 
     public void setupNextPageButton() {
         Button nextPageButton = findViewById(R.id.nextButtonPasswordResetP1);
-        nextPageButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                String emailAddress = getEmailAddress();
+        nextPageButton.setOnClickListener(v -> {
+            String emailAddress = getEmailAddress();
 
-                String errorMessage = validateFields();
+            String errorMessage = validateFields();
 
-                setStatusMessage(errorMessage);
+            setStatusMessage(errorMessage);
 
-                if (errorMessage.isEmpty()) {
-                    checkIfEmailExists(emailAddress);
-                }
+            if (errorMessage.isEmpty()) {
+                checkIfEmailExists(emailAddress);
             }
         });
     }
@@ -98,13 +99,10 @@ public class PasswordResetP1Activity extends AppCompatActivity {
 
     public void setupBackButton() {
         TextView backButton = findViewById(R.id.backButtonPasswordResetP1);
-        backButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent myIntent = new Intent(PasswordResetP1Activity.this, MainActivity.class);
-                PasswordResetP1Activity.this.startActivity(myIntent);
-                finish();
-            }
+        backButton.setOnClickListener(v -> {
+            Intent myIntent = new Intent(PasswordResetP1Activity.this, MainActivity.class);
+            PasswordResetP1Activity.this.startActivity(myIntent);
+            finish();
         });
     }
 

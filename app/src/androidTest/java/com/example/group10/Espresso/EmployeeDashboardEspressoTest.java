@@ -78,15 +78,15 @@ public class EmployeeDashboardEspressoTest {
 
         Job job1 = new Job("1", "Software Engineer", "You get to engineer software. Such fun!", 44.6375399570769, -63.58739569999997, "6225 University Ave, Halifax", JobCategory.Technology, "cs@dal.ca", JobStatus.OPEN) {
             @Override public float calculateDistanceInKm(LatLng from, LatLng to) { return 10f; }
-            @Override public void setDistanceFromUserKm(float distance) {}
+            @Override public void setDistanceFromUserKm(float distance) {/* No Implementation */}
         };
         Job job2 = new Job("2", "Landscaping", "You get to scape land. Such fun!", 44.6375399570769, -63.58739569999997, "6225 University Ave, Halifax", JobCategory.Construction, "landscape4money@gmail.com", JobStatus.OPEN) {
             @Override public float calculateDistanceInKm(LatLng from, LatLng to) { return 50f; }
-            @Override public void setDistanceFromUserKm(float distance) {}
+            @Override public void setDistanceFromUserKm(float distance) {/* No Implementation */}
         };
         Job job3 = new Job("3", "Grocery Store Clerk", "You get to clerk the store. Such fun!", 44.6375399570769, -63.58739569999997, "6225 University Ave, Halifax", JobCategory.Retail, "walmart@gmail.com", JobStatus.OPEN) {
             @Override public float calculateDistanceInKm(LatLng from, LatLng to) { return 100f; }
-            @Override public void setDistanceFromUserKm(float distance) {}
+            @Override public void setDistanceFromUserKm(float distance) {/* No Implementation */}
         };
 
         sampleJobPostings = new Job[]{job1, job2, job3};
@@ -100,7 +100,7 @@ public class EmployeeDashboardEspressoTest {
         // Launch the activity and inject the mock service
         scenario = ActivityScenario.launch(EmployeeDashboardActivity.class);
         scenario.moveToState(Lifecycle.State.CREATED);
-        scenario.onActivity(activity -> activity.jobService = mockJobService);
+        scenario.onActivity(activity -> activity.setJobService(mockJobService));
         scenario.moveToState(Lifecycle.State.RESUMED);
     }
 
@@ -147,9 +147,6 @@ public class EmployeeDashboardEspressoTest {
 
     @Test
     public void checkNoJobPostings() throws InterruptedException {
-        //wait for map to update
-        Thread.sleep(5000);
-
         //Job Category Spinner
         onView(allOf(
                 withId(R.id.job_category_spinner),

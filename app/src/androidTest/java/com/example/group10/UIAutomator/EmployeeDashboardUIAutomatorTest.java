@@ -2,7 +2,7 @@ package com.example.group10.UIAutomator;
 
 import static androidx.test.platform.app.InstrumentationRegistry.getInstrumentation;
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 import android.content.Context;
@@ -32,7 +32,6 @@ import org.junit.runners.MethodSorters;
 import org.junit.FixMethodOrder;
 
 
-import java.io.IOException;
 import java.util.regex.Pattern;
 
 @FixMethodOrder(MethodSorters.NAME_ASCENDING)
@@ -50,7 +49,7 @@ public class EmployeeDashboardUIAutomatorTest {
     public MockitoRule rule = MockitoJUnit.rule();
 
     @Before
-    public void setup() throws IOException {
+    public void setup() {
         device = UiDevice.getInstance(getInstrumentation());
 
         Context context = ApplicationProvider.getApplicationContext();
@@ -101,7 +100,7 @@ public class EmployeeDashboardUIAutomatorTest {
         UiObject2 locationMarker = device.wait(
                 Until.findObject(By.descContains("Current Location Marker")), TIMEOUT);
 
-        assertTrue("Current location is not visible on the map", locationMarker != null);
+        assertNotNull("Current location is not visible on the map", locationMarker);
     }
 
     @Test
@@ -123,7 +122,7 @@ public class EmployeeDashboardUIAutomatorTest {
         UiObject2 fallbackMessage = device.wait(
                 Until.findObject(By.textContains("Enter complete address")), TIMEOUT);
 
-        assertTrue("App did not show fallback message after permission denial", fallbackMessage != null);
+        assertNotNull("App did not show fallback message after permission denial", fallbackMessage);
     }
 
     @Test
@@ -143,7 +142,7 @@ public class EmployeeDashboardUIAutomatorTest {
         UiObject2 jobMarker = device.wait(
                 Until.findObject(By.descContains("Job Location")), 5000);
 
-        assertTrue("Job markers should be visible when job list is populated", jobMarker != null);
+        assertNotNull("Job markers should be visible when job list is populated", jobMarker);
     }
 
     @Test
@@ -155,13 +154,13 @@ public class EmployeeDashboardUIAutomatorTest {
         }
 
         // Wait for the location and distances to be calculated
-        device.waitForIdle(5000);
+        device.waitForIdle(TIMEOUT);
 
         // Find any TextView showing distance
         UiObject2 distanceText = device.wait(
                 Until.findObject(By.text(Pattern.compile(".*km"))), TIMEOUT);
 
-        assertTrue("Distance text was not found in job list", distanceText != null);
+        assertNotNull("Distance text was not found in job list", distanceText);
 
         String distanceValue = distanceText.getText();
         System.out.println("Found distance text: " + distanceValue);
@@ -176,13 +175,13 @@ public class EmployeeDashboardUIAutomatorTest {
         }
 
         // Wait for UI to settle and distances to update
-        device.waitForIdle(5000);
+        device.waitForIdle(TIMEOUT);
 
         // Find the job distance TextView by resource ID
         UiObject2 distanceText = device.wait(
                 Until.findObject(By.res("com.example.group10", "job_distance")), TIMEOUT);
 
-        assertTrue("Distance TextView not found", distanceText != null);
+        assertNotNull("Distance TextView not found", distanceText);
         String distanceStr = distanceText.getText(); // e.g., "4.27 km"
         // Remove non-numeric parts (like " km") to parse float easily
         String numericPart = distanceStr.replaceAll("[^0-9.]", "");
@@ -191,10 +190,12 @@ public class EmployeeDashboardUIAutomatorTest {
         assertTrue("Distance should be greater than 0, but was: " + distanceValue, distanceValue > 0f);
     }
 
-
-
     @Test
     public void checkIfMovedFromEmployeeDashboardToJobDetailsPage() throws UiObjectNotFoundException {
+        UiObject jobPosting = device.findObject(new UiSelector().text("Software Engineer"));
+        jobPosting.clickAndWaitForNewWindow();
 
+        UiObject title = device.findObject(new UiSelector().text("Job Details"));
+        assertTrue(title.exists());
     }
 }

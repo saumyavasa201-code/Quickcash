@@ -1,8 +1,9 @@
 package com.example.group10.config;
 
-import java.util.SplittableRandom;
-
 public class AppConstants {
+    private AppConstants(){
+
+    }
     public static final String FIRST_NAME_INVALID = "First name is invalid";
     public static final String FIRST_NAME_EMPTY = "First name is empty";
     public static final String LAST_NAME_INVALID = "Last name is invalid";
@@ -37,6 +38,7 @@ public class AppConstants {
     public static final String FIREBASE_URL = "https://group10userdatabase-default-rtdb.firebaseio.com";
     public static final String JOB_NOT_FOUND = "Job not found";
     public static final String JOB_ALREADY_EXISTS = "Job with this ID already exists";
+    public static final String USER_EMAIL_KEY = "userEmail";
     public static final String JOB_TITLE_EMPTY = "Job title is empty";
     public static final String JOB_DESCRIPTION_EMPTY = "Job description is empty";
     public static final String JOB_LOCATION_EMPTY = "Location is required";

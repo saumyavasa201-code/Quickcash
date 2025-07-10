@@ -147,17 +147,17 @@ public class SignupActivity extends AppCompatActivity {
      * @param role The role of the logged-in user, passed to the dashboard.
      */
     private void navigateToDashboard(Role role) {
-        Class dashboard_class;
+        Class<?> dashboardClass;
         if(role == Role.EMPLOYEE){
-            dashboard_class = EmployeeDashboardActivity.class;
+            dashboardClass = EmployeeDashboardActivity.class;
         }
         else if(role == Role.EMPLOYER) {
-            dashboard_class = EmployerDashboardActivity.class;
+            dashboardClass = EmployerDashboardActivity.class;
         }
         else{
             return;
         }
-        Intent intent = new Intent(SignupActivity.this, dashboard_class);
+        Intent intent = new Intent(SignupActivity.this, dashboardClass);
         intent.putExtra("USER_ROLE", role.name());
         startActivity(intent);
         finish();
@@ -287,39 +287,36 @@ public class SignupActivity extends AppCompatActivity {
      */
     public void setupSignupButton() {
         Button signupButton = findViewById(R.id.signupButton);
-        signupButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                String errorMessage = validateFields();
-                setStatusMessage(errorMessage);
-                if (!errorMessage.isEmpty()) {
-                    return;
+        signupButton.setOnClickListener(v -> {
+            String errorMessage = validateFields();
+            setStatusMessage(errorMessage);
+            if (!errorMessage.isEmpty()) {
+                return;
+            }
+
+            User user = new User(
+                    getFirstName(),
+                    getLastName(),
+                    getEmailAddress(),
+                    getPassword(),
+                    getSecurityQuestion(),
+                    getSecurityAnswer(),
+                    Role.valueOf(getRole().toUpperCase()));
+
+            Role roleObject= Role.valueOf(getRole().toUpperCase());
+            firebaseService.createUser(user, new ResultCallback<User>(){
+
+                @Override
+                public void onSuccess(User result) {
+                    navigateToDashboard(roleObject);
                 }
 
-                User user = new User(
-                        getFirstName(),
-                        getLastName(),
-                        getEmailAddress(),
-                        getPassword(),
-                        getSecurityQuestion(),
-                        getSecurityAnswer(),
-                        Role.valueOf(getRole().toUpperCase()));
+                @Override
+                public void onFailure(String errorMessage) {
+                    setStatusMessage(errorMessage);
+                }
+            });
 
-                Role roleObject= Role.valueOf(getRole().toUpperCase());
-                firebaseService.createUser(user, new ResultCallback<User>(){
-
-                    @Override
-                    public void onSuccess(User result) {
-                        navigateToDashboard(roleObject);
-                    }
-
-                    @Override
-                    public void onFailure(String errorMessage) {
-                        setStatusMessage(errorMessage);
-                    }
-                });
-
-            }
         });
     }
 }

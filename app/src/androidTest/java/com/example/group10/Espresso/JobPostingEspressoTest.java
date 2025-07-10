@@ -38,7 +38,7 @@ public class JobPostingEspressoTest {
     }
     @Test
     public void checkIfNavigatedFromEmployerDashboard() {
-        ActivityScenario<EmployerDashboardActivity> dashboardScenario = ActivityScenario.launch(EmployerDashboardActivity.class);
+        ActivityScenario.launch(EmployerDashboardActivity.class);
         onView(withId(R.id.createJobPostingButton)).perform(click());
         onView(withId(R.id.createJobPostingTextView)).check(matches(isDisplayed()));
     }

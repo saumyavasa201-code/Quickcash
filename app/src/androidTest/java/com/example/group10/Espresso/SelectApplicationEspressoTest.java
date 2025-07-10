@@ -9,6 +9,7 @@ import static androidx.test.espresso.matcher.ViewMatchers.withText;
 
 import static com.example.group10.config.AppConstants.NO_APPLICATION_POSTED;
 import static com.example.group10.config.AppConstants.NO_APPLICATION_SELECTED;
+import static com.example.group10.config.AppConstants.USER_EMAIL_KEY;
 
 import static org.hamcrest.Matchers.not;
 
@@ -33,7 +34,7 @@ public class SelectApplicationEspressoTest {
     @Before
     public void setup() {
         Intent intent = new Intent(ApplicationProvider.getApplicationContext(), SelectApplicationActivity.class);
-        intent.putExtra("userEmail", "jobtest@dal.ca");
+        intent.putExtra(USER_EMAIL_KEY, "jobtest@dal.ca");
         intent.putExtra("selectedJobId", "1");
         scenario = ActivityScenario.launch(intent);
     }

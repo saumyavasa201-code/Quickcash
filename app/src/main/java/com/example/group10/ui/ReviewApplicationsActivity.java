@@ -2,6 +2,7 @@ package com.example.group10.ui;
 
 import static com.example.group10.config.AppConstants.NO_JOBS_POSTED;
 import static com.example.group10.config.AppConstants.NO_JOB_SELECTED;
+import static com.example.group10.config.AppConstants.USER_EMAIL_KEY;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -47,7 +48,7 @@ public class ReviewApplicationsActivity extends AppCompatActivity {
             return insets;
         });
 
-        userEmail = getIntent().getStringExtra("userEmail");
+        userEmail = getIntent().getStringExtra(USER_EMAIL_KEY);
         viewApplicationsButton = findViewById(R.id.viewApplicationsButton);
         jobSpinner = findViewById(R.id.jobSpinner);
 
@@ -61,13 +62,10 @@ public class ReviewApplicationsActivity extends AppCompatActivity {
 
     public void setupLogoutButton() {
         TextView loginButton = findViewById(R.id.dashboard_logout_3);
-        loginButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent myIntent = new Intent(ReviewApplicationsActivity.this, MainActivity.class);
-                ReviewApplicationsActivity.this.startActivity(myIntent);
-                finish();
-            }
+        loginButton.setOnClickListener(v -> {
+            Intent myIntent = new Intent(ReviewApplicationsActivity.this, MainActivity.class);
+            ReviewApplicationsActivity.this.startActivity(myIntent);
+            finish();
         });
     }
 
@@ -75,7 +73,7 @@ public class ReviewApplicationsActivity extends AppCompatActivity {
         TextView backButton = findViewById(R.id.backButtonReviewApplications);
         backButton.setOnClickListener(v -> {
             Intent myIntent = new Intent(ReviewApplicationsActivity.this, EmployerDashboardActivity.class);
-            myIntent.putExtra("userEmail", userEmail);
+            myIntent.putExtra(USER_EMAIL_KEY, userEmail);
             ReviewApplicationsActivity.this.startActivity(myIntent);
             finish();
         });
@@ -120,26 +118,23 @@ public class ReviewApplicationsActivity extends AppCompatActivity {
     }
 
     public void setupNextPageButton() {
-        viewApplicationsButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                int selectedIndex = jobSpinner.getSelectedItemPosition();
+        viewApplicationsButton.setOnClickListener(v -> {
+            int selectedIndex = jobSpinner.getSelectedItemPosition();
 
-                if (selectedIndex == 0) {
-                    setStatusMessage(NO_JOB_SELECTED);
-                    return;
-                }
-
-                Job selectedJob = jobList.get(selectedIndex - 1);
-                moveToNextPage(selectedJob);
+            if (selectedIndex == 0) {
+                setStatusMessage(NO_JOB_SELECTED);
+                return;
             }
+
+            Job selectedJob = jobList.get(selectedIndex - 1);
+            moveToNextPage(selectedJob);
         });
     }
 
     protected void moveToNextPage(Job selectedJob) {
         Intent intent = new Intent(ReviewApplicationsActivity.this, SelectApplicationActivity.class);
         intent.putExtra("selectedJobId", selectedJob.getId());
-        intent.putExtra("userEmail", userEmail);
+        intent.putExtra(USER_EMAIL_KEY, userEmail);
         startActivity(intent);
         finish();
     }

@@ -1,5 +1,7 @@
 package com.example.group10.ui;
 
+import static com.example.group10.config.AppConstants.USER_EMAIL_KEY;
+
 import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
@@ -30,12 +32,16 @@ import com.example.group10.util.JobFilterUtil;
 import com.example.group10.util.ResultCallback;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 
 public class EmployeeDashboardActivity extends AppCompatActivity {
 
     private Job[] jobPostings;
+
+    private Job[] filteredJobPostings;
     private JobPostingsAdapter jobPostingsAdapter;
 
     private String lastSearchQuery = "";
@@ -43,9 +49,11 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
     private int distanceProgress = 50;
     private TextView statusLabel;
 
-    public IJobService jobService = new JobService(new JobCRUD());
+    private IJobService jobService = new JobService(new JobCRUD());
 
-    private String userEmail;
+    public void setJobService(IJobService jobService) {
+        this.jobService = jobService;
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -59,15 +67,18 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
             return insets;
         });
 
+        String userEmail;
         if (savedInstanceState != null) {
-            userEmail = savedInstanceState.getString("userEmail");
+            userEmail = savedInstanceState.getString(USER_EMAIL_KEY);
         } else {
-            userEmail = getIntent().getStringExtra("userEmail");
+            userEmail = getIntent().getStringExtra(USER_EMAIL_KEY);
         }
 
         //Prevent from crashing
         jobPostings = new Job[]{};
+        filteredJobPostings = jobPostings;
         jobPostingsAdapter = new JobPostingsAdapter(jobPostings,userEmail);
+
     }
 
     //So we have time to inject mock services for testing
@@ -88,10 +99,9 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
     private void filterJobs(){
         Job[] filteredJobsByCategory = JobFilterUtil.filterByCategory(jobPostings, lastSelectedCategory);
         Job[] filteredJobsByCategoryAndQuery = JobFilterUtil.filterByQuery(filteredJobsByCategory, lastSearchQuery);
-        Job[] filteredJobs = JobFilterUtil.filterByDistance(filteredJobsByCategoryAndQuery, distanceProgress);
-        jobPostingsAdapter.updateJobs(filteredJobs);
-        updateGoogleMapMarkers(filteredJobs);
-        if (filteredJobs.length == 0) {
+        filteredJobPostings = JobFilterUtil.filterByDistance(filteredJobsByCategoryAndQuery, distanceProgress);
+        jobPostingsAdapter.updateJobs(filteredJobPostings);
+        if (filteredJobPostings.length == 0) {
             statusLabel.setText(AppConstants.NO_JOB_RESULTS);
         } else {
             statusLabel.setText("");
@@ -114,26 +124,21 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
     }
 
     private void setupSearchButton() {
-        findViewById(R.id.job_listings_search_button).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                EditText searchBar = findViewById(R.id.job_listings_search_bar);
+        findViewById(R.id.job_listings_search_button).setOnClickListener(v -> {
+            EditText searchBar = findViewById(R.id.job_listings_search_bar);
 
-                lastSearchQuery = searchBar.getText().toString();
-                filterJobs();
-            }
+            lastSearchQuery = searchBar.getText().toString();
+            filterJobs();
+            updateGoogleMapMarkers(filteredJobPostings);
         });
     }
 
     public void setupLogoutButton() {
         TextView loginButton = findViewById(R.id.dashboard_logout);
-        loginButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent myIntent = new Intent(EmployeeDashboardActivity.this, MainActivity.class);
-                EmployeeDashboardActivity.this.startActivity(myIntent);
-                finish();
-            }
+        loginButton.setOnClickListener(v -> {
+            Intent myIntent = new Intent(EmployeeDashboardActivity.this, MainActivity.class);
+            EmployeeDashboardActivity.this.startActivity(myIntent);
+            finish();
         });
     }
 
@@ -147,9 +152,10 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
                 distanceSeekValueTextView.setText(progress + " km");
                 distanceProgress = progress;
             }
-            @Override public void onStartTrackingTouch(SeekBar seekBar) {}
+            @Override public void onStartTrackingTouch(SeekBar seekBar) {/*No implementation*/}
             @Override public void onStopTrackingTouch(SeekBar seekBar) {
                 filterJobs();
+                updateGoogleMapMarkers(filteredJobPostings);
             }
         });
 
@@ -163,8 +169,11 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
             job.setDistanceFromUserKm(distance);
         }
 
+        Arrays.sort(jobPostings, Comparator.comparingDouble(Job::getDistanceFromUserKm));
+
         if (jobPostingsAdapter != null) {
             jobPostingsAdapter.notifyDataSetChanged();
+            filterJobs();
         }
     }
 
@@ -192,18 +201,21 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
             public void onItemSelected(android.widget.AdapterView<?> parent, View view, int position, long id) {
                 lastSelectedCategory = parent.getItemAtPosition(position).toString();
                 filterJobs();
+                updateGoogleMapMarkers(filteredJobPostings);
             }
 
             @Override
             public void onNothingSelected(android.widget.AdapterView<?> parent) {
                 lastSelectedCategory = AppConstants.JOB_CATEGORY_DEFAULT_VALUE;
                 filterJobs();
+                updateGoogleMapMarkers(filteredJobPostings);
             }
         });
     }
 
     public void setupJobPostings() {
         filterJobs();
+        updateGoogleMapMarkers(filteredJobPostings);
         RecyclerView recyclerView = findViewById(R.id.job_postings_list);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
         recyclerView.setAdapter(jobPostingsAdapter);
@@ -215,6 +227,7 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
             public void onSuccess(Job[] result) {
                 jobPostings = result;
                 filterJobs();
+                updateGoogleMapMarkers(filteredJobPostings);
                 if(jobPostings.length == 0){
                     statusLabel.setText(AppConstants.NO_JOB_RESULTS);
                 }else{
