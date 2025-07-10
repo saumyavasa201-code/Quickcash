@@ -169,34 +169,31 @@ public class CreateJobPostingActivity extends AppCompatActivity {
             return;
         }
         Geocoder geocoder = new Geocoder(this);
-        try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                geocoder.getFromLocationName(location, 1, new Geocoder.GeocodeListener() {
-                    @Override
-                    public void onGeocode(@NonNull List<Address> addresses) {
-                        if (!addresses.isEmpty()) {
-                            Address address = addresses.get(0);
-                            Double[] coordinate = new Double[2];
-                            coordinate[0] = address.getLatitude();
-                            coordinate[1] = address.getLongitude();
-                            callback.onSuccess(coordinate);
-                        }
-                        else {
-                            callback.onFailure("Location is not found");
-                        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            geocoder.getFromLocationName(location, 1, new Geocoder.GeocodeListener() {
+                @Override
+                public void onGeocode(@NonNull List<Address> addresses) {
+                    if (!addresses.isEmpty()) {
+                        Address address = addresses.get(0);
+                        Double[] coordinate = new Double[2];
+                        coordinate[0] = address.getLatitude();
+                        coordinate[1] = address.getLongitude();
+                        callback.onSuccess(coordinate);
                     }
+                    else {
+                        callback.onFailure("Location is not found");
+                    }
+                }
 
-                    @Override
-                    public void onError(String errorMessage) {
-                        // Error fallback
-                        callback.onFailure(errorMessage);
-                    }
-                });
-            }
+                @Override
+                public void onError(String errorMessage) {
+                    // Error fallback
+                    callback.onFailure(errorMessage);
+                }
+            });
         }
-        catch (IOException e) {
-         e.printStackTrace();
-         callback.onFailure("Error converting location");
+        else{
+            callback.onFailure("Error converting location");
         }
     }
     public void setupPostJobButton() {

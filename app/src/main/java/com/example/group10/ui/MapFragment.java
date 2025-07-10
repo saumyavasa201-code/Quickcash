@@ -157,6 +157,7 @@ public class MapFragment extends Fragment implements OnMapReadyCallback {
 
                 LatLng position = new LatLng(latitude, longitude);
 
+                Marker oldPosition = marker;
                 if (marker != null) {
                     marker.remove();
                 }
@@ -167,11 +168,12 @@ public class MapFragment extends Fragment implements OnMapReadyCallback {
                     activity.updateJobDistances(position);
                 }
 
-                // Only center camera once
-                if (!hasCenteredToCurrentLocation) {
+                // Only center camera if there is a change in position
+                if (oldPosition != null &&
+                    (position.latitude != oldPosition.getPosition().latitude ||
+                    position.longitude != oldPosition.getPosition().longitude)) {
                     googleMap.setMaxZoomPreference(15);
                     googleMap.moveCamera(CameraUpdateFactory.newLatLngZoom(position, 11));
-                    hasCenteredToCurrentLocation = true;
                 }
 
             }

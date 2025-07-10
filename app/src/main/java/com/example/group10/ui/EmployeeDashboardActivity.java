@@ -32,12 +32,16 @@ import com.example.group10.util.JobFilterUtil;
 import com.example.group10.util.ResultCallback;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 
 public class EmployeeDashboardActivity extends AppCompatActivity {
 
     private Job[] jobPostings;
+
+    private Job[] filteredJobPostings;
     private JobPostingsAdapter jobPostingsAdapter;
 
     private String lastSearchQuery = "";
@@ -72,7 +76,9 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
 
         //Prevent from crashing
         jobPostings = new Job[]{};
+        filteredJobPostings = jobPostings;
         jobPostingsAdapter = new JobPostingsAdapter(jobPostings,userEmail);
+
     }
 
     //So we have time to inject mock services for testing
@@ -93,10 +99,9 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
     private void filterJobs(){
         Job[] filteredJobsByCategory = JobFilterUtil.filterByCategory(jobPostings, lastSelectedCategory);
         Job[] filteredJobsByCategoryAndQuery = JobFilterUtil.filterByQuery(filteredJobsByCategory, lastSearchQuery);
-        Job[] filteredJobs = JobFilterUtil.filterByDistance(filteredJobsByCategoryAndQuery, distanceProgress);
-        jobPostingsAdapter.updateJobs(filteredJobs);
-        updateGoogleMapMarkers(filteredJobs);
-        if (filteredJobs.length == 0) {
+        filteredJobPostings = JobFilterUtil.filterByDistance(filteredJobsByCategoryAndQuery, distanceProgress);
+        jobPostingsAdapter.updateJobs(filteredJobPostings);
+        if (filteredJobPostings.length == 0) {
             statusLabel.setText(AppConstants.NO_JOB_RESULTS);
         } else {
             statusLabel.setText("");
@@ -124,6 +129,7 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
 
             lastSearchQuery = searchBar.getText().toString();
             filterJobs();
+            updateGoogleMapMarkers(filteredJobPostings);
         });
     }
 
@@ -149,6 +155,7 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
             @Override public void onStartTrackingTouch(SeekBar seekBar) {/*No implementation*/}
             @Override public void onStopTrackingTouch(SeekBar seekBar) {
                 filterJobs();
+                updateGoogleMapMarkers(filteredJobPostings);
             }
         });
 
@@ -162,8 +169,11 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
             job.setDistanceFromUserKm(distance);
         }
 
+        Arrays.sort(jobPostings, Comparator.comparingDouble(Job::getDistanceFromUserKm));
+
         if (jobPostingsAdapter != null) {
             jobPostingsAdapter.notifyDataSetChanged();
+            filterJobs();
         }
     }
 
@@ -191,18 +201,21 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
             public void onItemSelected(android.widget.AdapterView<?> parent, View view, int position, long id) {
                 lastSelectedCategory = parent.getItemAtPosition(position).toString();
                 filterJobs();
+                updateGoogleMapMarkers(filteredJobPostings);
             }
 
             @Override
             public void onNothingSelected(android.widget.AdapterView<?> parent) {
                 lastSelectedCategory = AppConstants.JOB_CATEGORY_DEFAULT_VALUE;
                 filterJobs();
+                updateGoogleMapMarkers(filteredJobPostings);
             }
         });
     }
 
     public void setupJobPostings() {
         filterJobs();
+        updateGoogleMapMarkers(filteredJobPostings);
         RecyclerView recyclerView = findViewById(R.id.job_postings_list);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
         recyclerView.setAdapter(jobPostingsAdapter);
@@ -214,6 +227,7 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
             public void onSuccess(Job[] result) {
                 jobPostings = result;
                 filterJobs();
+                updateGoogleMapMarkers(filteredJobPostings);
                 if(jobPostings.length == 0){
                     statusLabel.setText(AppConstants.NO_JOB_RESULTS);
                 }else{
