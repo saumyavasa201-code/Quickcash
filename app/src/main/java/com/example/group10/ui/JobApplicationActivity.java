@@ -102,30 +102,23 @@ public class JobApplicationActivity extends AppCompatActivity {
 
     public void setupSubmitButton() {
         Button submitButton = findViewById(R.id.submitButton);
-        submitButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                String errorMessage = validateFields();
-                setStatusMessage(errorMessage);
-                if (!errorMessage.isEmpty()) {
-                    return;
-                } else {
-                    setSuccessMessage();
-                    application = new Application(null, jobId, userEmail, getSubjectField(), getCoverLetter(), ApplicationStatus.APPLIED);
-                    applicationService.createApplication(application, new ResultCallback<Application>() {
-                        @Override
-                        public void onSuccess(Application result) {
-                            new Handler(Looper.getMainLooper()).postDelayed(() -> {
-                                navigateToEmployeeDashboard();
-                            }, 3000);
-                        }
+        submitButton.setOnClickListener(v -> {
+            String errorMessage = validateFields();
+            setStatusMessage(errorMessage);
+            if (errorMessage.isEmpty()) {
+                setSuccessMessage();
+                application = new Application(null, jobId, userEmail, getSubjectField(), getCoverLetter(), ApplicationStatus.APPLIED);
+                applicationService.createApplication(application, new ResultCallback<Application>() {
+                    @Override
+                    public void onSuccess(Application result) {
+                        new Handler(Looper.getMainLooper()).postDelayed(() -> navigateToEmployeeDashboard(), 3000);
+                    }
 
-                        @Override
-                        public void onFailure(String errorMessage) {
-                            setStatusMessage("Submission failed: " + errorMessage);
-                        }
-                    });
-                }
+                    @Override
+                    public void onFailure(String errorMessage) {
+                        setStatusMessage("Submission failed: " + errorMessage);
+                    }
+                });
             }
         });
     }
