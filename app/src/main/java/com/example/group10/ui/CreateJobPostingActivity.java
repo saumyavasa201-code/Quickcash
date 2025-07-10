@@ -8,9 +8,8 @@ import static com.example.group10.config.AppConstants.JOB_CATEGORY_NOT_SELECTED;
 
 import static com.example.group10.config.AppConstants.USER_EMAIL_KEY;
 
-import static com.example.group10.config.AppConstants.USER_EMAIL_KEY;
-
 import android.content.Intent;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
@@ -20,10 +19,11 @@ import android.widget.EditText;
 import android.widget.Spinner;
 import android.location.Address;
 import android.location.Geocoder;
-
+import android.widget.Toast;
 
 
 import androidx.activity.EdgeToEdge;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -99,7 +99,7 @@ public class CreateJobPostingActivity extends AppCompatActivity {
         categories[9] = "Construction";
         categories[10] = "Retail";
         categories[11] = "Transportation";
-        ArrayAdapter<String> categoryAdapter = new ArrayAdapter<String>(this, android.R.layout.simple_spinner_item, categories);
+        ArrayAdapter<String> categoryAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, categories);
         categoryAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         categorySpinner.setAdapter(categoryAdapter);
     }
@@ -124,29 +124,20 @@ public class CreateJobPostingActivity extends AppCompatActivity {
         return categorySpinner.getSelectedItem().toString().trim();
     }
     private String validateJobTitle(String jobTitle){
-        if(jobTitle.isEmpty()){
-            return JOB_TITLE_EMPTY;
-        }
-        else if (!credentialValidator.isValidJobTitle(jobTitle)) {
+        if(jobTitle.isEmpty() || !credentialValidator.isValidJobTitle(jobTitle)){
             return JOB_TITLE_EMPTY;
         }
         return "";
     }
     private String validateJobDescription(String jobDescription){
-        if(jobDescription.isEmpty()){
-            return JOB_DESCRIPTION_EMPTY;
-        }
-        else if(!credentialValidator.isValidJobDescription(jobDescription)){
+        if(jobDescription.isEmpty() || !credentialValidator.isValidJobDescription(jobDescription)){
             return JOB_DESCRIPTION_EMPTY;
         }
         return "";
     }
 
     private String validateLocation(String location){
-        if(location.isEmpty()){
-            return JOB_LOCATION_EMPTY;
-        }
-        else if(!credentialValidator.isValidLocation(location)){
+        if(location.isEmpty() || !credentialValidator.isValidLocation(location)){
             return JOB_LOCATION_EMPTY;
         }
         return "";
@@ -178,18 +169,29 @@ public class CreateJobPostingActivity extends AppCompatActivity {
             return;
         }
         Geocoder geocoder = new Geocoder(this);
-        List<Address> addressList;
         try {
-            addressList = geocoder.getFromLocationName(location, 1);
-            if (!addressList.isEmpty()) {
-                Address address = addressList.get(0);
-                Double[] coordinate = new Double[2];
-                coordinate[0] = address.getLatitude();
-                coordinate[1] = address.getLongitude();
-                callback.onSuccess(coordinate);
-            }
-            else {
-                callback.onFailure("Location is not found");
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                geocoder.getFromLocationName(location, 1, new Geocoder.GeocodeListener() {
+                    @Override
+                    public void onGeocode(@NonNull List<Address> addresses) {
+                        if (!addresses.isEmpty()) {
+                            Address address = addresses.get(0);
+                            Double[] coordinate = new Double[2];
+                            coordinate[0] = address.getLatitude();
+                            coordinate[1] = address.getLongitude();
+                            callback.onSuccess(coordinate);
+                        }
+                        else {
+                            callback.onFailure("Location is not found");
+                        }
+                    }
+
+                    @Override
+                    public void onError(String errorMessage) {
+                        // Error fallback
+                        callback.onFailure(errorMessage);
+                    }
+                });
             }
         }
         catch (IOException e) {
@@ -199,9 +201,7 @@ public class CreateJobPostingActivity extends AppCompatActivity {
     }
     public void setupPostJobButton() {
         Button postJobButton = findViewById(R.id.postJobButton);
-        postJobButton.setOnClickListener(new View.OnClickListener() {
-        @Override
-        public void onClick(View v) {
+        postJobButton.setOnClickListener(v -> {
             String errorMessage = validateFields();
             setStatusMessage(errorMessage);
             if (!errorMessage.isEmpty()) {
@@ -247,8 +247,7 @@ public class CreateJobPostingActivity extends AppCompatActivity {
                         setStatusMessage("Invalid location. Please enter valid location");
                 }
             }   );
-            }
-        });
+            });
     }
 
 }
