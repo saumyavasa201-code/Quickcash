@@ -37,4 +37,9 @@ public class AppConstants {
     public static final String FIREBASE_URL = "https://group10userdatabase-default-rtdb.firebaseio.com";
     public static final String JOB_NOT_FOUND = "Job not found";
     public static final String JOB_ALREADY_EXISTS = "Job with this ID already exists";
+    public static final String JOB_TITLE_EMPTY = "Job title is empty";
+    public static final String JOB_DESCRIPTION_EMPTY = "Job description is empty";
+    public static final String JOB_LOCATION_EMPTY = "Location is required";
+    public static final String JOB_CATEGORY_NOT_SELECTED = "Please select a category";
+    public static final String JOB_POSTING_SUCCESS = "Job posting has been created successfully";
 }

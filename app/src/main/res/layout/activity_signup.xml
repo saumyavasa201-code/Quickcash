@@ -50,10 +50,14 @@
         android:layout_height="60dp"
         android:layout_marginStart="52dp"
         android:layout_marginTop="12dp"
+        android:layout_marginEnd="59dp"
+        android:layout_marginBottom="13dp"
         android:ems="10"
         android:hint="Email"
         android:inputType="text"
         android:textSize="16sp"
+        app:layout_constraintBottom_toTopOf="@+id/passwordEditField"
+        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/firstnameEditField" />
 
@@ -63,10 +67,14 @@
         android:layout_height="60dp"
         android:layout_marginStart="52dp"
         android:layout_marginTop="12dp"
+        android:layout_marginEnd="59dp"
+        android:layout_marginBottom="12dp"
         android:ems="10"
         android:hint="Password"
         android:inputType="text"
         android:textSize="16sp"
+        app:layout_constraintBottom_toTopOf="@+id/confirmpasswordEditField"
+        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/emailEditField" />
 

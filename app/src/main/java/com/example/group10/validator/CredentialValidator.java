@@ -1,5 +1,6 @@
 package com.example.group10.validator;
 
+import com.example.group10.models.JobCategory;
 import com.example.group10.models.Role;
 
 public class CredentialValidator {
@@ -95,4 +96,43 @@ public class CredentialValidator {
     public static boolean credentialsMatch(String firstCredential, String secondCredential){
         return firstCredential.trim().equals(secondCredential.trim());
     }
-}
+
+    /**
+     * Checks if a job title string is valid and it's not empty,
+     * @param jobTitle job title
+     * @return True if the job title is valid, false if not
+     */
+    public boolean isValidJobTitle(String jobTitle) {
+        return jobTitle != null && !jobTitle.trim().isEmpty();
+    }
+
+    /**
+     * Checks if a job description string is valid. A job description is valid if it's not empty,
+     * @param jobDescription The job description to validate
+     * @return True if the job description is valid, false if not
+     */
+    public boolean isValidJobDescription(String jobDescription) {
+
+        return jobDescription != null && !jobDescription.trim().isEmpty();
+    }
+
+    /**
+     * Checks if a location string is valid. A location is valid if it's not empty,
+     * @param location The location to validate
+     * @return True if the location is valid, false if not
+     */
+    public boolean isValidLocation(String location) {
+        return location != null && !location.trim().isEmpty();
+    }
+
+    /**
+     * Checks if a job category is valid. A job category is valid if it's not null
+     * @param jobCategory The job category to validate
+     * @return True if the job category is valid, false if not
+     */
+    public boolean isValidJobCategory(JobCategory jobCategory) {
+        return jobCategory != null;
+    }
+
+
+    }
