@@ -16,7 +16,7 @@ import java.util.ArrayList;
 
 public class JobPostingsAdapter extends RecyclerView.Adapter<JobPostingsAdapter.ViewHolder>{
 
-    private List<Job> jobPostings;
+    private Job[] jobPostings;
     private String userEmail;
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
@@ -51,13 +51,13 @@ public class JobPostingsAdapter extends RecyclerView.Adapter<JobPostingsAdapter.
      * @param jobPostings List<Job> containing the data to populate views to be used
      * by RecyclerView
      */
-    public JobPostingsAdapter(List<Job> jobPostings, String userEmail) {
-        this.jobPostings = jobPostings != null ? jobPostings : new ArrayList<>();
+    public JobPostingsAdapter(Job[] jobPostings, String userEmail) {
+        this.jobPostings = jobPostings != null ? jobPostings : new Job[]{};
         this.userEmail = userEmail;
     }
 
-    public void updateJobs(List<Job> jobs) {
-        this.jobPostings = jobs != null ? jobs : new ArrayList<>();
+    public void updateJobs(Job[] jobs) {
+        this.jobPostings = jobs != null ? jobs : new Job[]{};
         notifyDataSetChanged();
     }
 
@@ -73,10 +73,13 @@ public class JobPostingsAdapter extends RecyclerView.Adapter<JobPostingsAdapter.
     // Replace the contents of a view
     @Override
     public void onBindViewHolder(ViewHolder viewHolder, final int position) {
-        Job job = jobPostings.get(position);
+        Job job = jobPostings[position];
         viewHolder.getJobTitleTextView().setText(job.getTitle());
         viewHolder.getJobCategoryTextView().setText(job.getCategory().name());
-        viewHolder.getJobDistanceTextView().setText("?" + " km");
+
+        float distance = job.getDistanceFromUserKm();
+        String distanceText = String.format("%.1f km", distance); // format to 1 decimal
+        viewHolder.getJobDistanceTextView().setText(distanceText);
 
         // Set click listener to launch JobDetailActivity
         viewHolder.itemView.setOnClickListener(v -> {
@@ -90,6 +93,6 @@ public class JobPostingsAdapter extends RecyclerView.Adapter<JobPostingsAdapter.
 
     @Override
     public int getItemCount() {
-        return jobPostings.size();
+        return jobPostings != null ? jobPostings.length : 0;
     }
 }

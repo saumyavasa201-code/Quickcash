@@ -119,8 +119,9 @@ public class JobCRUD implements IJobCRUD {
     }
 
     @Override
-    public void getAllJobs(ResultCallback<List<Job>> callback) {
-        databaseReference.addListenerForSingleValueEvent(new ValueEventListener() {
+    public void getJobsByCategory(String category, ResultCallback<List<Job>> callback) {
+        databaseReference.orderByChild("category").equalTo(category)
+            .addListenerForSingleValueEvent(new ValueEventListener() {
             @Override
             public void onDataChange(DataSnapshot snapshot) {
                 List<Job> jobs = new ArrayList<>();
@@ -139,51 +140,54 @@ public class JobCRUD implements IJobCRUD {
             }
         });
     }
-
     @Override
-    public void getJobsByCategory(String category, ResultCallback<List<Job>> callback) {
-        databaseReference.orderByChild("category").equalTo(category)
-                .addListenerForSingleValueEvent(new ValueEventListener() {
-                    @Override
-                    public void onDataChange(DataSnapshot snapshot) {
-                        List<Job> jobs = new ArrayList<>();
-                        for (DataSnapshot jobSnapshot : snapshot.getChildren()) {
-                            Job job = jobSnapshot.getValue(Job.class);
-                            if (job != null) {
-                                jobs.add(job);
-                            }
+    public void getJobs(ResultCallback<Job[]> callback) {
+        databaseReference.addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(DataSnapshot snapshot) {
+                if (snapshot.exists()) {
+                    List<Job> jobs = new ArrayList<>();
+                    Iterable<DataSnapshot> snapshots = snapshot.getChildren();
+                    for (DataSnapshot dataSnapshot: snapshots) {
+                        Job job = dataSnapshot.getValue(Job.class);
+                        if (job != null) {
+                            jobs.add(job);
                         }
-                        callback.onSuccess(jobs);
                     }
+                    callback.onSuccess(jobs.toArray(new Job[0]));
+                } else {
+                    callback.onFailure(AppConstants.JOBS_PATH_NOT_FOUND);
+                }
+            }
 
-                    @Override
-                    public void onCancelled(DatabaseError error) {
-                        callback.onFailure(error.getMessage());
-                    }
-                });
+            @Override
+            public void onCancelled(DatabaseError error) {
+                callback.onFailure(error.getMessage());
+            }
+        });
     }
 
     @Override
     public void getJobsByStatus(String status, ResultCallback<List<Job>> callback) {
         databaseReference.orderByChild("status").equalTo(status)
-                .addListenerForSingleValueEvent(new ValueEventListener() {
-                    @Override
-                    public void onDataChange(DataSnapshot snapshot) {
-                        List<Job> jobs = new ArrayList<>();
-                        for (DataSnapshot jobSnapshot : snapshot.getChildren()) {
-                            Job job = jobSnapshot.getValue(Job.class);
-                            if (job != null) {
-                                jobs.add(job);
-                            }
-                        }
-                        callback.onSuccess(jobs);
+            .addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(DataSnapshot snapshot) {
+                List<Job> jobs = new ArrayList<>();
+                for (DataSnapshot jobSnapshot : snapshot.getChildren()) {
+                    Job job = jobSnapshot.getValue(Job.class);
+                    if (job != null) {
+                        jobs.add(job);
                     }
+                }
+                callback.onSuccess(jobs);
+            }
 
-                    @Override
-                    public void onCancelled(DatabaseError error) {
-                        callback.onFailure(error.getMessage());
-                    }
-                });
+            @Override
+            public void onCancelled(DatabaseError error) {
+                callback.onFailure(error.getMessage());
+            }
+        });
     }
 
     @Override
@@ -206,4 +210,4 @@ public class JobCRUD implements IJobCRUD {
             }
         });
     }
-} 
+}

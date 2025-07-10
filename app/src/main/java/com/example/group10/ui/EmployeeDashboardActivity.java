@@ -2,7 +2,12 @@ package com.example.group10.ui;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
+import android.widget.ArrayAdapter;
+import android.widget.EditText;
+import android.widget.SeekBar;
+import android.widget.Spinner;
 import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
@@ -14,21 +19,33 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.group10.R;
+import com.example.group10.config.AppConstants;
+import com.example.group10.crud.JobCRUD;
 import com.example.group10.models.Job;
 import com.example.group10.models.JobCategory;
-import com.example.group10.models.JobStatus;
-import com.google.android.gms.maps.SupportMapFragment;
+import com.example.group10.services.IJobService;
 import com.google.android.gms.maps.model.LatLng;
 import com.example.group10.services.JobService;
-import com.example.group10.crud.JobCRUD;
+import com.example.group10.util.JobFilterUtil;
 import com.example.group10.util.ResultCallback;
+
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 public class EmployeeDashboardActivity extends AppCompatActivity {
 
-    private String userEmail;
+    private Job[] jobPostings;
     private JobPostingsAdapter jobPostingsAdapter;
+
+    private String lastSearchQuery = "";
+    private String lastSelectedCategory = AppConstants.JOB_CATEGORY_DEFAULT_VALUE;
+    private int distanceProgress = 50;
+    private TextView statusLabel;
+
+    public IJobService jobService = new JobService(new JobCRUD());
+
+    private String userEmail;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -48,8 +65,64 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
             userEmail = getIntent().getStringExtra("userEmail");
         }
 
+        //Prevent from crashing
+        jobPostings = new Job[]{};
+        jobPostingsAdapter = new JobPostingsAdapter(jobPostings,userEmail);
+    }
+
+    //So we have time to inject mock services for testing
+    @Override
+    protected void onStart(){
+        super.onStart();
+
+        statusLabel = findViewById(R.id.no_jobs_found_label);
+
+        getJobPostings();
+
         setupLogoutButton();
-        setupJobPostings();
+        setupSearchButton();
+        setupDistanceSeekBar();
+        loadJobCategorySpinner();
+    }
+
+    private void filterJobs(){
+        Job[] filteredJobsByCategory = JobFilterUtil.filterByCategory(jobPostings, lastSelectedCategory);
+        Job[] filteredJobsByCategoryAndQuery = JobFilterUtil.filterByQuery(filteredJobsByCategory, lastSearchQuery);
+        Job[] filteredJobs = JobFilterUtil.filterByDistance(filteredJobsByCategoryAndQuery, distanceProgress);
+        jobPostingsAdapter.updateJobs(filteredJobs);
+        updateGoogleMapMarkers(filteredJobs);
+        if (filteredJobs.length == 0) {
+            statusLabel.setText(AppConstants.NO_JOB_RESULTS);
+        } else {
+            statusLabel.setText("");
+        }
+    }
+
+    private void updateGoogleMapMarkers(Job[] filteredJobs){
+        List<LatLng> jobLocations = new ArrayList<>();
+        Log.d("MapDebug", "Number of job locations: " + jobLocations.size());
+
+        for (Job job : filteredJobs) {
+            jobLocations.add(job.getLatLng());
+        }
+
+        MapFragment fragment = (MapFragment) Objects.requireNonNull(
+                getSupportFragmentManager().findFragmentById(R.id.map_fragment)
+        );
+
+        fragment.setlistOfLocations(jobLocations);
+    }
+
+    private void setupSearchButton() {
+        findViewById(R.id.job_listings_search_button).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                EditText searchBar = findViewById(R.id.job_listings_search_bar);
+
+                lastSearchQuery = searchBar.getText().toString();
+                filterJobs();
+            }
+        });
     }
 
     public void setupLogoutButton() {
@@ -64,21 +137,94 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
         });
     }
 
+    public void setupDistanceSeekBar() {
+        SeekBar distanceSeekBar = findViewById(R.id.distance_seekbar);
+        distanceSeekBar.setProgress(distanceProgress);
+        distanceSeekBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                TextView distanceSeekValueTextView = findViewById(R.id.distance_seek_value);
+                distanceSeekValueTextView.setText(progress + " km");
+                distanceProgress = progress;
+            }
+            @Override public void onStartTrackingTouch(SeekBar seekBar) {}
+            @Override public void onStopTrackingTouch(SeekBar seekBar) {
+                filterJobs();
+            }
+        });
+
+    }
+
+    public void updateJobDistances(LatLng userLocation) {
+        if (jobPostings == null) return;
+
+        for (Job job : jobPostings) {
+            float distance = job.calculateDistanceInKm(userLocation, job.getLatLng());
+            job.setDistanceFromUserKm(distance);
+        }
+
+        if (jobPostingsAdapter != null) {
+            jobPostingsAdapter.notifyDataSetChanged();
+        }
+    }
+
+    public void loadJobCategorySpinner(){
+        Spinner roleSpinner = findViewById(R.id.job_category_spinner);
+        JobCategory[] jobCategories = JobCategory.values();
+
+        String[] categoryNames = new String[jobCategories.length+1];
+        for (int i = 0; i < jobCategories.length; i++) {
+            categoryNames[i+1] = jobCategories[i].name();
+        }
+
+        categoryNames[0] = AppConstants.JOB_CATEGORY_DEFAULT_VALUE;
+
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(
+                this,
+                android.R.layout.simple_spinner_item,
+                categoryNames
+        );
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        roleSpinner.setAdapter(adapter);
+
+        roleSpinner.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(android.widget.AdapterView<?> parent, View view, int position, long id) {
+                lastSelectedCategory = parent.getItemAtPosition(position).toString();
+                filterJobs();
+            }
+
+            @Override
+            public void onNothingSelected(android.widget.AdapterView<?> parent) {
+                lastSelectedCategory = AppConstants.JOB_CATEGORY_DEFAULT_VALUE;
+                filterJobs();
+            }
+        });
+    }
+
     public void setupJobPostings() {
+        filterJobs();
         RecyclerView recyclerView = findViewById(R.id.job_postings_list);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
-        jobPostingsAdapter = new JobPostingsAdapter(new ArrayList<>(),userEmail);
         recyclerView.setAdapter(jobPostingsAdapter);
+    }
 
-        JobService jobService = new JobService(new JobCRUD());
-        jobService.getAllJobs(new ResultCallback<List<Job>>() {
+    public void getJobPostings() {
+        jobService.getJobs(new ResultCallback<Job[]>() {
             @Override
-            public void onSuccess(List<Job> jobs) {
-                jobPostingsAdapter.updateJobs(jobs);
+            public void onSuccess(Job[] result) {
+                jobPostings = result;
+                filterJobs();
+                if(jobPostings.length == 0){
+                    statusLabel.setText(AppConstants.NO_JOB_RESULTS);
+                }else{
+                    setupJobPostings();
+                }
             }
+
             @Override
             public void onFailure(String errorMessage) {
-                // Ignore
+                statusLabel.setText(errorMessage);
             }
         });
     }

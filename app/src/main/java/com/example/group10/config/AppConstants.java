@@ -31,6 +31,9 @@ public class AppConstants {
     public static final String APPLICATION_NOT_FOUND = "Application not found";
     public static final String APPLICATION_ALREADY_EXISTS = "Application already exists";
     public static final String ALREADY_APPLIED = "You have already applied to this job";
+    public static final String JOBS_PATH_NOT_FOUND = "There is no path 'jobs' in the Firebase";
+    public static final String NO_JOB_RESULTS = "No job results";
+    public static final String JOB_CATEGORY_DEFAULT_VALUE = "All";
     public static final String FIREBASE_URL = "https://group10userdatabase-default-rtdb.firebaseio.com";
     public static final String JOB_NOT_FOUND = "Job not found";
     public static final String JOB_ALREADY_EXISTS = "Job with this ID already exists";
