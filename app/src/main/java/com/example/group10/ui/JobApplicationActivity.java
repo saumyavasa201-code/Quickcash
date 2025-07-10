@@ -23,11 +23,12 @@ import com.example.group10.R;
 import com.example.group10.crud.ApplicationCRUD;
 import com.example.group10.models.Application;
 import com.example.group10.models.ApplicationStatus;
+import com.example.group10.services.ApplicationService;
 import com.example.group10.util.ResultCallback;
 
 public class JobApplicationActivity extends AppCompatActivity {
 
-    private ApplicationCRUD applicationCRUD;
+    private ApplicationService applicationService;
     private Application application;
     private String jobId;
     private String userEmail;
@@ -43,7 +44,7 @@ public class JobApplicationActivity extends AppCompatActivity {
             return insets;
         });
 
-        applicationCRUD = new ApplicationCRUD();
+        applicationService = new ApplicationService(new ApplicationCRUD());
 
         jobId = getIntent().getStringExtra("JOB_ID");
         userEmail = getIntent().getStringExtra("userEmail");
@@ -110,7 +111,7 @@ public class JobApplicationActivity extends AppCompatActivity {
                 } else {
                     setSuccessMessage();
                     application = new Application(null, jobId, userEmail, getSubjectField(), getCoverLetter(), ApplicationStatus.APPLIED);
-                    applicationCRUD.createApplication(application, new ResultCallback<Application>() {
+                    applicationService.createApplication(application, new ResultCallback<Application>() {
                         @Override
                         public void onSuccess(Application result) {
                             new Handler(Looper.getMainLooper()).postDelayed(() -> {

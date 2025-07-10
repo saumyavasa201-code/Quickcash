@@ -14,8 +14,8 @@ import static org.mockito.Mockito.*;
 
 /**
  * Unit tests for ApplicationService.
- * These tests use Mockito to mock the IApplicationCRUD interface and simulate
- * various scenarios related to approving, declining, and checking applications.
+ * These tests use Mockito to mock the IApplicationCRUD interface and simulate various
+ * scenarios related to creating, approving, declining, and checking applications.
  */
 public class ApplicationServiceUnitTest {
 
@@ -176,5 +176,78 @@ public class ApplicationServiceUnitTest {
                 fail("Should not fail");
             }
         });
+    }
+
+    /**
+     * Test Case: Successfully create a new application.
+     * Simulates the creation of a new application and expects a successful callback with correct data.
+     */
+    @Test
+    public void testCreateApplication_Success() {
+        Application app = new Application(
+                null,
+                "job123",
+                "testuser1@dal.ca",
+                "Subject",
+                "Message",
+                ApplicationStatus.APPLIED);
+
+        doAnswer(invocation -> {
+            ResultCallback<Application> callback = invocation.getArgument(1);
+            callback.onSuccess(invocation.getArgument(0));
+            return null;
+        }).when(mockCRUD).createApplication(any(Application.class), any());
+
+        applicationService.createApplication(app, new ResultCallback<>() {
+            @Override
+            public void onSuccess(Application result) {
+                assertEquals("job123", result.getJobId());
+                assertEquals("testuser1@dal.ca", result.getApplicantEmail());
+                assertEquals("Subject", result.getSubjectLine());
+                assertEquals(ApplicationStatus.APPLIED, result.getStatus());
+            }
+
+            @Override
+            public void onFailure(String errorMessage) {
+                fail("Should not fail");
+            }
+        });
+
+        verify(mockCRUD, times(1)).createApplication(eq(app), any());
+    }
+
+    /**
+     * Test Case: Fail to create a new application.
+     * Simulates a failure to create application and expects the failure callback with an error message.
+     */
+    @Test
+    public void testCreateApplication_Failure() {
+        Application app = new Application(
+                null,
+                "job123",
+                "testuser2@dal.ca",
+                "Subject",
+                "Message",
+                ApplicationStatus.APPLIED);
+
+        doAnswer(invocation -> {
+            ResultCallback<Application> callback = invocation.getArgument(1);
+            callback.onFailure("Database error");
+            return null;
+        }).when(mockCRUD).createApplication(any(Application.class), any());
+
+        applicationService.createApplication(app, new ResultCallback<>() {
+            @Override
+            public void onSuccess(Application result) {
+                fail("Should not succeed");
+            }
+
+            @Override
+            public void onFailure(String errorMessage) {
+                assertEquals("Database error", errorMessage);
+            }
+        });
+
+        verify(mockCRUD, times(1)).createApplication(eq(app), any());
     }
 }
