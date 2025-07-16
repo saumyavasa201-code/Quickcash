@@ -135,8 +135,8 @@ public class JobDetailActivity extends AppCompatActivity {
             locationView.setText("N/A");
         }
 
-        // Show status banner if job is not open
-        if (job.getStatus() != JobStatus.OPEN) {
+        // Show status banner if job is not hiring
+        if (job.getStatus() != JobStatus.HIRING) {
             statusBanner.setVisibility(View.VISIBLE);
             statusBanner.setText("This position is closed");
             applyButton.setEnabled(false);

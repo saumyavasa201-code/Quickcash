@@ -33,7 +33,7 @@ public class JobModelUnitTest {
             testAddress,
             JobCategory.Technology,
             "employer@company.com",
-            JobStatus.OPEN
+            JobStatus.HIRING
         );
     }
 
@@ -48,7 +48,7 @@ public class JobModelUnitTest {
         assertEquals(testLng, testJob.getLongitude(), 0);
         assertEquals(JobCategory.Technology, testJob.getCategory());
         assertEquals("employer@company.com", testJob.getEmployerEmail());
-        assertEquals(JobStatus.OPEN, testJob.getStatus());
+        assertEquals(JobStatus.HIRING, testJob.getStatus());
     }
 
     @Test
@@ -117,7 +117,7 @@ public class JobModelUnitTest {
 
     @Test
     public void testSetAndGetStatus() {
-        JobStatus newStatus = JobStatus.CLOSED;
+        JobStatus newStatus = JobStatus.FILLED;
         testJob.setStatus(newStatus);
         assertEquals(newStatus, testJob.getStatus());
     }
@@ -125,9 +125,10 @@ public class JobModelUnitTest {
     @Test
     public void testJobStatusEnumValues() {
         // Test all JobStatus enum values
-        assertEquals(JobStatus.OPEN, JobStatus.valueOf("OPEN"));
-        assertEquals(JobStatus.CLOSED, JobStatus.valueOf("CLOSED"));
+        assertEquals(JobStatus.HIRING, JobStatus.valueOf("HIRING"));
         assertEquals(JobStatus.FILLED, JobStatus.valueOf("FILLED"));
+        assertEquals(JobStatus.COMPLETED, JobStatus.valueOf("COMPLETED"));
+        assertEquals(JobStatus.PAID, JobStatus.valueOf("PAID"));
     }
 
     @Test
@@ -143,8 +144,8 @@ public class JobModelUnitTest {
 
     @Test
     public void testJobEquality() {
-        Job job1 = new Job("job123", "Title", "Description", testLat, testLng, testAddress, JobCategory.Technology, "email@test.com", JobStatus.OPEN);
-        Job job2 = new Job("job123", "Title", "Description", testLat, testLng, testAddress, JobCategory.Technology, "email@test.com", JobStatus.OPEN);
+        Job job1 = new Job("job123", "Title", "Description", testLat, testLng, testAddress, JobCategory.Technology, "email@test.com", JobStatus.HIRING);
+        Job job2 = new Job("job123", "Title", "Description", testLat, testLng, testAddress, JobCategory.Technology, "email@test.com", JobStatus.HIRING);
         
         // Jobs with same ID should be considered equal
         assertEquals(job1.getId(), job2.getId());
@@ -152,8 +153,8 @@ public class JobModelUnitTest {
 
     @Test
     public void testJobInequality() {
-        Job job1 = new Job("job123", "Title", "Description", testLat, testLng, testAddress, JobCategory.Technology, "email@test.com", JobStatus.OPEN);
-        Job job2 = new Job("job456", "Title", "Description", testLat, testLng, testAddress, JobCategory.Technology, "email@test.com", JobStatus.OPEN);
+        Job job1 = new Job("job123", "Title", "Description", testLat, testLng, testAddress, JobCategory.Technology, "email@test.com", JobStatus.HIRING);
+        Job job2 = new Job("job456", "Title", "Description", testLat, testLng, testAddress, JobCategory.Technology, "email@test.com", JobStatus.HIRING);
         
         // Jobs with different IDs should not be equal
         assertNotEquals(job1.getId(), job2.getId());
@@ -189,14 +190,17 @@ public class JobModelUnitTest {
     @Test
     public void testJobStatusTransitions() {
         // Test job status transitions
-        testJob.setStatus(JobStatus.OPEN);
-        assertEquals(JobStatus.OPEN, testJob.getStatus());
+        testJob.setStatus(JobStatus.HIRING);
+        assertEquals(JobStatus.HIRING, testJob.getStatus());
         
         testJob.setStatus(JobStatus.FILLED);
         assertEquals(JobStatus.FILLED, testJob.getStatus());
         
-        testJob.setStatus(JobStatus.CLOSED);
-        assertEquals(JobStatus.CLOSED, testJob.getStatus());
+        testJob.setStatus(JobStatus.COMPLETED);
+        assertEquals(JobStatus.COMPLETED, testJob.getStatus());
+
+        testJob.setStatus(JobStatus.PAID);
+        assertEquals(JobStatus.PAID, testJob.getStatus());
     }
 
     @Test
@@ -226,6 +230,6 @@ public class JobModelUnitTest {
         assertTrue(jobInfo.contains("job123"));
         assertTrue(jobInfo.contains("Software Developer"));
         assertTrue(jobInfo.contains("Technology"));
-        assertTrue(jobInfo.contains("OPEN"));
+        assertTrue(jobInfo.contains("HIRING"));
     }
 } 
