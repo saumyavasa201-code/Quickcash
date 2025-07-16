@@ -77,12 +77,12 @@ public class JobService implements IJobService {
     }
 
     /**
-     * Get only open jobs (convenience method).
+     * Get only hiring jobs (convenience method).
      * @param callback Callback for result
      */
     @Override
-    public void getOpenJobs(ResultCallback<List<Job>> callback) {
-        jobCRUD.getJobsByStatus(JobStatus.OPEN.name(), callback);
+    public void getHiringJobs(ResultCallback<List<Job>> callback) {
+        jobCRUD.getJobsByStatus(JobStatus.HIRING.name(), callback);
     }
 
     /**
@@ -95,12 +95,12 @@ public class JobService implements IJobService {
     }
 
     /**
-     * Get open jobs posted by the currently logged in employer.
+     * Get hiring jobs posted by the currently logged in employer.
      * @param employerEmail The email of the currently logged in employer.
      * @param callback Callback for result.
      */
     @Override
-    public void getOpenJobsByEmployer(String employerEmail, ResultCallback<List<Job>> callback) {
-        jobCRUD.getOpenJobsByEmployer(employerEmail, callback);
+    public void getHiringJobsByEmployer(String employerEmail, ResultCallback<List<Job>> callback) {
+        jobCRUD.getHiringJobsByEmployer(employerEmail, callback);
     }
 }

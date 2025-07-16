@@ -226,7 +226,7 @@ public class CreateJobPostingActivity extends AppCompatActivity {
                                 location,
                                 jobCategory,
                                 userEmail,
-                                JobStatus.OPEN
+                                JobStatus.HIRING
                                 );
                 jobService.createJob(job, new ResultCallback<Job>(){
                 @Override

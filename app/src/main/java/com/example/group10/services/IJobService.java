@@ -19,9 +19,9 @@ public interface IJobService {
 
     void getJobsByStatus(JobStatus status, ResultCallback<List<Job>> callback);
 
-    void getOpenJobs(ResultCallback<List<Job>> callback);
+    void getHiringJobs(ResultCallback<List<Job>> callback);
 
     void getJobs(ResultCallback<Job[]> callback);
 
-    void getOpenJobsByEmployer(String employerEmail, ResultCallback<List<Job>> callback);
+    void getHiringJobsByEmployer(String employerEmail, ResultCallback<List<Job>> callback);
 }

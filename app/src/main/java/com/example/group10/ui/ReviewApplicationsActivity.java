@@ -54,7 +54,7 @@ public class ReviewApplicationsActivity extends AppCompatActivity {
 
         jobService = new JobService(new JobCRUD());
 
-        loadOpenJobsIntoSpinner();
+        loadHiringJobsIntoSpinner();
         setupNextPageButton();
         setupLogoutButton();
         setupBackButton();
@@ -84,8 +84,8 @@ public class ReviewApplicationsActivity extends AppCompatActivity {
         statusLabel.setText(message.trim());
     }
 
-    private void loadOpenJobsIntoSpinner() {
-        jobService.getOpenJobsByEmployer(userEmail, new ResultCallback<>() {
+    private void loadHiringJobsIntoSpinner() {
+        jobService.getHiringJobsByEmployer(userEmail, new ResultCallback<>() {
             @Override
             public void onSuccess(List<Job> jobs) {
                 jobList = jobs;

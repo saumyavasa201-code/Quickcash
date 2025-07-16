@@ -53,7 +53,7 @@ public class JobServiceUnitTest {
             testAddress,
             JobCategory.Technology,
             "employer@company.com",
-            JobStatus.OPEN
+            JobStatus.HIRING
         );
     }
 
@@ -297,17 +297,17 @@ public class JobServiceUnitTest {
     @Test
     public void getJobsByStatus_Success() {
         // Arrange
-        List<Job> openJobs = new ArrayList<>();
-        openJobs.add(testJob);
+        List<Job> hiringJobs = new ArrayList<>();
+        hiringJobs.add(testJob);
 
         ArgumentCaptor<ResultCallback<List<Job>>> callbackCaptor = ArgumentCaptor.forClass(ResultCallback.class);
 
         // Act
-        jobService.getJobsByStatus(JobStatus.OPEN, new ResultCallback<List<Job>>() {
+        jobService.getJobsByStatus(JobStatus.HIRING, new ResultCallback<List<Job>>() {
             @Override
             public void onSuccess(List<Job> result) {
                 assertEquals(1, result.size());
-                assertEquals(JobStatus.OPEN, result.get(0).getStatus());
+                assertEquals(JobStatus.HIRING, result.get(0).getStatus());
             }
 
             @Override
@@ -317,26 +317,26 @@ public class JobServiceUnitTest {
         });
 
         // Assert
-        verify(mockJobCRUD).getJobsByStatus(eq(JobStatus.OPEN.name()), callbackCaptor.capture());
+        verify(mockJobCRUD).getJobsByStatus(eq(JobStatus.HIRING.name()), callbackCaptor.capture());
 
         // Simulate successful response
-        callbackCaptor.getValue().onSuccess(openJobs);
+        callbackCaptor.getValue().onSuccess(hiringJobs);
     }
 
     @Test
-    public void getOpenJobs_Success() {
+    public void getHiringJobs_Success() {
         // Arrange
-        List<Job> openJobs = new ArrayList<>();
-        openJobs.add(testJob);
+        List<Job> hiringJobs = new ArrayList<>();
+        hiringJobs.add(testJob);
 
         ArgumentCaptor<ResultCallback<List<Job>>> callbackCaptor = ArgumentCaptor.forClass(ResultCallback.class);
 
         // Act
-        jobService.getOpenJobs(new ResultCallback<List<Job>>() {
+        jobService.getHiringJobs(new ResultCallback<List<Job>>() {
             @Override
             public void onSuccess(List<Job> result) {
                 assertEquals(1, result.size());
-                assertEquals(JobStatus.OPEN, result.get(0).getStatus());
+                assertEquals(JobStatus.HIRING, result.get(0).getStatus());
             }
 
             @Override
@@ -346,18 +346,18 @@ public class JobServiceUnitTest {
         });
 
         // Assert
-        verify(mockJobCRUD).getJobsByStatus(eq(JobStatus.OPEN.name()), callbackCaptor.capture());
+        verify(mockJobCRUD).getJobsByStatus(eq(JobStatus.HIRING.name()), callbackCaptor.capture());
 
         // Simulate successful response
-        callbackCaptor.getValue().onSuccess(openJobs);
+        callbackCaptor.getValue().onSuccess(hiringJobs);
     }
 
     @Test
     public void getJobs_Found() {
         Job[] expectedJobs = new Job[]{
-                new Job("1", "Software Engineer", "You get to engineer software. Such fun!", 44.6375399570769, -63.58739569999997, "6225 University Ave, Halifax", JobCategory.Technology, "cs@dal.ca", JobStatus.OPEN),
-                new Job("2", "Landscaping", "You get to scape land. Such fun!", 44.6375399570769, -63.58739569999997, "6225 University Ave, Halifax", JobCategory.Construction, "landscape4money@gmail.com", JobStatus.OPEN),
-                new Job("3", "Grocery Store Clerk", "You get to clerk the store. Such fun!", 44.6375399570769, -63.58739569999997, "6225 University Ave, Halifax", JobCategory.Retail, "walmart@gmail.com", JobStatus.OPEN),
+                new Job("1", "Software Engineer", "You get to engineer software. Such fun!", 44.6375399570769, -63.58739569999997, "6225 University Ave, Halifax", JobCategory.Technology, "cs@dal.ca", JobStatus.HIRING),
+                new Job("2", "Landscaping", "You get to scape land. Such fun!", 44.6375399570769, -63.58739569999997, "6225 University Ave, Halifax", JobCategory.Construction, "landscape4money@gmail.com", JobStatus.HIRING),
+                new Job("3", "Grocery Store Clerk", "You get to clerk the store. Such fun!", 44.6375399570769, -63.58739569999997, "6225 University Ave, Halifax", JobCategory.Retail, "walmart@gmail.com", JobStatus.HIRING),
         };
 
         doAnswer(invocation -> {
@@ -423,23 +423,13 @@ public class JobServiceUnitTest {
     }
 
     @Test
-    public void jobStatus_Open() {
+    public void jobStatus_Hiring() {
         // Arrange
-        testJob.setStatus(JobStatus.OPEN);
+        testJob.setStatus(JobStatus.HIRING);
 
         // Act & Assert
-        assertEquals(JobStatus.OPEN, testJob.getStatus());
-        assertSame(JobStatus.OPEN, testJob.getStatus());
-    }
-
-    @Test
-    public void jobStatus_Closed() {
-        // Arrange
-        testJob.setStatus(JobStatus.CLOSED);
-
-        // Act & Assert
-        assertEquals(JobStatus.CLOSED, testJob.getStatus());
-        assertSame(JobStatus.CLOSED, testJob.getStatus());
+        assertEquals(JobStatus.HIRING, testJob.getStatus());
+        assertSame(JobStatus.HIRING, testJob.getStatus());
     }
 
     @Test
@@ -450,5 +440,25 @@ public class JobServiceUnitTest {
         // Act & Assert
         assertEquals(JobStatus.FILLED, testJob.getStatus());
         assertSame(JobStatus.FILLED, testJob.getStatus());
+    }
+
+    @Test
+    public void jobStatus_Completed() {
+        // Arrange
+        testJob.setStatus(JobStatus.COMPLETED);
+
+        // Act & Assert
+        assertEquals(JobStatus.COMPLETED, testJob.getStatus());
+        assertSame(JobStatus.COMPLETED, testJob.getStatus());
+    }
+
+    @Test
+    public void jobStatus_Paid() {
+        // Arrange
+        testJob.setStatus(JobStatus.PAID);
+
+        // Act & Assert
+        assertEquals(JobStatus.PAID, testJob.getStatus());
+        assertSame(JobStatus.PAID, testJob.getStatus());
     }
 } 

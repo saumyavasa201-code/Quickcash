@@ -50,16 +50,16 @@ public interface IJobCRUD {
     void getJobsByCategory(String category, ResultCallback<List<Job>> callback);
 
     /**
-     * Get jobs by status (open, closed, filled).
+     * Get jobs by status (hiring, filled, completed, paid).
      * @param status The job status to filter by.
      * @param callback Callback for result.
      */
     void getJobsByStatus(String status, ResultCallback<List<Job>> callback);
 
     /**
-     * Get open jobs posted by the currently logged in employer.
+     * Get hiring jobs posted by the currently logged in employer.
      * @param employerEmail The email of the currently logged in employer.
      * @param callback Callback for result.
      */
-    void getOpenJobsByEmployer(String employerEmail, ResultCallback<List<Job>> callback);
+    void getHiringJobsByEmployer(String employerEmail, ResultCallback<List<Job>> callback);
 }
