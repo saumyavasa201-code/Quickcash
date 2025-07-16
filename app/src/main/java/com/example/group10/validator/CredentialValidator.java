@@ -1,14 +1,15 @@
 package com.example.group10.validator;
 
+import com.example.group10.models.JobCategory;
 import com.example.group10.models.Role;
 
 public class CredentialValidator {
 
-    final String AT_LEAST_ONE_NUMBER = ".*[0-9].*";
-    final String AT_LEAST_ONE_CAPITAL = ".*[A-Z].*";
-    final String AT_LEAST_ONE_SYMBOL = ".*[\\~|\\`|\\!|\\@|\\#|\\$|\\%|\\^|\\&|\\*|\\(|\\)|\\_|\\-|\\+|\\=|\\{|\\[|\\}|\\]|\\||\\\\|\\:|\\;|\\\"|\\'|\\<|\\,|\\>|\\.|\\?|\\/].*";
-    final String HAS_ONE_DOT = "\\.";
-    final String VALID_NAME = "^[A-Za-zÀ-ÖØ-öø-ÿ' -]{1,50}$";
+    static final String AT_LEAST_ONE_NUMBER = ".*\\d.*";
+    static final String AT_LEAST_ONE_CAPITAL = ".*[A-Z].*";
+    static final String AT_LEAST_ONE_SYMBOL = ".*[~`!@#$%^&*()_\\-|+={\\[}\\]\\\\:;\"'<,>.?/].*";
+    static final String HAS_ONE_DOT = "\\.";
+    static final String VALID_NAME = "^[A-Za-zÀ-ÖØ-öø-ÿ' -]{1,50}$";
 
     /**
      * Checks if an email address string is valid. An email is valid if it has
@@ -24,10 +25,7 @@ public class CredentialValidator {
         }
         String emailSuffix = splitEmail[1];
         String[] splitSuffix = emailSuffix.split(HAS_ONE_DOT);
-        if (splitSuffix.length != 2) {
-            return false;
-        }
-        return true;
+        return splitSuffix.length == 2;
     }
 
     /**
@@ -89,11 +87,49 @@ public class CredentialValidator {
 
     /**
      * Checks if confirm password matches password
-     * @param confirmPassword The entry for confirm password field
-     * @param password The entry for password field
-     * @return True if both matches else return false
+     * @param firstCredential The entry for the first field
+     * @param secondCredential The entry for the second field
      */
-    public boolean confirmPasswordmatchesPassword(String confirmPassword, String password){
-        return confirmPassword.trim().equals(password.trim());
+    public static boolean credentialsMatch(String firstCredential, String secondCredential){
+        return firstCredential.trim().equals(secondCredential.trim());
     }
-}
+
+    /**
+     * Checks if a job title string is valid and it's not empty,
+     * @param jobTitle job title
+     * @return True if the job title is valid, false if not
+     */
+    public boolean isValidJobTitle(String jobTitle) {
+        return jobTitle != null && !jobTitle.trim().isEmpty();
+    }
+
+    /**
+     * Checks if a job description string is valid. A job description is valid if it's not empty,
+     * @param jobDescription The job description to validate
+     * @return True if the job description is valid, false if not
+     */
+    public boolean isValidJobDescription(String jobDescription) {
+
+        return jobDescription != null && !jobDescription.trim().isEmpty();
+    }
+
+    /**
+     * Checks if a location string is valid. A location is valid if it's not empty,
+     * @param location The location to validate
+     * @return True if the location is valid, false if not
+     */
+    public boolean isValidLocation(String location) {
+        return location != null && !location.trim().isEmpty();
+    }
+
+    /**
+     * Checks if a job category is valid. A job category is valid if it's not null
+     * @param jobCategory The job category to validate
+     * @return True if the job category is valid, false if not
+     */
+    public boolean isValidJobCategory(JobCategory jobCategory) {
+        return jobCategory != null;
+    }
+
+
+    }

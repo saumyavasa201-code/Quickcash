@@ -1,10 +1,12 @@
 package com.example.group10;
 
+import static com.example.group10.validator.CredentialValidator.credentialsMatch;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import com.example.group10.models.Role;
 import com.example.group10.validator.CredentialValidator;
+import com.example.group10.models.JobCategory;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -102,11 +104,47 @@ public class ValidatorUnitTest {
 
     @Test
     public void checkIfPasswordAndConfirmPasswordDontMatch(){
-        assertFalse(validator.confirmPasswordmatchesPassword("Pass@1234","Pass@5678"));
+        assertFalse(credentialsMatch("Pass@1234","Pass@5678"));
     }
 
     @Test
     public void checkIfPasswordAndConfirmPasswordMatch(){
-        assertTrue(validator.confirmPasswordmatchesPassword("Pass@1234","Pass@1234"));
+        assertTrue(credentialsMatch("Pass@1234","Pass@1234"));
+    }
+
+    // job posting validator tests
+    @Test
+    public void checkIfJobTitleIsValid() {
+        assertTrue(validator.isValidJobTitle("Software Developer"));
+    }
+
+    @Test
+    public void checkIfEmptyJobTitleIsNotValid() {
+        assertFalse(validator.isValidJobTitle(""));
+    }
+
+    @Test
+    public void checkIfJobDescriptionIsValid() {
+        assertTrue(validator.isValidJobDescription("This is a job description"));
+    }
+
+    @Test
+    public void checkIfEmptyJobDescriptionIsNotValid() {
+        assertFalse(validator.isValidJobDescription(""));
+    }
+
+    @Test
+    public void checkIfLocationIsValid() {
+        assertTrue(validator.isValidLocation("Halifax, NS"));
+    }
+
+    @Test
+    public void checkIfEmptyLocationIsNotValid() {
+        assertFalse(validator.isValidLocation(""));
+    }
+
+    @Test
+    public void checkIfJobCategoryIsValid() {
+        assertTrue(validator.isValidJobCategory(JobCategory.Technology));
     }
 }
