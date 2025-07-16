@@ -191,12 +191,12 @@ public class JobCRUD implements IJobCRUD {
     }
 
     @Override
-    public void getOpenJobsByEmployer(String employerEmail, ResultCallback<List<Job>> callback) {
-        getJobsByStatus(JobStatus.OPEN.name(), new ResultCallback<>() {
+    public void getHiringJobsByEmployer(String employerEmail, ResultCallback<List<Job>> callback) {
+        getJobsByStatus(JobStatus.HIRING.name(), new ResultCallback<>() {
             @Override
-            public void onSuccess(List<Job> openJobs) {
+            public void onSuccess(List<Job> hiringJobs) {
                 List<Job> filtered = new ArrayList<>();
-                for (Job job : openJobs) {
+                for (Job job : hiringJobs) {
                     if (job != null && job.getEmployerEmail() != null && employerEmail.equals(job.getEmployerEmail())) {
                         filtered.add(job);
                     }

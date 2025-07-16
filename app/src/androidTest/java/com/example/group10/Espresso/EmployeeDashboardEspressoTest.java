@@ -76,15 +76,15 @@ public class EmployeeDashboardEspressoTest {
     @Before
     public void setup(){
 
-        Job job1 = new Job("1", "Software Engineer", "You get to engineer software. Such fun!", 44.6375399570769, -63.58739569999997, "6225 University Ave, Halifax", JobCategory.Technology, "cs@dal.ca", JobStatus.OPEN) {
+        Job job1 = new Job("1", "Software Engineer", "You get to engineer software. Such fun!", 44.6375399570769, -63.58739569999997, "6225 University Ave, Halifax", JobCategory.Technology, "cs@dal.ca", JobStatus.HIRING) {
             @Override public float calculateDistanceInKm(LatLng from, LatLng to) { return 10f; }
             @Override public void setDistanceFromUserKm(float distance) {/* No Implementation */}
         };
-        Job job2 = new Job("2", "Landscaping", "You get to scape land. Such fun!", 44.6375399570769, -63.58739569999997, "6225 University Ave, Halifax", JobCategory.Construction, "landscape4money@gmail.com", JobStatus.OPEN) {
+        Job job2 = new Job("2", "Landscaping", "You get to scape land. Such fun!", 44.6375399570769, -63.58739569999997, "6225 University Ave, Halifax", JobCategory.Construction, "landscape4money@gmail.com", JobStatus.HIRING) {
             @Override public float calculateDistanceInKm(LatLng from, LatLng to) { return 50f; }
             @Override public void setDistanceFromUserKm(float distance) {/* No Implementation */}
         };
-        Job job3 = new Job("3", "Grocery Store Clerk", "You get to clerk the store. Such fun!", 44.6375399570769, -63.58739569999997, "6225 University Ave, Halifax", JobCategory.Retail, "walmart@gmail.com", JobStatus.OPEN) {
+        Job job3 = new Job("3", "Grocery Store Clerk", "You get to clerk the store. Such fun!", 44.6375399570769, -63.58739569999997, "6225 University Ave, Halifax", JobCategory.Retail, "walmart@gmail.com", JobStatus.HIRING) {
             @Override public float calculateDistanceInKm(LatLng from, LatLng to) { return 100f; }
             @Override public void setDistanceFromUserKm(float distance) {/* No Implementation */}
         };
