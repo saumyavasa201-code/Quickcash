@@ -114,7 +114,7 @@ public class MainActivity extends AppCompatActivity {
             dashboardClass = EmployeeDashboardActivity.class;
         }
         else if(role == Role.EMPLOYER) {
-            dashboardClass = EmployerDashboardActivity.class;
+            dashboardClass = ReviewApplicationsActivity.class;
         }
         else{
             return;

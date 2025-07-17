@@ -69,11 +69,11 @@ public class EmployeeDashboardUIAutomatorTest {
     @Test
     public void checkIfLandingPageIsDisplayed() throws UiObjectNotFoundException {
         UiObject dashboardLabel = device.findObject(
-                new UiSelector().resourceId("com.example.group10:id/dashboard_role"));
+                new UiSelector().resourceId("com.example.group10:id/job_search_title"));
 
         boolean exists = dashboardLabel.waitForExists(TIMEOUT);
         assertTrue("Dashboard label did not appear in time", exists);
-        assertEquals("Employee", dashboardLabel.getText());
+        assertEquals("Job Search", dashboardLabel.getText());
     }
 
     @Test

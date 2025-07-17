@@ -23,7 +23,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 
 import com.example.group10.R;
 import com.example.group10.ui.CreateJobPostingActivity;
-import com.example.group10.ui.EmployerDashboardActivity;
+import com.example.group10.ui.ReviewApplicationsActivity;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -36,12 +36,14 @@ public class JobPostingEspressoTest {
     public void setup() {
         scenario = ActivityScenario.launch(CreateJobPostingActivity.class);
     }
+
+    /* //TODO: This should be in UI automator. Not sure what this is testing either.
     @Test
     public void checkIfNavigatedFromEmployerDashboard() {
-        ActivityScenario.launch(EmployerDashboardActivity.class);
-        onView(withId(R.id.createJobPostingButton)).perform(click());
-        onView(withId(R.id.createJobPostingTextView)).check(matches(isDisplayed()));
+        ActivityScenario.launch(ReviewApplicationsActivity.class);
+        onView(withId(R.id.review_applications_title)).check(matches(isDisplayed()));
     }
+     */
 
     @Test
     public void checkIfJobTitleIsEmpty() {

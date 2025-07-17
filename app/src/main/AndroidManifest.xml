@@ -29,9 +29,6 @@
             android:name=".ui.ReviewApplicationsActivity"
             android:exported="false" />
         <activity
-            android:name=".ui.JobDetailsPlaceholder"
-            android:exported="false" />
-        <activity
             android:name=".ui.JobApplicationActivity"
             android:exported="false" />
 
@@ -62,9 +59,6 @@
             android:exported="false" />
         <activity
             android:name=".ui.EmployeeDashboardActivity"
-            android:exported="false"/>
-        <activity
-            android:name=".ui.EmployerDashboardActivity"
             android:exported="false"/>
         <activity
             android:name=".ui.JobDetailActivity"
