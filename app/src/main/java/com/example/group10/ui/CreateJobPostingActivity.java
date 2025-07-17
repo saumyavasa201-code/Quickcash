@@ -11,7 +11,6 @@ import static com.example.group10.config.AppConstants.USER_EMAIL_KEY;
 import android.content.Intent;
 import android.os.Build;
 import android.os.Bundle;
-import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
 import android.widget.ArrayAdapter;
@@ -19,7 +18,6 @@ import android.widget.EditText;
 import android.widget.Spinner;
 import android.location.Address;
 import android.location.Geocoder;
-import android.widget.Toast;
 
 
 import androidx.activity.EdgeToEdge;
@@ -37,7 +35,7 @@ import com.example.group10.models.JobCategory;
 import com.example.group10.models.JobStatus;
 import com.example.group10.services.JobService;
 import com.example.group10.util.ResultCallback;
-import java.io.IOException;
+
 import java.util.List;
 
 public class CreateJobPostingActivity extends AppCompatActivity {
@@ -57,7 +55,7 @@ public class CreateJobPostingActivity extends AppCompatActivity {
         });
 
         setupLogoutButton();
-        setupBackButton();
+        setupJobPostingsNavigation();
         loadCategorySpinner();
         userEmail = getIntent().getStringExtra(USER_EMAIL_KEY);
         jobService = new JobService(new JobCRUD());
@@ -66,7 +64,7 @@ public class CreateJobPostingActivity extends AppCompatActivity {
     }
 
     public void setupLogoutButton() {
-        TextView loginButton = findViewById(R.id.dashboard_logout_2);
+        TextView loginButton = findViewById(R.id.create_job_logout);
         loginButton.setOnClickListener(v -> {
             Intent myIntent = new Intent(CreateJobPostingActivity.this, MainActivity.class);
             CreateJobPostingActivity.this.startActivity(myIntent);
@@ -74,10 +72,10 @@ public class CreateJobPostingActivity extends AppCompatActivity {
         });
     }
 
-    public void setupBackButton() {
-        TextView backButton = findViewById(R.id.backButtonPostJob);
+    public void setupJobPostingsNavigation() {
+        TextView backButton = findViewById(R.id.job_postings_button);
         backButton.setOnClickListener(v -> {
-            Intent myIntent = new Intent(CreateJobPostingActivity.this, EmployerDashboardActivity.class);
+            Intent myIntent = new Intent(CreateJobPostingActivity.this, ReviewApplicationsActivity.class);
             myIntent.putExtra(USER_EMAIL_KEY, userEmail);
             CreateJobPostingActivity.this.startActivity(myIntent);
             finish();
@@ -86,7 +84,7 @@ public class CreateJobPostingActivity extends AppCompatActivity {
 
     public void loadCategorySpinner(){
         Spinner categorySpinner = (Spinner) findViewById(R.id.jobCategorySpinner);
-        String[] categories = new String[12];
+        String[] categories = new String[13];
         categories[0] = "";
         categories[1] = "Technology";
         categories[2] = "Finance";
@@ -99,6 +97,7 @@ public class CreateJobPostingActivity extends AppCompatActivity {
         categories[9] = "Construction";
         categories[10] = "Retail";
         categories[11] = "Transportation";
+        categories[12] = "Other";
         ArrayAdapter<String> categoryAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, categories);
         categoryAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         categorySpinner.setAdapter(categoryAdapter);

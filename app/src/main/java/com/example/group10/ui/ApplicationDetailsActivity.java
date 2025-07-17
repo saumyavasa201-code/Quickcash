@@ -28,6 +28,7 @@ public class ApplicationDetailsActivity extends AppCompatActivity {
     private String selectedJobId;
     private String applicationId;
     private String subjectLine;
+    private String applicantEmail;
     private String coverLetter;
     private ApplicationService applicationService;
 
@@ -47,6 +48,7 @@ public class ApplicationDetailsActivity extends AppCompatActivity {
         applicationId = getIntent().getStringExtra("applicationId");
         subjectLine = getIntent().getStringExtra("subjectLine");
         coverLetter = getIntent().getStringExtra("coverLetter");
+        applicantEmail = getIntent().getStringExtra("applicantEmail");
 
         applicationService = new ApplicationService(new ApplicationCRUD());
 
@@ -57,7 +59,7 @@ public class ApplicationDetailsActivity extends AppCompatActivity {
     }
 
     public void setupLogoutButton() {
-        TextView loginButton = findViewById(R.id.dashboard_logout_5);
+        TextView loginButton = findViewById(R.id.application_details_logout);
         loginButton.setOnClickListener(v -> {
             Intent myIntent = new Intent(ApplicationDetailsActivity.this, MainActivity.class);
             ApplicationDetailsActivity.this.startActivity(myIntent);
@@ -81,13 +83,13 @@ public class ApplicationDetailsActivity extends AppCompatActivity {
         TextView subjectLineView = findViewById(R.id.subjectLineReviewText);
         TextView coverLetterView = findViewById(R.id.coverLetterReviewText);
 
-        applicationTitleView.setText(applicationTitleGenerator(userEmail));
+        applicationTitleView.setText(applicationTitleGenerator(applicantEmail));
         subjectLineView.setText(subjectLine);
         coverLetterView.setText(coverLetter);
     }
 
-    public String applicationTitleGenerator(String userEmail) {
-        return "Application sent by " + userEmail;
+    public String applicationTitleGenerator(String email) {
+        return "Application sent by " + email;
     }
 
     public void setupStatusButtons() {

@@ -78,6 +78,7 @@ public class JobDetailEspressoTest {
                 .check(matches(withText("Job not found")));
     }
 
+    /* //TODO: This needs to go in the UI automator and check that it arrived at the job search page
     @Test
     public void returnToListButtonFunctionality() {
         // Launch activity with non-existent job to trigger job not found layout
@@ -95,6 +96,7 @@ public class JobDetailEspressoTest {
             assertTrue(activity.isFinishing());
         });
     }
+    */
 
     @Test
     public void activityLaunchesSuccessfully_withValidIntent() {

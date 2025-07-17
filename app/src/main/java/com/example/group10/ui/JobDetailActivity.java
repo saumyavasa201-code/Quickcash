@@ -17,9 +17,14 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 
+import androidx.activity.EdgeToEdge;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+
 import com.example.group10.R;
 import com.example.group10.crud.ApplicationCRUD;
 import com.example.group10.crud.JobCRUD;
@@ -45,26 +50,14 @@ public class JobDetailActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_job_detail);
 
-        Toolbar toolbar = findViewById(R.id.toolbar);
-        setSupportActionBar(toolbar);
+        EdgeToEdge.enable(this);
+        setContentView(R.layout.activity_job_detail);
 
-        if (getSupportActionBar() != null) {
-            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-            getSupportActionBar().setDisplayShowHomeEnabled(true);
-            getSupportActionBar().setHomeAsUpIndicator(R.drawable.ic_arrow_back);
-        }
-        
-        // Add click listener for back button
-        toolbar.setNavigationOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
-        
-        // Setup fallback back button
-        ImageButton fallbackBackButton = findViewById(R.id.backButton);
-        fallbackBackButton.setOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
-        
-        // Show fallback button if toolbar navigation doesn't work
-        if (getSupportActionBar() == null || !getSupportActionBar().isShowing()) {
-            fallbackBackButton.setVisibility(View.VISIBLE);
-        }
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.job_detail_root), (v, insets) -> {
+            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+            return insets;
+        });
 
         jobService = new JobService(new JobCRUD());
 
@@ -77,6 +70,8 @@ public class JobDetailActivity extends AppCompatActivity {
 
         userEmail = getIntent().getStringExtra(USER_EMAIL_KEY);
 
+        setUpBackButton();
+        setupLogoutButton();
         loadJobDetails(jobId);
     }
 
@@ -109,7 +104,7 @@ public class JobDetailActivity extends AppCompatActivity {
         TextView descView = findViewById(R.id.jobDescription);
         TextView categoryView = findViewById(R.id.jobCategory);
         TextView locationView = findViewById(R.id.jobLocation);
-        TextView statusBanner = findViewById(R.id.jobStatusBanner);
+        //TextView statusBanner = findViewById(R.id.jobStatusBanner);
         Button applyButton = findViewById(R.id.applyNowButton);
 
         titleView.setText(job.getTitle());
@@ -136,14 +131,14 @@ public class JobDetailActivity extends AppCompatActivity {
         }
 
         // Show status banner if job is not hiring
-        if (job.getStatus() != JobStatus.HIRING) {
-            statusBanner.setVisibility(View.VISIBLE);
-            statusBanner.setText("This position is closed");
-            applyButton.setEnabled(false);
-        } else {
-            statusBanner.setVisibility(View.GONE);
-            applyButton.setEnabled(true);
-        }
+        //if (job.getStatus() != JobStatus.HIRING) {
+        //    statusBanner.setVisibility(View.VISIBLE);
+        //    statusBanner.setText("This position is closed");
+        //    applyButton.setEnabled(false);
+        //} else {
+        //    statusBanner.setVisibility(View.GONE);
+        //    applyButton.setEnabled(true);
+        //}
 
         applyButton.setOnClickListener(v -> handleApplyButtonClick(applyButton));
     }
@@ -202,6 +197,28 @@ public class JobDetailActivity extends AppCompatActivity {
     private void showJobNotFound() {
         setContentView(R.layout.activity_job_not_found);
         Button returnButton = findViewById(R.id.returnToListButton);
-        returnButton.setOnClickListener(v -> finish());
+        returnButton.setOnClickListener(v -> navigateToEmployeeDashboard());
     }
+
+    private void navigateToEmployeeDashboard(){
+        Intent intent = new Intent(JobDetailActivity.this, EmployeeDashboardActivity.class);
+        intent.putExtra(USER_EMAIL_KEY, userEmail);
+        startActivity(intent);
+        finish();
+    }
+
+    private void setUpBackButton() {
+        Button backButton = findViewById(R.id.backButtonJobDetails);
+        backButton.setOnClickListener(v -> navigateToEmployeeDashboard());
+    }
+
+    private void setupLogoutButton() {
+        TextView loginButton = findViewById(R.id.details_logout);
+        loginButton.setOnClickListener(v -> {
+            Intent myIntent = new Intent(JobDetailActivity.this, MainActivity.class);
+            JobDetailActivity.this.startActivity(myIntent);
+            finish();
+        });
+    }
+
 } 
