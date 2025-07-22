@@ -38,6 +38,10 @@
 
         <activity
             android:name=".ui.MainActivity"
+            android:exported="false">
+        </activity>
+        <activity
+            android:name=".ui.PayPalLaunchActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
