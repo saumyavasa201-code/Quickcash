@@ -423,6 +423,51 @@ public class JobServiceUnitTest {
     }
 
     @Test
+    public void updateJobStatusToPaid_Success() {
+        // Arrange
+        testJob.setStatus(JobStatus.COMPLETED);
+        ArgumentCaptor<ResultCallback<Job>> callbackCaptor = ArgumentCaptor.forClass(ResultCallback.class);
+
+        // Simulate payment success: set status to PAID and update
+        testJob.setStatus(JobStatus.PAID);
+        jobService.updateJob(testJob, new ResultCallback<Job>() {
+            @Override
+            public void onSuccess(Job result) {
+                assertEquals(JobStatus.PAID, result.getStatus());
+            }
+            @Override
+            public void onFailure(String errorMessage) {
+                fail("Should not fail on payment success");
+            }
+        });
+        verify(mockJobCRUD).updateJob(eq(testJob), callbackCaptor.capture());
+        callbackCaptor.getValue().onSuccess(testJob);
+    }
+
+    @Test
+    public void updateJobStatusToPaid_Failure() {
+        // Arrange
+        testJob.setStatus(JobStatus.COMPLETED);
+        ArgumentCaptor<ResultCallback<Job>> callbackCaptor = ArgumentCaptor.forClass(ResultCallback.class);
+
+        // Simulate payment failure: do not update status
+        jobService.updateJob(testJob, new ResultCallback<Job>() {
+            @Override
+            public void onSuccess(Job result) {
+                fail("Should not succeed if payment fails");
+            }
+            @Override
+            public void onFailure(String errorMessage) {
+                assertEquals("Payment failed", errorMessage);
+                // Status should remain COMPLETED
+                assertEquals(JobStatus.COMPLETED, testJob.getStatus());
+            }
+        });
+        verify(mockJobCRUD).updateJob(eq(testJob), callbackCaptor.capture());
+        callbackCaptor.getValue().onFailure("Payment failed");
+    }
+
+    @Test
     public void jobStatus_Hiring() {
         // Arrange
         testJob.setStatus(JobStatus.HIRING);
