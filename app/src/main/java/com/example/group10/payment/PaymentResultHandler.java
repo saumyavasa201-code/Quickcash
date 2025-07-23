@@ -1,7 +1,5 @@
 package com.example.group10.payment;
 
-import android.content.Context;
-
 import com.example.group10.models.Job;
 import com.example.group10.models.JobStatus;
 import com.example.group10.services.JobService;

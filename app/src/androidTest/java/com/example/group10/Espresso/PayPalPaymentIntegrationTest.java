@@ -84,23 +84,19 @@ public class PayPalPaymentIntegrationTest {
         } catch (InterruptedException e) {
             Log.e(TAG, "Sleep interrupted", e);
         }
+
         
-        // Step 1: Enter payment amount
-        Log.d(TAG, "Step 1: Entering payment amount: " + VALID_AMOUNT);
-        onView(withId(R.id.enterAmtET)).perform(typeText(VALID_AMOUNT));
-        onView(withId(R.id.enterAmtET)).check(matches(withText(VALID_AMOUNT)));
-        
-        // Step 2: Click payment button to launch PayPal
-        Log.d(TAG, "Step 2: Clicking payment button to launch PayPal");
+        // Step 1: Click payment button to launch PayPal
+        Log.d(TAG, "Step 1: Clicking payment button to launch PayPal");
         onView(withId(R.id.payNowBtn)).perform(click());
         
-        // Step 3: Wait for PayPal activity to appear and interact with it
-        Log.d(TAG, "Step 3: Waiting for PayPal activity to appear");
+        // Step 2: Wait for PayPal activity to appear and interact with it
+        Log.d(TAG, "Step 2: Waiting for PayPal activity to appear");
         try {
             Thread.sleep(5000); // Wait for PayPal to load
             
             // Look for PayPal payment form elements
-            Log.d(TAG, "Step 4: Looking for PayPal payment form");
+            Log.d(TAG, "Step 3: Looking for PayPal payment form");
             
             // Try to find card number field in PayPal
             UiObject cardNumberField = device.findObject(new UiSelector()
@@ -153,13 +149,13 @@ public class PayPalPaymentIntegrationTest {
             Log.e(TAG, "Error interacting with PayPal: " + e.getMessage());
         }
         
-        // Step 4: Wait for payment result and verify
-        Log.d(TAG, "Step 4: Waiting for payment result");
+        // Step 3: Wait for payment result and verify
+        Log.d(TAG, "Step 3: Waiting for payment result");
         try {
             Thread.sleep(10000); // Wait for payment processing
             
             // Check for success/failure toast message
-            Log.d(TAG, "Step 5: Checking for payment result toast");
+            Log.d(TAG, "Step 4: Checking for payment result toast");
             
             // Look for success or failure message
             UiObject successToast = device.findObject(new UiSelector()
@@ -180,7 +176,7 @@ public class PayPalPaymentIntegrationTest {
                     Log.d(TAG, "Found toast message: " + anyToast.getText());
                 }
             }
-            
+
         } catch (Exception e) {
             Log.e(TAG, "Error checking payment result: " + e.getMessage());
         }
@@ -207,11 +203,6 @@ public class PayPalPaymentIntegrationTest {
         } catch (InterruptedException e) {
             Log.e(TAG, "Sleep interrupted", e);
         }
-        
-        // Enter large amount
-        Log.d(TAG, "Entering large amount: " + LARGE_AMOUNT);
-        onView(withId(R.id.enterAmtET)).perform(typeText(LARGE_AMOUNT));
-        onView(withId(R.id.enterAmtET)).check(matches(withText(LARGE_AMOUNT)));
         
         // Click payment button
         Log.d(TAG, "Clicking payment button for large amount");
@@ -291,11 +282,6 @@ public class PayPalPaymentIntegrationTest {
         } catch (InterruptedException e) {
             Log.e(TAG, "Sleep interrupted", e);
         }
-        
-        // Enter valid amount
-        Log.d(TAG, "Entering amount for invalid card test");
-        onView(withId(R.id.enterAmtET)).perform(typeText(VALID_AMOUNT));
-        onView(withId(R.id.enterAmtET)).check(matches(withText(VALID_AMOUNT)));
         
         // Click payment button
         Log.d(TAG, "Clicking payment button for invalid card test");
@@ -411,9 +397,7 @@ public class PayPalPaymentIntegrationTest {
         
         try {
             Thread.sleep(3000);
-            
-            // Enter amount and launch payment
-            onView(withId(R.id.enterAmtET)).perform(typeText("10.00"));
+
             onView(withId(R.id.payNowBtn)).perform(click());
             
             Log.d(TAG, "Payment launched with verified mock card data");
