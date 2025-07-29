@@ -70,4 +70,13 @@ public class ApplicationService {
     public void getApplicationsByJobId(String jobId, ResultCallback<List<Application>> callback) {
         applicationCRUD.getApplicationsByJobId(jobId, callback);
     }
+
+    /**
+     * Get all applications submitted for a specific job.
+     * @param email The job id
+     * @param callback Callback returning a list of applications
+     */
+    public void getApplicationsByEmail(String email, ResultCallback<List<Application>> callback) {
+        applicationCRUD.getApplicationsByJobId(email, callback);
+    }
 }

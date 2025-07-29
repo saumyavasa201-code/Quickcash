@@ -18,4 +18,6 @@ public interface IApplicationCRUD {
     void hasUserApplied(String jobId, String userEmail, ResultCallback<Boolean> callback);
 
     void getApplicationsByJobId(String jobId, ResultCallback<List<Application>> callback);
+
+    void getApplicationsByEmail(String email, ResultCallback<List<Application>> callback);
 }
