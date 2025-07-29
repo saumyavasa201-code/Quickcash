@@ -162,9 +162,7 @@ public class CreateJobPostingActivity extends AppCompatActivity {
                     Request.Method.POST,
                     PUSH_NOTIFICATION_ENDPOINT,
                     pushNotificationJSONBody,
-                    response -> {
-                        Toast.makeText(this, "Notification Sent Successfully. Job ID: " + jobId, Toast.LENGTH_SHORT).show();
-                    },
+                    response -> {},
                     error -> {
                         Log.e("NotificationError", "Error Response: " + error.toString());
                         if (error.networkResponse != null) {
