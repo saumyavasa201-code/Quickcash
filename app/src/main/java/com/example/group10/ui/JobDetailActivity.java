@@ -2,7 +2,12 @@ package com.example.group10.ui;
 
 import static com.example.group10.config.AppConstants.ALREADY_APPLIED;
 
+import static com.example.group10.config.AppConstants.APPLY_NOW_BUTTON;
+import static com.example.group10.config.AppConstants.PAID_BUTTON;
+import static com.example.group10.config.AppConstants.PAY_BUTTON;
+import static com.example.group10.config.AppConstants.PENDING_BUTTON;
 import static com.example.group10.config.AppConstants.USER_EMAIL_KEY;
+import static com.example.group10.config.AppConstants.VIEW_APPLICATIONS_BUTTON;
 
 import android.content.Intent;
 import android.location.Address;
@@ -10,6 +15,7 @@ import android.location.Geocoder;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.MenuItem;
+import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -26,6 +32,7 @@ import com.example.group10.R;
 import com.example.group10.crud.ApplicationCRUD;
 import com.example.group10.crud.JobCRUD;
 import com.example.group10.models.Job;
+import com.example.group10.models.JobStatus;
 import com.example.group10.services.JobService;
 import com.example.group10.util.ResultCallback;
 import com.google.android.gms.maps.model.LatLng;
@@ -101,7 +108,6 @@ public class JobDetailActivity extends AppCompatActivity {
         TextView descView = findViewById(R.id.jobDescription);
         TextView categoryView = findViewById(R.id.jobCategory);
         TextView locationView = findViewById(R.id.jobLocation);
-        //TextView statusBanner = findViewById(R.id.jobStatusBanner);
         Button actionButton = findViewById(R.id.actionButton);
 
         titleView.setText(job.getTitle());
@@ -127,22 +133,24 @@ public class JobDetailActivity extends AppCompatActivity {
             locationView.setText("N/A");
         }
 
-        // Show status banner if job is not hiring
-        //if (job.getStatus() != JobStatus.HIRING) {
-        //    statusBanner.setVisibility(View.VISIBLE);
-        //    statusBanner.setText("This position is closed");
-        //    actionButton.setEnabled(false);
-        //} else {
-        //    statusBanner.setVisibility(View.GONE);
-        //    actionButton.setEnabled(true);
-        //}
-
         if (isEmployee) {
-            actionButton.setText("Apply Now");
+            actionButton.setText(APPLY_NOW_BUTTON);
             actionButton.setOnClickListener(v -> handleApplyButtonClick(actionButton));
         } else {
-            actionButton.setText("View Applications");
-            actionButton.setOnClickListener(v -> handleViewApplicationsButtonClick());
+            if (job.getStatus() == JobStatus.PAID) {
+                actionButton.setText(PAID_BUTTON);
+                actionButton.setEnabled(false);
+            } else if (job.getStatus() == JobStatus.FILLED) {
+                actionButton.setText(PENDING_BUTTON);
+                actionButton.setEnabled(false);
+            } else if (job.getStatus() == JobStatus.COMPLETED) {
+                actionButton.setText(PAY_BUTTON);
+                // TODO: navigate to PayPal integration
+                // actionButton.setOnClickListener(v -> handlePayButtonClick());
+            } else {
+                actionButton.setText(VIEW_APPLICATIONS_BUTTON);
+                actionButton.setOnClickListener(v -> handleViewApplicationsButtonClick());
+            }
         }
     }
 

@@ -53,7 +53,7 @@ public class ReviewApplicationsActivity extends AppCompatActivity {
 
         jobService = new JobService(new JobCRUD());
 
-        loadHiringJobsIntoSpinner();
+        loadJobsIntoSpinner();
         setupNextPageButton();
         setupLogoutButton();
         setupCreateJobNavigation();
@@ -83,8 +83,8 @@ public class ReviewApplicationsActivity extends AppCompatActivity {
         statusLabel.setText(message.trim());
     }
 
-    private void loadHiringJobsIntoSpinner() {
-        jobService.getHiringJobsByEmployer(userEmail, new ResultCallback<>() {
+    private void loadJobsIntoSpinner() {
+        jobService.getAllJobsByEmployer(userEmail, new ResultCallback<>() {
             @Override
             public void onSuccess(List<Job> jobs) {
                 jobList = jobs;
@@ -99,7 +99,8 @@ public class ReviewApplicationsActivity extends AppCompatActivity {
                 List<String> jobTitles = new ArrayList<>();
                 jobTitles.add("Select a job...");
                 for (Job job : jobs) {
-                    jobTitles.add(job.getTitle());
+                    String displayText = job.getTitle() + " - " + job.getStatus().name();
+                    jobTitles.add(displayText);
                 }
 
                 jobAdapter = new ArrayAdapter<>(ReviewApplicationsActivity.this,
