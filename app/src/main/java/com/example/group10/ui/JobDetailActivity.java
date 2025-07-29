@@ -10,9 +10,7 @@ import android.location.Geocoder;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.MenuItem;
-import android.view.View;
 import android.widget.Button;
-import android.widget.ImageButton;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -20,7 +18,6 @@ import android.widget.Toast;
 import androidx.activity.EdgeToEdge;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.appcompat.widget.Toolbar;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -29,12 +26,10 @@ import com.example.group10.R;
 import com.example.group10.crud.ApplicationCRUD;
 import com.example.group10.crud.JobCRUD;
 import com.example.group10.models.Job;
-import com.example.group10.models.JobStatus;
 import com.example.group10.services.JobService;
 import com.example.group10.util.ResultCallback;
 import com.google.android.gms.maps.model.LatLng;
 
-import java.io.IOException;
 import java.util.List;
 import java.util.Locale;
 
@@ -105,7 +100,7 @@ public class JobDetailActivity extends AppCompatActivity {
         TextView categoryView = findViewById(R.id.jobCategory);
         TextView locationView = findViewById(R.id.jobLocation);
         //TextView statusBanner = findViewById(R.id.jobStatusBanner);
-        Button applyButton = findViewById(R.id.applyNowButton);
+        Button applyButton = findViewById(R.id.actionButton);
 
         titleView.setText(job.getTitle());
         descView.setText(job.getDescription());
