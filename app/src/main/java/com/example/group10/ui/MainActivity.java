@@ -7,7 +7,7 @@ import static com.example.group10.config.AppConstants.USER_EMAIL_KEY;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.View;
+import android.util.Log;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
@@ -28,6 +28,7 @@ import com.example.group10.models.Role;
 import com.example.group10.util.PasswordUtility;
 import com.example.group10.util.ResultCallback;
 import com.example.group10.validator.CredentialValidator;
+import com.google.firebase.messaging.FirebaseMessaging;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -59,6 +60,12 @@ public class MainActivity extends AppCompatActivity {
         emailEditText = findViewById(R.id.emailEditField);
         passwordEditText = findViewById(R.id.passwordEditField);
         statusLabel = findViewById(R.id.statusLabel);
+
+        FirebaseMessaging.getInstance().subscribeToTopic("jobs")
+            .addOnCompleteListener(task -> {
+                String msg = task.isSuccessful() ? "Subscribed to jobs topic" : "Failed to subscribe";
+                Log.d("FCM", msg);
+            });
 
         setupLoginButton();
         setupCreateAccountButton();
