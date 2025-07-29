@@ -57,11 +57,11 @@ public class ReviewApplicationsActivity extends AppCompatActivity {
         loadHiringJobsIntoSpinner();
         setupNextPageButton();
         setupLogoutButton();
-        setupBackButton();
+        setupCreateJobNavigation();
     }
 
     public void setupLogoutButton() {
-        TextView loginButton = findViewById(R.id.dashboard_logout_3);
+        TextView loginButton = findViewById(R.id.job_postings_logout);
         loginButton.setOnClickListener(v -> {
             Intent myIntent = new Intent(ReviewApplicationsActivity.this, MainActivity.class);
             ReviewApplicationsActivity.this.startActivity(myIntent);
@@ -69,10 +69,10 @@ public class ReviewApplicationsActivity extends AppCompatActivity {
         });
     }
 
-    public void setupBackButton() {
-        TextView backButton = findViewById(R.id.backButtonReviewApplications);
+    public void setupCreateJobNavigation() {
+        TextView backButton = findViewById(R.id.create_job_button);
         backButton.setOnClickListener(v -> {
-            Intent myIntent = new Intent(ReviewApplicationsActivity.this, EmployerDashboardActivity.class);
+            Intent myIntent = new Intent(ReviewApplicationsActivity.this, CreateJobPostingActivity.class);
             myIntent.putExtra(USER_EMAIL_KEY, userEmail);
             ReviewApplicationsActivity.this.startActivity(myIntent);
             finish();

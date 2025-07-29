@@ -65,7 +65,7 @@ public class SelectApplicationActivity extends AppCompatActivity {
     }
 
     public void setupLogoutButton() {
-        TextView loginButton = findViewById(R.id.dashboard_logout_4);
+        TextView loginButton = findViewById(R.id.select_application_logout);
         loginButton.setOnClickListener(v -> {
             Intent myIntent = new Intent(SelectApplicationActivity.this, MainActivity.class);
             SelectApplicationActivity.this.startActivity(myIntent);
@@ -144,6 +144,7 @@ public class SelectApplicationActivity extends AppCompatActivity {
         intent.putExtra("applicationId", application.getApplicationId());
         intent.putExtra("subjectLine", application.getSubjectLine());
         intent.putExtra("coverLetter", application.getMessage());
+        intent.putExtra("applicantEmail", application.getApplicantEmail());
         startActivity(intent);
         finish();
     }

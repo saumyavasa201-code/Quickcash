@@ -134,7 +134,7 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
     }
 
     public void setupLogoutButton() {
-        TextView loginButton = findViewById(R.id.dashboard_logout);
+        TextView loginButton = findViewById(R.id.employee_dashboard_logout);
         loginButton.setOnClickListener(v -> {
             Intent myIntent = new Intent(EmployeeDashboardActivity.this, MainActivity.class);
             EmployeeDashboardActivity.this.startActivity(myIntent);
