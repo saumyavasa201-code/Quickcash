@@ -39,20 +39,20 @@ public class ReviewApplicationsUIAutomatorTest {
 
     @Test
     public void checkIfLandingPageIsDisplayed() {
-        UiObject reviewApplicationsLabel = device.findObject(new UiSelector().textContains("Select a job to view applications"));
+        UiObject reviewApplicationsLabel = device.findObject(new UiSelector().textContains("Select a job to view details"));
         assertTrue(reviewApplicationsLabel.exists());
     }
 
     @Test
-    public void checkIfMovedFromReviewApplicationsToSelectApplication() throws UiObjectNotFoundException {
+    public void checkIfMovedFromReviewApplicationsToJobDetails() throws UiObjectNotFoundException {
         UiObject spinner = device.findObject(new UiSelector().className("android.widget.Spinner"));
         spinner.click();
         UiObject option = device.findObject(new UiSelector().className("android.widget.CheckedTextView").index(1));
         option.click();
 
-        UiObject viewApplicationsButton = device.findObject(new UiSelector().text("View Applications"));
+        UiObject viewApplicationsButton = device.findObject(new UiSelector().text("View Details"));
         viewApplicationsButton.clickAndWaitForNewWindow();
-        UiObject newPageLabel = device.findObject(new UiSelector().textContains("Select an application to review"));
+        UiObject newPageLabel = device.findObject(new UiSelector().textContains("Job Details"));
         assertTrue(newPageLabel.exists());
     }
 }
