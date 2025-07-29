@@ -1,13 +1,12 @@
 package com.example.group10.Espresso;
 
 import static androidx.test.espresso.Espresso.onView;
-import static androidx.test.espresso.action.ViewActions.click;
 import static androidx.test.espresso.assertion.ViewAssertions.matches;
 import static androidx.test.espresso.matcher.ViewMatchers.isDisplayed;
 import static androidx.test.espresso.matcher.ViewMatchers.isEnabled;
 import static androidx.test.espresso.matcher.ViewMatchers.withId;
 import static androidx.test.espresso.matcher.ViewMatchers.withText;
-import static org.junit.Assert.assertTrue;
+import static com.example.group10.config.AppConstants.USER_EMAIL_KEY;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.isEmptyOrNullString;
 
@@ -70,6 +69,8 @@ public class JobDetailEspressoTest {
         // Launch activity with non-existent job ID
         Intent intent = new Intent(ApplicationProvider.getApplicationContext(), JobDetailActivity.class);
         intent.putExtra("JOB_ID", "nonexistent_job_12345");
+        intent.putExtra("IS_EMPLOYEE", true);
+        intent.putExtra(USER_EMAIL_KEY, "test@example.com");
         
         ActivityScenario.launch(intent);
         
@@ -89,7 +90,9 @@ public class JobDetailEspressoTest {
         // Launch activity without job ID
         Intent intent = new Intent(ApplicationProvider.getApplicationContext(), JobDetailActivity.class);
         // No JOB_ID extra
-        
+        intent.putExtra("IS_EMPLOYEE", true);
+        intent.putExtra(USER_EMAIL_KEY, "test@example.com");
+
         ActivityScenario.launch(intent);
         
         // Verify job not found layout is displayed
@@ -123,6 +126,8 @@ public class JobDetailEspressoTest {
         // Launch activity with any job ID (will show job not found since no data)
         Intent intent = new Intent(ApplicationProvider.getApplicationContext(), JobDetailActivity.class);
         intent.putExtra("JOB_ID", "test_job_12345");
+        intent.putExtra("IS_EMPLOYEE", true);
+        intent.putExtra(USER_EMAIL_KEY, "test@example.com");
         
         ActivityScenario.launch(intent);
         
@@ -136,6 +141,8 @@ public class JobDetailEspressoTest {
         // Launch activity with empty job ID
         Intent intent = new Intent(ApplicationProvider.getApplicationContext(), JobDetailActivity.class);
         intent.putExtra("JOB_ID", "");
+        intent.putExtra("IS_EMPLOYEE", true);
+        intent.putExtra(USER_EMAIL_KEY, "test@example.com");
         
         ActivityScenario.launch(intent);
         
@@ -150,6 +157,8 @@ public class JobDetailEspressoTest {
         // Launch activity with existing job ID (should match Firebase test data)
         Intent intent = new Intent(ApplicationProvider.getApplicationContext(), JobDetailActivity.class);
         intent.putExtra("JOB_ID", "1");
+        intent.putExtra("IS_EMPLOYEE", true);
+        intent.putExtra(USER_EMAIL_KEY, "test@example.com");
 
         ActivityScenario.launch(intent);
 

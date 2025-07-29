@@ -48,7 +48,6 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
     private String lastSelectedCategory = AppConstants.JOB_CATEGORY_DEFAULT_VALUE;
     private int distanceProgress = 50;
     private TextView statusLabel;
-
     private IJobService jobService = new JobService(new JobCRUD());
 
     public void setJobService(IJobService jobService) {
@@ -74,11 +73,13 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
             userEmail = getIntent().getStringExtra(USER_EMAIL_KEY);
         }
 
+        //Only employees can ever reach this page
+        boolean isEmployee = true;
+
         //Prevent from crashing
         jobPostings = new Job[]{};
         filteredJobPostings = jobPostings;
-        jobPostingsAdapter = new JobPostingsAdapter(jobPostings,userEmail);
-
+        jobPostingsAdapter = new JobPostingsAdapter(jobPostings, userEmail, isEmployee);
     }
 
     //So we have time to inject mock services for testing
