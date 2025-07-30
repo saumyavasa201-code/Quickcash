@@ -3,6 +3,7 @@ package com.example.group10.ui;
 import static com.example.group10.config.AppConstants.ALREADY_APPLIED;
 
 import static com.example.group10.config.AppConstants.APPLY_NOW_BUTTON;
+import static com.example.group10.config.AppConstants.MARK_AS_COMPLETE;
 import static com.example.group10.config.AppConstants.PAID_BUTTON;
 import static com.example.group10.config.AppConstants.PAY_BUTTON;
 import static com.example.group10.config.AppConstants.PENDING_BUTTON;
@@ -134,8 +135,23 @@ public class JobDetailActivity extends AppCompatActivity {
         }
 
         if (isEmployee) {
-            actionButton.setText(APPLY_NOW_BUTTON);
-            actionButton.setOnClickListener(v -> handleApplyButtonClick(actionButton));
+            new ApplicationCRUD().isUserAccepted(jobId, userEmail, new ResultCallback<>() {
+                @Override
+                public void onSuccess(Boolean isAccepted) {
+                    if (Boolean.TRUE.equals(isAccepted) && !(job.getStatus()==JobStatus.COMPLETED || job.getStatus()==JobStatus.PAID)) {
+                        actionButton.setText(MARK_AS_COMPLETE);
+                        actionButton.setOnClickListener(v -> handleMarkAsCompleteButtonClick(actionButton));
+                    } else {
+                        actionButton.setText(APPLY_NOW_BUTTON);
+                        actionButton.setOnClickListener(v -> handleApplyButtonClick(actionButton));
+                    }
+                }
+
+                @Override
+                public void onFailure(String errorMessage) {
+                    Toast.makeText(JobDetailActivity.this, "Error: " + errorMessage, Toast.LENGTH_LONG).show();
+                }
+            });
         } else {
             if (job.getStatus() == JobStatus.PAID) {
                 actionButton.setText(PAID_BUTTON);
@@ -152,6 +168,35 @@ public class JobDetailActivity extends AppCompatActivity {
                 actionButton.setOnClickListener(v -> handleViewApplicationsButtonClick());
             }
         }
+    }
+
+    private void handleMarkAsCompleteButtonClick(Button actionButton) {
+        new JobCRUD().getJob(jobId, new ResultCallback<Job>() {
+            @Override
+            public void onSuccess(Job result) {
+                result.setStatus(JobStatus.COMPLETED);
+                new JobCRUD().updateJob(result, new ResultCallback<Job>() {
+                    @Override
+                    public void onSuccess(Job result) {
+                        Toast.makeText(JobDetailActivity.this,
+                                "Successfully completed the job!", Toast.LENGTH_LONG).show();
+
+                    }
+
+                    @Override
+                    public void onFailure(String errorMessage) {
+                        Toast.makeText(JobDetailActivity.this,
+                                "Failed to update job status", Toast.LENGTH_LONG).show();
+
+                    }
+                });
+            }
+
+            @Override
+            public void onFailure(String errorMessage) {
+                Toast.makeText(JobDetailActivity.this, "Error: " + errorMessage, Toast.LENGTH_LONG).show();
+            }
+        });
     }
 
     private void handleApplyButtonClick(Button applyButton) {

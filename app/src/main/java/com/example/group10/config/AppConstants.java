@@ -49,4 +49,6 @@ public class AppConstants {
     public static final String PENDING_BUTTON = "Pending";
     public static final String PAY_BUTTON = "Pay";
     public static final String PAID_BUTTON = "Paid";
+    public static final String MARK_AS_COMPLETE = "Mark as complete";
+
 }
