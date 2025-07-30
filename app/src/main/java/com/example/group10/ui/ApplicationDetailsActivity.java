@@ -17,9 +17,13 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.example.group10.R;
 import com.example.group10.crud.ApplicationCRUD;
+import com.example.group10.crud.JobCRUD;
 import com.example.group10.models.Application;
 import com.example.group10.models.ApplicationStatus;
+import com.example.group10.models.Job;
+import com.example.group10.models.JobStatus;
 import com.example.group10.services.ApplicationService;
+import com.example.group10.services.JobService;
 import com.example.group10.util.ResultCallback;
 
 public class ApplicationDetailsActivity extends AppCompatActivity {
@@ -31,6 +35,7 @@ public class ApplicationDetailsActivity extends AppCompatActivity {
     private String applicantEmail;
     private String coverLetter;
     private ApplicationService applicationService;
+    private JobService jobService;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -51,6 +56,7 @@ public class ApplicationDetailsActivity extends AppCompatActivity {
         applicantEmail = getIntent().getStringExtra("applicantEmail");
 
         applicationService = new ApplicationService(new ApplicationCRUD());
+        jobService = new JobService(new JobCRUD());
 
         setupStatusButtons();
         setupLogoutButton();
@@ -72,7 +78,7 @@ public class ApplicationDetailsActivity extends AppCompatActivity {
         backButton.setOnClickListener(v -> {
             Intent myIntent = new Intent(ApplicationDetailsActivity.this, SelectApplicationActivity.class);
             myIntent.putExtra(USER_EMAIL_KEY, userEmail);
-            myIntent.putExtra("selectedJobId", selectedJobId);
+            myIntent.putExtra("JOB_ID", selectedJobId);
             ApplicationDetailsActivity.this.startActivity(myIntent);
             finish();
         });
@@ -109,6 +115,9 @@ public class ApplicationDetailsActivity extends AppCompatActivity {
                 applicationService.updateApplication(application, new ResultCallback<>() {
                     @Override
                     public void onSuccess(Application updatedApp) {
+                        if (status == ApplicationStatus.ACCEPTED) {
+                            markJobAsFilled();
+                        }
                         Toast.makeText(ApplicationDetailsActivity.this, toastText, Toast.LENGTH_LONG).show();
                         moveToNextPage();
                     }
@@ -125,6 +134,31 @@ public class ApplicationDetailsActivity extends AppCompatActivity {
             public void onFailure(String errorMessage) {
                 Toast.makeText(ApplicationDetailsActivity.this,
                         "Failed to load application: " + errorMessage, Toast.LENGTH_LONG).show();
+            }
+        });
+    }
+
+    private void markJobAsFilled() {
+        jobService.getJob(selectedJobId, new ResultCallback<>() {
+            @Override
+            public void onSuccess(Job job) {
+                job.setStatus(JobStatus.FILLED);
+                jobService.updateJob(job, new ResultCallback<>() {
+                    @Override
+                    public void onSuccess(Job updatedJob) {
+                        Toast.makeText(ApplicationDetailsActivity.this, "Job marked as FILLED", Toast.LENGTH_SHORT).show();
+                    }
+
+                    @Override
+                    public void onFailure(String errorMessage) {
+                        Toast.makeText(ApplicationDetailsActivity.this, "Failed to update job status: " + errorMessage, Toast.LENGTH_LONG).show();
+                    }
+                });
+            }
+
+            @Override
+            public void onFailure(String errorMessage) {
+                Toast.makeText(ApplicationDetailsActivity.this, "Failed to load job: " + errorMessage, Toast.LENGTH_LONG).show();
             }
         });
     }

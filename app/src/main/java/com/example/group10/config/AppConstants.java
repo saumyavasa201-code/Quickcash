@@ -44,4 +44,9 @@ public class AppConstants {
     public static final String JOB_LOCATION_EMPTY = "Location is required";
     public static final String JOB_CATEGORY_NOT_SELECTED = "Please select a category";
     public static final String JOB_POSTING_SUCCESS = "Job posting has been created successfully";
+    public static final String APPLY_NOW_BUTTON = "Apply Now";
+    public static final String VIEW_APPLICATIONS_BUTTON = "View Applications";
+    public static final String PENDING_BUTTON = "Pending";
+    public static final String PAY_BUTTON = "Pay";
+    public static final String PAID_BUTTON = "Paid";
 }

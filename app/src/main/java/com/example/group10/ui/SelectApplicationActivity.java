@@ -51,7 +51,7 @@ public class SelectApplicationActivity extends AppCompatActivity {
         });
 
         userEmail = getIntent().getStringExtra(USER_EMAIL_KEY);
-        selectedJobId = getIntent().getStringExtra("selectedJobId");
+        selectedJobId = getIntent().getStringExtra("JOB_ID");
         reviewApplicationButton = findViewById(R.id.reviewApplicationDetailsButton);
         applicationSpinner = findViewById(R.id.applicationSpinner);
 

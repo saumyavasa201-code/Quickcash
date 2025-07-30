@@ -2,7 +2,12 @@ package com.example.group10.ui;
 
 import static com.example.group10.config.AppConstants.ALREADY_APPLIED;
 
+import static com.example.group10.config.AppConstants.APPLY_NOW_BUTTON;
+import static com.example.group10.config.AppConstants.PAID_BUTTON;
+import static com.example.group10.config.AppConstants.PAY_BUTTON;
+import static com.example.group10.config.AppConstants.PENDING_BUTTON;
 import static com.example.group10.config.AppConstants.USER_EMAIL_KEY;
+import static com.example.group10.config.AppConstants.VIEW_APPLICATIONS_BUTTON;
 
 import android.content.Intent;
 import android.location.Address;
@@ -12,7 +17,6 @@ import android.os.Bundle;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.Button;
-import android.widget.ImageButton;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -20,7 +24,6 @@ import android.widget.Toast;
 import androidx.activity.EdgeToEdge;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.appcompat.widget.Toolbar;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -34,7 +37,6 @@ import com.example.group10.services.JobService;
 import com.example.group10.util.ResultCallback;
 import com.google.android.gms.maps.model.LatLng;
 
-import java.io.IOException;
 import java.util.List;
 import java.util.Locale;
 
@@ -44,6 +46,7 @@ public class JobDetailActivity extends AppCompatActivity {
     private Job job;
     private String jobId;
     private String userEmail;
+    private Boolean isEmployee;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -61,14 +64,15 @@ public class JobDetailActivity extends AppCompatActivity {
 
         jobService = new JobService(new JobCRUD());
 
+        userEmail = getIntent().getStringExtra(USER_EMAIL_KEY);
+        isEmployee = getIntent().getBooleanExtra("IS_EMPLOYEE", false);
+
         // Get jobId from intent
         jobId = getIntent().getStringExtra("JOB_ID");
         if (jobId == null || jobId.isEmpty()) {
             showJobNotFound();
             return;
         }
-
-        userEmail = getIntent().getStringExtra(USER_EMAIL_KEY);
 
         setUpBackButton();
         setupLogoutButton();
@@ -104,8 +108,7 @@ public class JobDetailActivity extends AppCompatActivity {
         TextView descView = findViewById(R.id.jobDescription);
         TextView categoryView = findViewById(R.id.jobCategory);
         TextView locationView = findViewById(R.id.jobLocation);
-        //TextView statusBanner = findViewById(R.id.jobStatusBanner);
-        Button applyButton = findViewById(R.id.applyNowButton);
+        Button actionButton = findViewById(R.id.actionButton);
 
         titleView.setText(job.getTitle());
         descView.setText(job.getDescription());
@@ -130,17 +133,25 @@ public class JobDetailActivity extends AppCompatActivity {
             locationView.setText("N/A");
         }
 
-        // Show status banner if job is not hiring
-        //if (job.getStatus() != JobStatus.HIRING) {
-        //    statusBanner.setVisibility(View.VISIBLE);
-        //    statusBanner.setText("This position is closed");
-        //    applyButton.setEnabled(false);
-        //} else {
-        //    statusBanner.setVisibility(View.GONE);
-        //    applyButton.setEnabled(true);
-        //}
-
-        applyButton.setOnClickListener(v -> handleApplyButtonClick(applyButton));
+        if (isEmployee) {
+            actionButton.setText(APPLY_NOW_BUTTON);
+            actionButton.setOnClickListener(v -> handleApplyButtonClick(actionButton));
+        } else {
+            if (job.getStatus() == JobStatus.PAID) {
+                actionButton.setText(PAID_BUTTON);
+                actionButton.setEnabled(false);
+            } else if (job.getStatus() == JobStatus.FILLED) {
+                actionButton.setText(PENDING_BUTTON);
+                actionButton.setEnabled(false);
+            } else if (job.getStatus() == JobStatus.COMPLETED) {
+                actionButton.setText(PAY_BUTTON);
+                // TODO: navigate to PayPal integration
+                // actionButton.setOnClickListener(v -> handlePayButtonClick());
+            } else {
+                actionButton.setText(VIEW_APPLICATIONS_BUTTON);
+                actionButton.setOnClickListener(v -> handleViewApplicationsButtonClick());
+            }
+        }
     }
 
     private void handleApplyButtonClick(Button applyButton) {
@@ -163,6 +174,13 @@ public class JobDetailActivity extends AppCompatActivity {
                 Toast.makeText(JobDetailActivity.this, "Error: " + errorMessage, Toast.LENGTH_LONG).show();
             }
         });
+    }
+
+    private void handleViewApplicationsButtonClick() {
+        Intent intent = new Intent(JobDetailActivity.this, SelectApplicationActivity.class);
+        intent.putExtra("JOB_ID", jobId);
+        intent.putExtra(USER_EMAIL_KEY, userEmail);
+        startActivity(intent);
     }
 
     private void getAddressFromLatLng(LatLng latLng, ResultCallback<String> callback) {
@@ -197,7 +215,11 @@ public class JobDetailActivity extends AppCompatActivity {
     private void showJobNotFound() {
         setContentView(R.layout.activity_job_not_found);
         Button returnButton = findViewById(R.id.returnToListButton);
-        returnButton.setOnClickListener(v -> navigateToEmployeeDashboard());
+        if (isEmployee) {
+            returnButton.setOnClickListener(v -> navigateToEmployeeDashboard());
+        } else {
+            returnButton.setOnClickListener(v -> navigateToEmployerDashboard());
+        }
     }
 
     private void navigateToEmployeeDashboard(){
@@ -207,9 +229,20 @@ public class JobDetailActivity extends AppCompatActivity {
         finish();
     }
 
+    private void navigateToEmployerDashboard(){
+        Intent intent = new Intent(JobDetailActivity.this, ReviewApplicationsActivity.class);
+        intent.putExtra(USER_EMAIL_KEY, userEmail);
+        startActivity(intent);
+        finish();
+    }
+
     private void setUpBackButton() {
         Button backButton = findViewById(R.id.backButtonJobDetails);
-        backButton.setOnClickListener(v -> navigateToEmployeeDashboard());
+        if (isEmployee) {
+            backButton.setOnClickListener(v -> navigateToEmployeeDashboard());
+        } else {
+            backButton.setOnClickListener(v -> navigateToEmployerDashboard());
+        }
     }
 
     private void setupLogoutButton() {
