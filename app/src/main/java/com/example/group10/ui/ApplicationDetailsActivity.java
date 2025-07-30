@@ -146,7 +146,7 @@ public class ApplicationDetailsActivity extends AppCompatActivity {
                 jobService.updateJob(job, new ResultCallback<>() {
                     @Override
                     public void onSuccess(Job updatedJob) {
-                        Toast.makeText(ApplicationDetailsActivity.this, "Job marked as FILLED", Toast.LENGTH_SHORT).show();
+                        // No action needed on success, job status updated silently
                     }
 
                     @Override

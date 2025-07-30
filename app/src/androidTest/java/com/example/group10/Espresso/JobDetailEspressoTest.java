@@ -157,9 +157,9 @@ public class JobDetailEspressoTest {
     public void jobDetailsDisplayed_whenJobExists() {
         // Launch activity with existing job ID (should match Firebase test data)
         Intent intent = new Intent(ApplicationProvider.getApplicationContext(), JobDetailActivity.class);
-        intent.putExtra("JOB_ID", "1");
+        intent.putExtra("JOB_ID", "-OWMlz7jkEFksAb5eP9L");
         intent.putExtra("IS_EMPLOYEE", true);
-        intent.putExtra(USER_EMAIL_KEY, "test@example.com");
+        intent.putExtra(USER_EMAIL_KEY, "testemployeeSaumya@gmail.com");
 
         ActivityScenario.launch(intent);
 

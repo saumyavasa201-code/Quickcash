@@ -1,11 +1,12 @@
 package com.example.group10.ui;
 
-import static com.example.group10.config.AppConstants.ALREADY_APPLIED;
-
+import static com.example.group10.config.AppConstants.APPLICATION_DECLINED;
+import static com.example.group10.config.AppConstants.APPLICATION_PENDING;
 import static com.example.group10.config.AppConstants.APPLY_NOW_BUTTON;
 import static com.example.group10.config.AppConstants.MARK_AS_COMPLETE;
 import static com.example.group10.config.AppConstants.PAID_BUTTON;
 import static com.example.group10.config.AppConstants.PAY_BUTTON;
+import static com.example.group10.config.AppConstants.PAY_PENDING;
 import static com.example.group10.config.AppConstants.PENDING_BUTTON;
 import static com.example.group10.config.AppConstants.USER_EMAIL_KEY;
 import static com.example.group10.config.AppConstants.VIEW_APPLICATIONS_BUTTON;
@@ -16,7 +17,6 @@ import android.location.Geocoder;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.MenuItem;
-import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -48,6 +48,9 @@ public class JobDetailActivity extends AppCompatActivity {
     private String jobId;
     private String userEmail;
     private Boolean isEmployee;
+    private Boolean applied = false;
+    private boolean jobLoaded = false;
+    private boolean appliedLoaded = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -78,6 +81,9 @@ public class JobDetailActivity extends AppCompatActivity {
         setUpBackButton();
         setupLogoutButton();
         loadJobDetails(jobId);
+
+        // Check if user has applied to this job, set up page accordingly
+        checkIfUserApplied();
     }
 
     @Override
@@ -86,15 +92,17 @@ public class JobDetailActivity extends AppCompatActivity {
             getOnBackPressedDispatcher().onBackPressed();
             return true;
         }
+
         return super.onOptionsItemSelected(item);
     }
 
     private void loadJobDetails(String jobId) {
-        jobService.getJob(jobId, new ResultCallback<Job>() {
+        jobService.getJob(jobId, new ResultCallback<>() {
             @Override
             public void onSuccess(Job result) {
                 job = result;
-                displayJobDetails();
+                jobLoaded = true;
+                tryDisplayJobDetails();
             }
 
             @Override
@@ -102,6 +110,28 @@ public class JobDetailActivity extends AppCompatActivity {
                 showJobNotFound();
             }
         });
+    }
+
+    private void checkIfUserApplied() {
+        new ApplicationCRUD().hasUserApplied(jobId, userEmail, new ResultCallback<>() {
+            @Override
+            public void onSuccess(Boolean hasApplied) {
+                applied = hasApplied;
+                appliedLoaded = true;
+                tryDisplayJobDetails();
+            }
+
+            @Override
+            public void onFailure(String errorMessage) {
+                Toast.makeText(JobDetailActivity.this, "Error: " + errorMessage, Toast.LENGTH_LONG).show();
+            }
+        });
+    }
+
+    private void tryDisplayJobDetails() {
+        if (jobLoaded && appliedLoaded) {
+            displayJobDetails();
+        }
     }
 
     private void displayJobDetails() {
@@ -119,7 +149,7 @@ public class JobDetailActivity extends AppCompatActivity {
         // Show address if available, otherwise show lat/lng if available
         if (job.getLocation() != null && !job.getLocation().isEmpty()) {
             jobLatLng = job.getLatLng();
-            getAddressFromLatLng(jobLatLng, new ResultCallback<String>() {
+            getAddressFromLatLng(jobLatLng, new ResultCallback<>() {
                 @Override
                 public void onSuccess(String address) {
                     locationView.setText(address);
@@ -138,12 +168,24 @@ public class JobDetailActivity extends AppCompatActivity {
             new ApplicationCRUD().isUserAccepted(jobId, userEmail, new ResultCallback<>() {
                 @Override
                 public void onSuccess(Boolean isAccepted) {
-                    if (Boolean.TRUE.equals(isAccepted) && !(job.getStatus()==JobStatus.COMPLETED || job.getStatus()==JobStatus.PAID)) {
+                    // if the job was completed, but your application was not accepted, display application declined
+                    if (Boolean.FALSE.equals(isAccepted) && ((job.getStatus()==JobStatus.COMPLETED) || (job.getStatus()==JobStatus.FILLED) || (job.getStatus()==JobStatus.PAID))) {
+                        actionButton.setText(APPLICATION_DECLINED);
+                        actionButton.setEnabled(false);
+                    } else if (Boolean.TRUE.equals(isAccepted) && !(job.getStatus()==JobStatus.COMPLETED || job.getStatus()==JobStatus.PAID)) {
                         actionButton.setText(MARK_AS_COMPLETE);
-                        actionButton.setOnClickListener(v -> handleMarkAsCompleteButtonClick(actionButton));
+                        actionButton.setOnClickListener(v -> handleMarkAsCompleteButtonClick());
+                    } else if (Boolean.TRUE.equals(isAccepted) && (job.getStatus()==JobStatus.COMPLETED)) {
+                        actionButton.setText(PAY_PENDING);
+                        actionButton.setEnabled(false);
                     } else {
-                        actionButton.setText(APPLY_NOW_BUTTON);
-                        actionButton.setOnClickListener(v -> handleApplyButtonClick(actionButton));
+                        if (applied) {
+                            actionButton.setText(APPLICATION_PENDING);
+                            actionButton.setEnabled(false);
+                        } else {
+                            actionButton.setText(APPLY_NOW_BUTTON);
+                            actionButton.setOnClickListener(v -> handleApplyButtonClick());
+                        }
                     }
                 }
 
@@ -161,8 +203,7 @@ public class JobDetailActivity extends AppCompatActivity {
                 actionButton.setEnabled(false);
             } else if (job.getStatus() == JobStatus.COMPLETED) {
                 actionButton.setText(PAY_BUTTON);
-                // TODO: navigate to PayPal integration
-                // actionButton.setOnClickListener(v -> handlePayButtonClick());
+                actionButton.setOnClickListener(v -> handlePayButtonClick());
             } else {
                 actionButton.setText(VIEW_APPLICATIONS_BUTTON);
                 actionButton.setOnClickListener(v -> handleViewApplicationsButtonClick());
@@ -170,24 +211,22 @@ public class JobDetailActivity extends AppCompatActivity {
         }
     }
 
-    private void handleMarkAsCompleteButtonClick(Button actionButton) {
-        new JobCRUD().getJob(jobId, new ResultCallback<Job>() {
+    private void handleMarkAsCompleteButtonClick() {
+        new JobCRUD().getJob(jobId, new ResultCallback<>() {
             @Override
             public void onSuccess(Job result) {
                 result.setStatus(JobStatus.COMPLETED);
-                new JobCRUD().updateJob(result, new ResultCallback<Job>() {
+                new JobCRUD().updateJob(result, new ResultCallback<>() {
                     @Override
                     public void onSuccess(Job result) {
                         Toast.makeText(JobDetailActivity.this,
                                 "Successfully completed the job!", Toast.LENGTH_LONG).show();
-
                     }
 
                     @Override
                     public void onFailure(String errorMessage) {
                         Toast.makeText(JobDetailActivity.this,
                                 "Failed to update job status", Toast.LENGTH_LONG).show();
-
                     }
                 });
             }
@@ -199,30 +238,22 @@ public class JobDetailActivity extends AppCompatActivity {
         });
     }
 
-    private void handleApplyButtonClick(Button applyButton) {
-        new ApplicationCRUD().hasUserApplied(jobId, userEmail, new ResultCallback<>() {
-            @Override
-            public void onSuccess(Boolean hasApplied) {
-                if (Boolean.TRUE.equals(hasApplied)) {
-                    Toast.makeText(JobDetailActivity.this, ALREADY_APPLIED, Toast.LENGTH_LONG).show();
-                    applyButton.setEnabled(false);
-                } else {
-                    Intent intent = new Intent(JobDetailActivity.this, JobApplicationActivity.class);
-                    intent.putExtra("JOB_ID", jobId);
-                    intent.putExtra(USER_EMAIL_KEY, userEmail);
-                    startActivity(intent);
-                }
-            }
-
-            @Override
-            public void onFailure(String errorMessage) {
-                Toast.makeText(JobDetailActivity.this, "Error: " + errorMessage, Toast.LENGTH_LONG).show();
-            }
-        });
+    private void handleApplyButtonClick() {
+        Intent intent = new Intent(JobDetailActivity.this, JobApplicationActivity.class);
+        intent.putExtra("JOB_ID", jobId);
+        intent.putExtra(USER_EMAIL_KEY, userEmail);
+        startActivity(intent);
     }
 
     private void handleViewApplicationsButtonClick() {
         Intent intent = new Intent(JobDetailActivity.this, SelectApplicationActivity.class);
+        intent.putExtra("JOB_ID", jobId);
+        intent.putExtra(USER_EMAIL_KEY, userEmail);
+        startActivity(intent);
+    }
+
+    private void handlePayButtonClick() {
+        Intent intent = new Intent(JobDetailActivity.this, PayPalLaunchActivity.class);
         intent.putExtra("JOB_ID", jobId);
         intent.putExtra(USER_EMAIL_KEY, userEmail);
         startActivity(intent);
@@ -298,5 +329,4 @@ public class JobDetailActivity extends AppCompatActivity {
             finish();
         });
     }
-
-} 
+}

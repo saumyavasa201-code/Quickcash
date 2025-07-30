@@ -99,7 +99,8 @@ public class ReviewApplicationsActivity extends AppCompatActivity {
                 List<String> jobTitles = new ArrayList<>();
                 jobTitles.add("Select a job...");
                 for (Job job : jobs) {
-                    String displayText = job.getTitle() + " - " + job.getStatus().name();
+                    String statusText = (job.getStatus() != null) ? job.getStatus().name() : "UNKNOWN";
+                    String displayText = job.getTitle() + " - " + statusText;
                     jobTitles.add(displayText);
                 }
 

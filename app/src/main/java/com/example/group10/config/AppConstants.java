@@ -31,7 +31,6 @@ public class AppConstants {
     public static final String JOB_APPLICATION_SUBMISSION_SUCCESS = "Your application has been submitted successfully";
     public static final String APPLICATION_NOT_FOUND = "Application not found";
     public static final String APPLICATION_ALREADY_EXISTS = "Application already exists";
-    public static final String ALREADY_APPLIED = "You have already applied to this job";
     public static final String JOBS_PATH_NOT_FOUND = "There is no path 'jobs' in the Firebase";
     public static final String NO_JOB_RESULTS = "No job results";
     public static final String JOB_CATEGORY_DEFAULT_VALUE = "All";
@@ -47,9 +46,11 @@ public class AppConstants {
     public static final String PAYPAL_CLIENT_ID = "AVCDjhLlXehlj1nBZNSx8g0bySUbFeUYGm5S9baCQG9EEcKp6V4JxPxPJD_KCzdkE2hNzjT2UbdHo0Bp";
     public static final String APPLY_NOW_BUTTON = "Apply Now";
     public static final String VIEW_APPLICATIONS_BUTTON = "View Applications";
-    public static final String PENDING_BUTTON = "Pending";
-    public static final String PAY_BUTTON = "Pay";
-    public static final String PAID_BUTTON = "Paid";
-    public static final String MARK_AS_COMPLETE = "Mark as complete";
-
+    public static final String PENDING_BUTTON = "Employee Hired";
+    public static final String PAY_BUTTON = "Pay Employee";
+    public static final String PAID_BUTTON = "Job Paid";
+    public static final String MARK_AS_COMPLETE = "Mark as Complete";
+    public static final String PAY_PENDING = "Pay Pending";
+    public static final String APPLICATION_PENDING = "Application Pending";
+    public static final String APPLICATION_DECLINED = "Application Declined";
 }
