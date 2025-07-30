@@ -42,7 +42,7 @@ public class AppConstants {
     public static final String JOB_DESCRIPTION_EMPTY = "Job description is empty";
     public static final String JOB_LOCATION_EMPTY = "Location is required";
     public static final String JOB_CATEGORY_NOT_SELECTED = "Please select a category";
-    public static final String JOB_POSTING_SUCCESS = "Job posting has been created successfully";
+    public static final String JOB_POSTING_SUCCESS = "Job posted and notification sent successfully";
     public static final String PAYPAL_CLIENT_ID = "AVCDjhLlXehlj1nBZNSx8g0bySUbFeUYGm5S9baCQG9EEcKp6V4JxPxPJD_KCzdkE2hNzjT2UbdHo0Bp";
     public static final String APPLY_NOW_BUTTON = "Apply Now";
     public static final String VIEW_APPLICATIONS_BUTTON = "View Applications";

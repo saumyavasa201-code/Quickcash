@@ -18,7 +18,6 @@ import androidx.annotation.NonNull;
 import androidx.core.app.NotificationCompat;
 import androidx.core.content.ContextCompat;
 
-import com.example.group10.R;
 import com.example.group10.ui.JobDetailActivity;
 import com.google.firebase.messaging.FirebaseMessagingService;
 import com.google.firebase.messaging.RemoteMessage;
@@ -27,7 +26,7 @@ import java.util.Map;
 
 public class AppFirebaseMessagingService extends FirebaseMessagingService {
 
-    private double distanceInKm(double lat1, double lon1, double lat2, double lon2) {
+    protected double distanceInKm(double lat1, double lon1, double lat2, double lon2) {
         final int EARTH_RADIUS_KM = 6371;
 
         double dLat = Math.toRadians(lat2 - lat1);
@@ -152,18 +151,14 @@ public class AppFirebaseMessagingService extends FirebaseMessagingService {
                     "Job Alerts",
                     NotificationManager.IMPORTANCE_HIGH
             );
-            channel.setDescription("Notifications about new job postings");
+            channel.setDescription("Notifications about new job postings within 30km");
             notificationManager.createNotificationChannel(channel);
-        }
-
-        if (jobTitle != null && !jobTitle.trim().isEmpty()) {
-            text += " - " + jobTitle.trim();
         }
 
         NotificationCompat.Builder notificationBuilder = new NotificationCompat.Builder(this, "jobs_channel")
                 .setSmallIcon(android.R.drawable.ic_dialog_info)
                 .setContentTitle(title)
-                .setContentText(text)
+                .setContentText(text + " - " + jobTitle.trim())
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setContentIntent(pendingIntent)
                 .setAutoCancel(true);
