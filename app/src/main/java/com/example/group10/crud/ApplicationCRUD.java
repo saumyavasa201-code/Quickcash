@@ -174,7 +174,7 @@ public class ApplicationCRUD implements IApplicationCRUD {
     }
 
     public void getApplicationsByEmail(String email, ResultCallback<List<Application>> callback) {
-        getDatabaseReference().orderByChild("email").equalTo(email)
+        getDatabaseReference().orderByChild("applicantEmail").equalTo(email)
                 .addListenerForSingleValueEvent(new ValueEventListener() {
                     @Override
                     public void onDataChange(@NonNull DataSnapshot snapshot) {
@@ -183,7 +183,7 @@ public class ApplicationCRUD implements IApplicationCRUD {
                         for (DataSnapshot snap : snapshot.getChildren()) {
                             Application app = snap.getValue(Application.class);
                             if (app != null &&
-                                    email.equals(app.getJobId()) &&
+                                    email.equals(app.getApplicantEmail()) &&
                                     app.getStatus() == ApplicationStatus.APPLIED) {
 
                                 applications.add(app);

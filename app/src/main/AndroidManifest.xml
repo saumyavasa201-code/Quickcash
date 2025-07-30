@@ -31,6 +31,9 @@
         <activity
             android:name=".ui.JobApplicationActivity"
             android:exported="false" />
+        <activity
+            android:name=".ui.MyApplicationsActivity"
+            android:exported="false" />
 
         <meta-data
             android:name="com.google.android.geo.API_KEY"

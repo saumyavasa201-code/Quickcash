@@ -2,6 +2,7 @@ package com.example.group10.ui;
 
 import static com.example.group10.config.AppConstants.USER_EMAIL_KEY;
 
+import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
@@ -43,7 +44,7 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
 
     private Job[] filteredJobPostings;
     private JobPostingsAdapter jobPostingsAdapter;
-
+    private String userEmail;
     private String lastSearchQuery = "";
     private String lastSelectedCategory = AppConstants.JOB_CATEGORY_DEFAULT_VALUE;
     private int distanceProgress = 50;
@@ -66,8 +67,6 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
-
-        String userEmail;
         if (savedInstanceState != null) {
             userEmail = savedInstanceState.getString(USER_EMAIL_KEY);
         } else {
@@ -78,7 +77,6 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
         jobPostings = new Job[]{};
         filteredJobPostings = jobPostings;
         jobPostingsAdapter = new JobPostingsAdapter(jobPostings,userEmail);
-
     }
 
     //So we have time to inject mock services for testing
@@ -94,6 +92,7 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
         setupSearchButton();
         setupDistanceSeekBar();
         loadJobCategorySpinner();
+        setupMyApplications(userEmail);
     }
 
     private void filterJobs(){
@@ -242,4 +241,13 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
         });
     }
 
+    public void setupMyApplications(String userEmail){
+        TextView backButton = findViewById(R.id.applications_button);
+        backButton.setOnClickListener(v -> {
+            Intent myIntent = new Intent(EmployeeDashboardActivity.this, MyApplicationsActivity.class);
+            myIntent.putExtra(USER_EMAIL_KEY, userEmail);
+            EmployeeDashboardActivity.this.startActivity(myIntent);
+            finish();
+        });
+    }
 }

@@ -77,6 +77,6 @@ public class ApplicationService {
      * @param callback Callback returning a list of applications
      */
     public void getApplicationsByEmail(String email, ResultCallback<List<Application>> callback) {
-        applicationCRUD.getApplicationsByJobId(email, callback);
+        applicationCRUD.getApplicationsByEmail(email, callback);
     }
 }
