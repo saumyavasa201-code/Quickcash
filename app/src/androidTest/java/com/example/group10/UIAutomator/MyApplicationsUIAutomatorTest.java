@@ -51,7 +51,7 @@ public class MyApplicationsUIAutomatorTest {
     }
 
     @Test
-    public void checkIfMovedFromSelectApplicationToApplicationDetails() throws UiObjectNotFoundException {
+    public void checkIfMovedFromSelectApplicationToJobDetails() throws UiObjectNotFoundException {
         UiObject spinner = device.findObject(new UiSelector().className("android.widget.Spinner"));
         spinner.click();
         UiObject option = device.findObject(new UiSelector().className("android.widget.CheckedTextView").index(1));
@@ -59,7 +59,7 @@ public class MyApplicationsUIAutomatorTest {
 
         UiObject reviewApplicationButton = device.findObject(new UiSelector().text("View Application Status"));
         reviewApplicationButton.clickAndWaitForNewWindow();
-        UiObject newPageTitle = device.findObject(new UiSelector().text("Application Details"));
+        UiObject newPageTitle = device.findObject(new UiSelector().text("Job Details"));
         assertTrue(newPageTitle.exists());
     }
 }

@@ -25,6 +25,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 
 import com.example.group10.R;
+import com.example.group10.config.AppConstants;
 import com.example.group10.ui.ApplicationDetailsActivity;
 import com.example.group10.ui.JobDetailActivity;
 
@@ -187,4 +188,20 @@ public class JobDetailEspressoTest {
                 .check(matches(isDisplayed()))
                 .check(matches(isEnabled()));
     }
+
+    @Test
+    public void markAsCompleteDisplayed_whenUserAccepted() {
+        // Launch activity with existing job ID (should match Firebase test data)
+        Intent intent = new Intent(ApplicationProvider.getApplicationContext(), JobDetailActivity.class);
+        intent.putExtra("JOB_ID", "-OWMlz7jkEFksAb5eP9L");
+        intent.putExtra("IS_EMPLOYEE", true);
+        intent.putExtra(USER_EMAIL_KEY, "testemployeeSaumya@gmail.com");
+
+        ActivityScenario.launch(intent);
+
+        // Verify mark as complete button is displayed
+        onView(withId(R.id.actionButton))
+                .check(matches(isDisplayed()))
+                .check(matches(withText(AppConstants.MARK_AS_COMPLETE)));
+        }
 } 
