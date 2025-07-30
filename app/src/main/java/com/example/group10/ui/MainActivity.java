@@ -116,6 +116,13 @@ public class MainActivity extends AppCompatActivity {
      * @param role The role of the logged-in user, passed to the dashboard.
      */
     private void navigateToDashboard(Role role, String email) {
+        // Store role and email in SharedPreferences
+        getSharedPreferences("app_prefs", MODE_PRIVATE)
+                .edit()
+                .putString("user_role", role.name())
+                .putString("user_email", email)
+                .apply();
+
         Class<?> dashboardClass;
         if(role == Role.EMPLOYEE){
             dashboardClass = EmployeeDashboardActivity.class;

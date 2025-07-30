@@ -80,10 +80,12 @@ public class AppFirebaseMessagingService extends FirebaseMessagingService {
         String userRole = prefs.getString("user_role", "");
         String userEmail = prefs.getString("user_email", "");
 
-       if (!userRole.equalsIgnoreCase("EMPLOYEE")) {
+        Log.d("FCM", "User role is: " + userRole);
+
+        if (!userRole.equalsIgnoreCase("EMPLOYEE")) {
             Log.d("FCM", "User is not an employee. Skipping notification.");
             return;
-       }
+        }
 
         String notificationTitle = "New Job Posted";
         String notificationText = "A new job has been posted in your area";
@@ -113,6 +115,9 @@ public class AppFirebaseMessagingService extends FirebaseMessagingService {
         Location userLocation = locationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER);
         if (userLocation == null) {
             userLocation = locationManager.getLastKnownLocation(LocationManager.NETWORK_PROVIDER);
+            Log.d("FCM", "User location is null.");
+        } else {
+            Log.d("FCM", "User location: " + userLocation.getLatitude() + ", " + userLocation.getLongitude());
         }
 
         if (userLocation != null) {

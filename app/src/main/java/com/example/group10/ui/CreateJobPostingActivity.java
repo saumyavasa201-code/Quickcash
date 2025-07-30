@@ -162,7 +162,9 @@ public class CreateJobPostingActivity extends AppCompatActivity {
                     Request.Method.POST,
                     PUSH_NOTIFICATION_ENDPOINT,
                     pushNotificationJSONBody,
-                    response -> {},
+                    response -> {
+                        Log.d("FCM", "Notification sent successfully: " + response.toString());
+                    },
                     error -> {
                         Log.e("NotificationError", "Error Response: " + error.toString());
                         if (error.networkResponse != null) {
