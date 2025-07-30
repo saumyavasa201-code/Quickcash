@@ -70,4 +70,7 @@ dependencies {
     implementation(libs.play.services.maps)
     implementation(libs.play.services.location)
     implementation(libs.android.maps.utils)
+
+    // Pay Pal
+    implementation(libs.paypal.android.sdk)
 }
