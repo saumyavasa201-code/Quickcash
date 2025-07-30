@@ -43,6 +43,7 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
 
     private Job[] filteredJobPostings;
     private JobPostingsAdapter jobPostingsAdapter;
+    private String userEmail;
 
     private String lastSearchQuery = "";
     private String lastSelectedCategory = AppConstants.JOB_CATEGORY_DEFAULT_VALUE;
@@ -66,7 +67,6 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
             return insets;
         });
 
-        String userEmail;
         if (savedInstanceState != null) {
             userEmail = savedInstanceState.getString(USER_EMAIL_KEY);
         } else {
@@ -95,6 +95,7 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
         setupSearchButton();
         setupDistanceSeekBar();
         loadJobCategorySpinner();
+        setupMyApplications(userEmail);
     }
 
     private void filterJobs(){
@@ -243,4 +244,13 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
         });
     }
 
+    public void setupMyApplications(String userEmail){
+        TextView backButton = findViewById(R.id.applications_button);
+        backButton.setOnClickListener(v -> {
+            Intent myIntent = new Intent(EmployeeDashboardActivity.this, MyApplicationsActivity.class);
+            myIntent.putExtra(USER_EMAIL_KEY, userEmail);
+            EmployeeDashboardActivity.this.startActivity(myIntent);
+            finish();
+        });
+    }
 }

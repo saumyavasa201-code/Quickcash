@@ -23,8 +23,11 @@ import android.widget.ArrayAdapter;
 import android.widget.Toast;
 
 import com.example.group10.crud.ApplicationCRUD;
+import com.example.group10.crud.JobCRUD;
 import com.example.group10.models.Application;
+import com.example.group10.models.Job;
 import com.example.group10.services.ApplicationService;
+import com.example.group10.services.JobService;
 import com.example.group10.util.ResultCallback;
 
 import java.util.ArrayList;
@@ -38,6 +41,7 @@ public class MyApplicationsActivity extends AppCompatActivity {
     private ArrayAdapter<String> applicationAdapter;
     private List<Application> applicationList = new ArrayList<>();
     private ApplicationService applicationService;
+    private JobService jobService;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -55,6 +59,7 @@ public class MyApplicationsActivity extends AppCompatActivity {
         applicationSpinner = findViewById(R.id.applicationSpinner);
 
         applicationService = new ApplicationService(new ApplicationCRUD());
+        jobService = new JobService(new JobCRUD());
         if(userEmail != null){
             loadApplicationsForEmployee(userEmail);
         }
@@ -103,7 +108,17 @@ public class MyApplicationsActivity extends AppCompatActivity {
                 List<String> displayItems = new ArrayList<>();
                 displayItems.add("Select an application...");
                 for (Application app : applications) {
-                    displayItems.add(app.getApplicantEmail() + " - " + app.getSubjectLine());
+                    new JobService(new JobCRUD()).getJob(app.getJobId(), new ResultCallback<Job>() {
+                        @Override
+                        public void onSuccess(Job result) {
+                            displayItems.add(result.getTitle() + " - " + result.getStatus());
+                        }
+                        @Override
+                        public void onFailure(String errorMessage) {
+                            Toast.makeText(MyApplicationsActivity.this,
+                                    "Failed to find corresponding job", Toast.LENGTH_LONG).show();
+                        }
+                    });
                 }
 
                 applicationAdapter = new ArrayAdapter<>(MyApplicationsActivity.this,
@@ -132,18 +147,27 @@ public class MyApplicationsActivity extends AppCompatActivity {
             }
 
             Application selectedApp = applicationList.get(selectedIndex - 1);
-            moveToNextPage(selectedApp);
+            jobService.getJob(selectedApp.getJobId(), new ResultCallback<Job>() {
+                @Override
+                public void onSuccess(Job result) {
+                    Job selectedApplicationJob =result;
+                    moveToNextPage(selectedApplicationJob);
+                }
+
+                @Override
+                public void onFailure(String errorMessage) {
+                    Toast.makeText(MyApplicationsActivity.this,
+                            "Selected Application's parent job not found", Toast.LENGTH_LONG).show();
+                }
+            });
         });
     }
 
-    protected void moveToNextPage(Application application) {
-        Intent intent = new Intent(MyApplicationsActivity.this, ApplicationDetailsActivity.class);
+    protected void moveToNextPage(Job selectedJob) {
+        Intent intent = new Intent(MyApplicationsActivity.this, JobDetailActivity.class);
+        intent.putExtra("JOB_ID", selectedJob.getId());
         intent.putExtra(USER_EMAIL_KEY, userEmail);
-        intent.putExtra("JobId", application.getJobId());
-        intent.putExtra("applicationId", application.getApplicationId());
-        intent.putExtra("subjectLine", application.getSubjectLine());
-        intent.putExtra("coverLetter", application.getMessage());
-        intent.putExtra("applicantEmail", application.getApplicantEmail());
+        intent.putExtra("IS_EMPLOYEE", true);
         startActivity(intent);
         finish();
     }
