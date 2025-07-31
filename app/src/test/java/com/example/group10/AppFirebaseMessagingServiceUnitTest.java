@@ -2,7 +2,6 @@ package com.example.group10;
 
 import com.example.group10.notifications.AppFirebaseMessagingService;
 
-import org.junit.Before;
 import org.junit.Test;
 import static org.junit.Assert.*;
 
@@ -11,13 +10,6 @@ import static org.junit.Assert.*;
  * These tests cover utility logic for distance calculation.
  */
 public class AppFirebaseMessagingServiceUnitTest {
-
-    private AppFirebaseMessagingService service;
-
-    @Before
-    public void setup() {
-        service = new AppFirebaseMessagingService();
-    }
 
     @Test
     public void distanceInKm_sameCoordinatesReturnZero() {

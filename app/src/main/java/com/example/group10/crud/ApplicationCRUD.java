@@ -2,6 +2,7 @@ package com.example.group10.crud;
 
 import static com.example.group10.config.AppConstants.APPLICATION_ALREADY_EXISTS;
 import static com.example.group10.config.AppConstants.APPLICATION_NOT_FOUND;
+import static com.example.group10.config.AppConstants.JOB_ID;
 
 import androidx.annotation.NonNull;
 
@@ -125,7 +126,7 @@ public class ApplicationCRUD implements IApplicationCRUD {
     }
 
     public void hasUserApplied(String jobId, String userEmail, ResultCallback<Boolean> callback) {
-        getDatabaseReference().orderByChild("jobId").equalTo(jobId)
+        getDatabaseReference().orderByChild(JOB_ID).equalTo(jobId)
                 .addListenerForSingleValueEvent(new ValueEventListener() {
                     @Override
                     public void onDataChange(@NonNull DataSnapshot snapshot) {
@@ -147,7 +148,7 @@ public class ApplicationCRUD implements IApplicationCRUD {
     }
 
     public void isUserAccepted(String jobId, String userEmail, ResultCallback<Boolean> callback) {
-        getDatabaseReference().orderByChild("jobId").equalTo(jobId)
+        getDatabaseReference().orderByChild(JOB_ID).equalTo(jobId)
                 .addListenerForSingleValueEvent(new ValueEventListener() {
                     @Override
                     public void onDataChange(@NonNull DataSnapshot snapshot) {
@@ -170,7 +171,7 @@ public class ApplicationCRUD implements IApplicationCRUD {
     }
 
     public void getApplicationsByJobId(String jobId, ResultCallback<List<Application>> callback) {
-        getDatabaseReference().orderByChild("jobId").equalTo(jobId)
+        getDatabaseReference().orderByChild(JOB_ID).equalTo(jobId)
                 .addListenerForSingleValueEvent(new ValueEventListener() {
                     @Override
                     public void onDataChange(@NonNull DataSnapshot snapshot) {

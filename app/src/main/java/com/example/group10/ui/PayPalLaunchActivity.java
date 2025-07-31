@@ -35,8 +35,6 @@ import com.paypal.android.sdk.payments.PaymentConfirmation;
 
 public class PayPalLaunchActivity extends AppCompatActivity implements PaymentResultHandler.ToastCallback {
 
-    private static final String TAG = PayPalLaunchActivity.class.getName();
-
     //launching a previously-prepared call to start the process of executing an ActivityResultContract.
     private ActivityResultLauncher<Intent> activityResultLauncher;
     private PayPalConfiguration payPalConfig;
@@ -44,16 +42,15 @@ public class PayPalLaunchActivity extends AppCompatActivity implements PaymentRe
     //UI Elements
     private Button payNowBtn;
 
-    private TextView paymentDetails;
+    private TextView paymentDetailsTextView;
 
     // Payment handling
     private String jobId;
     private JobService jobService;
 
-    private int PAYMENT_AMOUNT = 500;
+    private static final int PAYMENT_AMOUNT = 500;
 
     private Job job;
-    private String userEmail;
     private PaymentResultHandler paymentResultHandler;
 
     private boolean jobFound = false;
@@ -62,6 +59,7 @@ public class PayPalLaunchActivity extends AppCompatActivity implements PaymentRe
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        String userEmail;
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_paypal_launch);
 
@@ -74,7 +72,6 @@ public class PayPalLaunchActivity extends AppCompatActivity implements PaymentRe
         jobId = getIntent().getStringExtra("JOB_ID");
         if (jobId == null) {
             jobId = "-OVoOtBf_QNQZD_3CMwV"; // Default for testing
-            //jobId = "NOT_REAL";
         }
 
         jobDetailsIntent = new Intent(PayPalLaunchActivity.this, JobDetailActivity.class);
@@ -116,20 +113,20 @@ public class PayPalLaunchActivity extends AppCompatActivity implements PaymentRe
             public void onSuccess(Job result) {
                 jobFound = true;
                 job = result;
-                paymentDetails.setText(String.format("You will pay $%d, to [EMPLOYEE] for their work employed as a %s", PAYMENT_AMOUNT, job.getTitle()));
+                paymentDetailsTextView.setText(String.format("You will pay $%d, to [EMPLOYEE] for their work employed as a %s", PAYMENT_AMOUNT, job.getTitle()));
             }
 
             @Override
             public void onFailure(String errorMessage) {
                 jobFound = false;
-                paymentDetails.setText(String.format("Job was not found"));
+                paymentDetailsTextView.setText("Job was not found");
             }
         });
     }
 
     private void init() {
         payNowBtn = findViewById(R.id.payNowBtn);
-        paymentDetails = findViewById(R.id.paymentDetails);
+        paymentDetailsTextView = findViewById(R.id.paymentDetails);
     }
 
     private void configPayPal() {
@@ -147,7 +144,6 @@ public class PayPalLaunchActivity extends AppCompatActivity implements PaymentRe
                         if (confirmation != null) {
                             try {
                                 String paymentDetails = confirmation.toJSONObject().toString(4);
-                                Log.i(TAG, paymentDetails);
                                 JSONObject payObj = new JSONObject(paymentDetails);
                                 String state = payObj.getJSONObject("response").getString("state");
                                 boolean paymentSuccess = "approved".equalsIgnoreCase(state) || "completed".equalsIgnoreCase(state);

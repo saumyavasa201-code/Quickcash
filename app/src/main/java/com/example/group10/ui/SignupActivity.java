@@ -145,27 +145,6 @@ public class SignupActivity extends AppCompatActivity {
     }
 
     /**
-     * Navigates the user to the DashboardActivity upon successful login.
-     * @param role The role of the logged-in user, passed to the dashboard.
-     */
-    private void navigateToDashboard(Role role) {
-        Class<?> dashboardClass;
-        if(role == Role.EMPLOYEE){
-            dashboardClass = EmployeeDashboardActivity.class;
-        }
-        else if(role == Role.EMPLOYER) {
-            dashboardClass = ReviewApplicationsActivity.class;
-        }
-        else{
-            return;
-        }
-        Intent intent = new Intent(SignupActivity.this, dashboardClass);
-        intent.putExtra(USER_EMAIL_KEY, getEmailAddress());
-        startActivity(intent);
-        finish();
-    }
-
-    /**
      * Validates first name and last name fields.
      *
      * @param firstName User's first name.
@@ -305,7 +284,6 @@ public class SignupActivity extends AppCompatActivity {
                     getSecurityAnswer(),
                     Role.valueOf(getRole().toUpperCase()));
 
-            Role roleObject= Role.valueOf(getRole().toUpperCase());
             firebaseService.createUser(user, new ResultCallback<User>(){
 
                 @Override

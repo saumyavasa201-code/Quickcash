@@ -17,7 +17,6 @@ import androidx.test.uiautomator.UiObjectNotFoundException;
 import androidx.test.uiautomator.UiSelector;
 import androidx.test.uiautomator.Until;
 
-import com.example.group10.models.Role;
 import com.example.group10.ui.MainActivity;
 import com.example.group10.ui.ReviewApplicationsActivity;
 

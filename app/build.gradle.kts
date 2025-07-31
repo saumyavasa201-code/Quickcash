@@ -65,7 +65,7 @@ dependencies {
     implementation(libs.androidx.espresso.intents)
 
     // Google Auth Library
-    implementation("com.google.auth:google-auth-library-oauth2-http:1.18.0")
+    implementation(libs.google.auth.library.oauth2.http)
 
     // PayPal SDK
     implementation(libs.paypal.android.sdk)
