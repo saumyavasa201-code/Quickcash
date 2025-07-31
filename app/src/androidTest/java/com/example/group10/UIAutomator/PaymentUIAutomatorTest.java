@@ -85,7 +85,7 @@ public class PaymentUIAutomatorTest {
         UiObject locationPermissionsButton = device.findObject(new UiSelector().text("Don’t allow"));
         locationPermissionsButton.click();
 
-        UiObject paidStatus = device.findObject(new UiSelector().text("Paid"));
-        assertTrue(paidStatus.exists());
+        UiObject paymentSuccessMessage = device.findObject(new UiSelector().text("Job Paid"));
+        assertTrue("Error", paymentSuccessMessage.waitForExists(5000));
     }
 } 
