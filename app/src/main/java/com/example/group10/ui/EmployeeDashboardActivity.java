@@ -98,7 +98,7 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
         setupMyApplications(userEmail);
     }
 
-    private void filterJobs(){
+    void filterJobs(){
         Job[] filteredJobsByCategory = JobFilterUtil.filterByCategory(jobPostings, lastSelectedCategory);
         Job[] filteredJobsByCategoryAndQuery = JobFilterUtil.filterByQuery(filteredJobsByCategory, lastSearchQuery);
         filteredJobPostings = JobFilterUtil.filterByDistance(filteredJobsByCategoryAndQuery, distanceProgress);
