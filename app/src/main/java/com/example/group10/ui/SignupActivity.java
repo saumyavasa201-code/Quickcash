@@ -16,6 +16,7 @@ import static com.example.group10.config.AppConstants.SECURITY_QUESTION_EMPTY;
 import static com.example.group10.config.AppConstants.USER_EMAIL_KEY;
 import static com.example.group10.validator.CredentialValidator.credentialsMatch;
 
+import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
@@ -309,7 +310,9 @@ public class SignupActivity extends AppCompatActivity {
 
                 @Override
                 public void onSuccess(User result) {
-                    navigateToDashboard(roleObject);
+                    Intent myIntent = new Intent(SignupActivity.this, MainActivity.class);
+                    SignupActivity.this.startActivity(myIntent);
+                    finish();
                 }
 
                 @Override

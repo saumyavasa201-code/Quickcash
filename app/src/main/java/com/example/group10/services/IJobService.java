@@ -24,4 +24,5 @@ public interface IJobService {
     void getJobs(ResultCallback<Job[]> callback);
 
     void getHiringJobsByEmployer(String employerEmail, ResultCallback<List<Job>> callback);
+    void getAllJobsByEmployer(String employerEmail, ResultCallback<List<Job>> callback);
 }
