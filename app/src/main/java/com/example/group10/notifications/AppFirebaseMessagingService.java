@@ -25,6 +25,8 @@ import java.util.Map;
 
 public class AppFirebaseMessagingService extends FirebaseMessagingService {
 
+    private boolean isEmployee = false;
+
     protected double distanceInKm(double lat1, double lon1, double lat2, double lon2) {
         final int EARTH_RADIUS_KM = 6371;
 
@@ -75,6 +77,8 @@ public class AppFirebaseMessagingService extends FirebaseMessagingService {
 
         if (!userRole.equalsIgnoreCase("EMPLOYEE")) {
             return;
+        } else {
+            isEmployee = true;
         }
 
         String notificationTitle = "New Job Posted";
@@ -121,6 +125,7 @@ public class AppFirebaseMessagingService extends FirebaseMessagingService {
         Intent intent = new Intent(this, JobDetailActivity.class);
         intent.putExtra("JOB_ID", jobId);
         intent.putExtra("USER_EMAIL_KEY", userEmail);
+        intent.putExtra("IS_EMPLOYEE", isEmployee);
 
         PendingIntent pendingIntent = PendingIntent.getActivity(
                 getApplicationContext(),
