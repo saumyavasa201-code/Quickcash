@@ -6,7 +6,6 @@ import static com.example.group10.config.AppConstants.USER_EMAIL_KEY;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.Spinner;
@@ -31,7 +30,7 @@ import java.util.List;
 public class ReviewApplicationsActivity extends AppCompatActivity {
 
     private String userEmail;
-    private Button viewApplicationsButton;
+    private Button viewDetailsButton;
     private Spinner jobSpinner;
     private List<Job> jobList = new ArrayList<>();
     private ArrayAdapter<String> jobAdapter;
@@ -49,19 +48,19 @@ public class ReviewApplicationsActivity extends AppCompatActivity {
         });
 
         userEmail = getIntent().getStringExtra(USER_EMAIL_KEY);
-        viewApplicationsButton = findViewById(R.id.viewApplicationsButton);
+        viewDetailsButton = findViewById(R.id.viewDetailsButton);
         jobSpinner = findViewById(R.id.jobSpinner);
 
         jobService = new JobService(new JobCRUD());
 
-        loadHiringJobsIntoSpinner();
+        loadJobsIntoSpinner();
         setupNextPageButton();
         setupLogoutButton();
-        setupBackButton();
+        setupCreateJobNavigation();
     }
 
     public void setupLogoutButton() {
-        TextView loginButton = findViewById(R.id.dashboard_logout_3);
+        TextView loginButton = findViewById(R.id.job_postings_logout);
         loginButton.setOnClickListener(v -> {
             Intent myIntent = new Intent(ReviewApplicationsActivity.this, MainActivity.class);
             ReviewApplicationsActivity.this.startActivity(myIntent);
@@ -69,10 +68,10 @@ public class ReviewApplicationsActivity extends AppCompatActivity {
         });
     }
 
-    public void setupBackButton() {
-        TextView backButton = findViewById(R.id.backButtonReviewApplications);
+    public void setupCreateJobNavigation() {
+        TextView backButton = findViewById(R.id.create_job_button);
         backButton.setOnClickListener(v -> {
-            Intent myIntent = new Intent(ReviewApplicationsActivity.this, EmployerDashboardActivity.class);
+            Intent myIntent = new Intent(ReviewApplicationsActivity.this, CreateJobPostingActivity.class);
             myIntent.putExtra(USER_EMAIL_KEY, userEmail);
             ReviewApplicationsActivity.this.startActivity(myIntent);
             finish();
@@ -84,15 +83,15 @@ public class ReviewApplicationsActivity extends AppCompatActivity {
         statusLabel.setText(message.trim());
     }
 
-    private void loadHiringJobsIntoSpinner() {
-        jobService.getHiringJobsByEmployer(userEmail, new ResultCallback<>() {
+    private void loadJobsIntoSpinner() {
+        jobService.getAllJobsByEmployer(userEmail, new ResultCallback<>() {
             @Override
             public void onSuccess(List<Job> jobs) {
                 jobList = jobs;
 
                 if (jobList == null || jobList.isEmpty()) {
                     jobSpinner.setEnabled(false);
-                    viewApplicationsButton.setEnabled(false);
+                    viewDetailsButton.setEnabled(false);
                     setStatusMessage(NO_JOBS_POSTED);
                     return;
                 }
@@ -100,7 +99,9 @@ public class ReviewApplicationsActivity extends AppCompatActivity {
                 List<String> jobTitles = new ArrayList<>();
                 jobTitles.add("Select a job...");
                 for (Job job : jobs) {
-                    jobTitles.add(job.getTitle());
+                    String statusText = (job.getStatus() != null) ? job.getStatus().name() : "UNKNOWN";
+                    String displayText = job.getTitle() + " - " + statusText;
+                    jobTitles.add(displayText);
                 }
 
                 jobAdapter = new ArrayAdapter<>(ReviewApplicationsActivity.this,
@@ -118,7 +119,7 @@ public class ReviewApplicationsActivity extends AppCompatActivity {
     }
 
     public void setupNextPageButton() {
-        viewApplicationsButton.setOnClickListener(v -> {
+        viewDetailsButton.setOnClickListener(v -> {
             int selectedIndex = jobSpinner.getSelectedItemPosition();
 
             if (selectedIndex == 0) {
@@ -132,8 +133,8 @@ public class ReviewApplicationsActivity extends AppCompatActivity {
     }
 
     protected void moveToNextPage(Job selectedJob) {
-        Intent intent = new Intent(ReviewApplicationsActivity.this, SelectApplicationActivity.class);
-        intent.putExtra("selectedJobId", selectedJob.getId());
+        Intent intent = new Intent(ReviewApplicationsActivity.this, JobDetailActivity.class);
+        intent.putExtra("JOB_ID", selectedJob.getId());
         intent.putExtra(USER_EMAIL_KEY, userEmail);
         startActivity(intent);
         finish();

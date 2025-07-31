@@ -1,6 +1,7 @@
 package com.example.group10.UIAutomator;
 
 import static androidx.test.platform.app.InstrumentationRegistry.getInstrumentation;
+import static com.example.group10.config.AppConstants.USER_EMAIL_KEY;
 import static org.junit.Assert.assertTrue;
 
 import android.content.Context;
@@ -17,8 +18,8 @@ import androidx.test.uiautomator.UiSelector;
 import androidx.test.uiautomator.Until;
 
 import com.example.group10.models.Role;
-import com.example.group10.ui.EmployerDashboardActivity;
 import com.example.group10.ui.MainActivity;
+import com.example.group10.ui.ReviewApplicationsActivity;
 
 import org.junit.Before;
 import org.junit.Rule;
@@ -47,8 +48,8 @@ public class EmployerDashboardUIAutomatorTest {
         launchIntent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK);
         context.startActivity(launchIntent);
 
-        Intent intent = new Intent(context, EmployerDashboardActivity.class);
-        intent.putExtra("USER_ROLE", Role.EMPLOYER.name());
+        Intent intent = new Intent(context, ReviewApplicationsActivity.class);
+        intent.putExtra(USER_EMAIL_KEY, "user@gmail.com");
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
 
         ActivityScenario.launch(intent);
@@ -58,7 +59,7 @@ public class EmployerDashboardUIAutomatorTest {
 
     @Test
     public void checkIfLandingPageIsDisplayed() {
-        UiObject dashboardLabel = device.findObject(new UiSelector().textContains("Employer"));
+        UiObject dashboardLabel = device.findObject(new UiSelector().textContains("Job Postings"));
         assertTrue(dashboardLabel.exists());
     }
 

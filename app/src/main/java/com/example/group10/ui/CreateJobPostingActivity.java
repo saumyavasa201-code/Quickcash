@@ -1,5 +1,6 @@
 package com.example.group10.ui;
 
+import android.content.Context;
 import static com.example.group10.config.AppConstants.JOB_POSTING_SUCCESS;
 import static com.example.group10.config.AppConstants.JOB_TITLE_EMPTY;
 import static com.example.group10.config.AppConstants.JOB_DESCRIPTION_EMPTY;
@@ -11,7 +12,7 @@ import static com.example.group10.config.AppConstants.USER_EMAIL_KEY;
 import android.content.Intent;
 import android.os.Build;
 import android.os.Bundle;
-import android.view.View;
+import android.util.Log;
 import android.widget.Button;
 import android.widget.TextView;
 import android.widget.ArrayAdapter;
@@ -29,7 +30,13 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.android.volley.AuthFailureError;
+import com.android.volley.Request;
+import com.android.volley.RequestQueue;
+import com.android.volley.toolbox.JsonObjectRequest;
+import com.android.volley.toolbox.Volley;
 import com.example.group10.R;
+import com.example.group10.notifications.IAccessTokenListener;
 import com.example.group10.validator.CredentialValidator;
 import com.example.group10.crud.JobCRUD;
 import com.example.group10.models.Job;
@@ -37,13 +44,31 @@ import com.example.group10.models.JobCategory;
 import com.example.group10.models.JobStatus;
 import com.example.group10.services.JobService;
 import com.example.group10.util.ResultCallback;
+
+import com.google.auth.oauth2.GoogleCredentials;
+import com.google.firebase.messaging.FirebaseMessaging;
+
+import org.json.JSONException;
+import org.json.JSONObject;
+
 import java.io.IOException;
+import java.io.InputStream;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class CreateJobPostingActivity extends AppCompatActivity {
+
+    private static final String CREDENTIALS_FILE_PATH = "key.json";
+    private static final String PUSH_NOTIFICATION_ENDPOINT = "https://fcm.googleapis.com/v1/projects/group10userdatabase/messages:send";
     CredentialValidator credentialValidator = new CredentialValidator();
     String userEmail;
     JobService jobService;
+    private RequestQueue requestQueue;
+    Button postJobButton;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -59,14 +84,27 @@ public class CreateJobPostingActivity extends AppCompatActivity {
         setupLogoutButton();
         setupBackButton();
         loadCategorySpinner();
+
+        postJobButton = findViewById(R.id.postJobButton);
+
         userEmail = getIntent().getStringExtra(USER_EMAIL_KEY);
         jobService = new JobService(new JobCRUD());
+
+        requestQueue = Volley.newRequestQueue(this);
+        FirebaseMessaging.getInstance().subscribeToTopic("jobs")
+                .addOnCompleteListener(task -> {
+                    if (task.isSuccessful()) {
+                        Log.d("FCM", "Successfully subscribed to 'jobs' topic");
+                    } else {
+                        Log.e("FCM", "Failed to subscribe to topic", task.getException());
+                    }
+                });
 
         setupPostJobButton();
     }
 
     public void setupLogoutButton() {
-        TextView loginButton = findViewById(R.id.dashboard_logout_2);
+        TextView loginButton = findViewById(R.id.create_job_logout);
         loginButton.setOnClickListener(v -> {
             Intent myIntent = new Intent(CreateJobPostingActivity.this, MainActivity.class);
             CreateJobPostingActivity.this.startActivity(myIntent);
@@ -75,18 +113,91 @@ public class CreateJobPostingActivity extends AppCompatActivity {
     }
 
     public void setupBackButton() {
-        TextView backButton = findViewById(R.id.backButtonPostJob);
+        TextView backButton = findViewById(R.id.job_postings_button);
         backButton.setOnClickListener(v -> {
-            Intent myIntent = new Intent(CreateJobPostingActivity.this, EmployerDashboardActivity.class);
+            Intent myIntent = new Intent(CreateJobPostingActivity.this, ReviewApplicationsActivity.class);
             myIntent.putExtra(USER_EMAIL_KEY, userEmail);
             CreateJobPostingActivity.this.startActivity(myIntent);
             finish();
         });
     }
 
+    private void getAccessToken(Context context, IAccessTokenListener listener) {
+        ExecutorService executorService = Executors.newSingleThreadExecutor();
+        executorService.execute(() -> {
+            try {
+                InputStream serviceAccountStream = context.getAssets().open(CREDENTIALS_FILE_PATH);
+                GoogleCredentials googleCredentials = GoogleCredentials
+                        .fromStream(serviceAccountStream)
+                        .createScoped(Collections.singletonList("https://www.googleapis.com/auth/firebase.messaging"));
+
+                googleCredentials.refreshIfExpired();
+                String token = googleCredentials.getAccessToken().getTokenValue();
+                listener.onAccessTokenReceived(token);
+            } catch (IOException e) {
+                listener.onAccessTokenError(e);
+            }
+        });
+        executorService.shutdown();
+    }
+
+    private void sendNotification(String authToken, String jobId, double latitude, double longitude){
+        try {
+            JSONObject dataJSONBody = new JSONObject();
+            dataJSONBody.put("title", "New Job Created");
+            dataJSONBody.put("body", "A new job is created in your city.");
+            dataJSONBody.put("job_id", jobId);
+            dataJSONBody.put("job_title", getJobTitle()); // Optional
+            dataJSONBody.put("job_latitude", String.valueOf(latitude));
+            dataJSONBody.put("job_longitude", String.valueOf(longitude));
+
+            JSONObject messageJSONBody = new JSONObject();
+            messageJSONBody.put("topic", "jobs");
+            messageJSONBody.put("data", dataJSONBody);
+
+            JSONObject pushNotificationJSONBody = new JSONObject();
+            pushNotificationJSONBody.put("message", messageJSONBody);
+
+            JsonObjectRequest request = new JsonObjectRequest(
+                    Request.Method.POST,
+                    PUSH_NOTIFICATION_ENDPOINT,
+                    pushNotificationJSONBody,
+                    response -> {
+                        Log.d("FCM", "Notification sent successfully: " + response.toString());
+                    },
+                    error -> {
+                        Log.e("NotificationError", "Error Response: " + error.toString());
+                        if (error.networkResponse != null) {
+                            Log.e("NotificationError", "Status Code: " + error.networkResponse.statusCode);
+                            Log.e("NotificationError", "Error Data: " + new String(error.networkResponse.data));
+                        }
+                        Toast.makeText(this, "Failed to Send Notification", Toast.LENGTH_SHORT).show();
+                        error.printStackTrace();
+                    }) {
+                @Override
+                public Map<String, String> getHeaders() throws AuthFailureError {
+                    Map<String, String> headers = new HashMap<>();
+                    headers.put("Content-Type", "application/json; charset=UTF-8");
+                    headers.put("Authorization", "Bearer " + authToken);
+                    Log.d("NotificationHeaders", "Headers: " + headers.toString());
+                    return headers;
+                }
+            };
+
+            requestQueue.add(request);
+
+        } catch (JSONException e) {
+            Log.e("NotificationJSONException", "Error creating notification JSON: " + e.getMessage());
+            Toast.makeText(this, "Error creating notification payload", Toast.LENGTH_SHORT).show();
+            e.printStackTrace();
+        }
+    }
+
+
+
     public void loadCategorySpinner(){
         Spinner categorySpinner = (Spinner) findViewById(R.id.jobCategorySpinner);
-        String[] categories = new String[12];
+        String[] categories = new String[13];
         categories[0] = "";
         categories[1] = "Technology";
         categories[2] = "Finance";
@@ -99,6 +210,7 @@ public class CreateJobPostingActivity extends AppCompatActivity {
         categories[9] = "Construction";
         categories[10] = "Retail";
         categories[11] = "Transportation";
+        categories[12] = "Other";
         ArrayAdapter<String> categoryAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, categories);
         categoryAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         categorySpinner.setAdapter(categoryAdapter);
@@ -187,7 +299,6 @@ public class CreateJobPostingActivity extends AppCompatActivity {
 
                 @Override
                 public void onError(String errorMessage) {
-                    // Error fallback
                     callback.onFailure(errorMessage);
                 }
             });
@@ -228,15 +339,29 @@ public class CreateJobPostingActivity extends AppCompatActivity {
                                 userEmail,
                                 JobStatus.HIRING
                                 );
-                jobService.createJob(job, new ResultCallback<Job>(){
-                @Override
-                public void onSuccess(Job result) {
-                    setStatusMessage(JOB_POSTING_SUCCESS);
-                }
-                @Override
-                public void onFailure(String errorMessage) {
-                    setStatusMessage(errorMessage);
-                }
+                jobService.createJob(job, new ResultCallback<Job>() {
+                    @Override
+                    public void onSuccess(Job result) {
+                        setStatusMessage(JOB_POSTING_SUCCESS);
+                        String jobId = result.getId();
+
+                        getAccessToken(CreateJobPostingActivity.this, new IAccessTokenListener() {
+                            @Override
+                            public void onAccessTokenReceived(String token) {
+                                sendNotification(token, jobId, coordinate[0], coordinate[1]);
+                            }
+
+                            @Override
+                            public void onAccessTokenError(Exception exception) {
+                                Toast.makeText(CreateJobPostingActivity.this, "Error getting access token: " + exception.getMessage(), Toast.LENGTH_LONG).show();
+                            }
+                        });
+                    }
+
+                    @Override
+                    public void onFailure(String errorMessage) {
+                        setStatusMessage(errorMessage);
+                    }
                 });
             }
                 @Override

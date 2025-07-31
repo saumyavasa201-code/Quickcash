@@ -210,4 +210,25 @@ public class JobCRUD implements IJobCRUD {
             }
         });
     }
+
+    @Override
+    public void getAllJobsByEmployer(String employerEmail, ResultCallback<List<Job>> callback) {
+        getJobs(new ResultCallback<>() {
+            @Override
+            public void onSuccess(Job[] allJobs) {
+                List<Job> filtered = new ArrayList<>();
+                for (Job job : allJobs) {
+                    if (job != null && job.getEmployerEmail() != null && employerEmail.equals(job.getEmployerEmail())) {
+                        filtered.add(job);
+                    }
+                }
+                callback.onSuccess(filtered);
+            }
+
+            @Override
+            public void onFailure(String errorMessage) {
+                callback.onFailure(errorMessage);
+            }
+        });
+    }
 }

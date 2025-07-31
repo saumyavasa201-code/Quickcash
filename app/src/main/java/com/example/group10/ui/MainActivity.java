@@ -7,7 +7,7 @@ import static com.example.group10.config.AppConstants.USER_EMAIL_KEY;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.View;
+import android.util.Log;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
@@ -28,6 +28,7 @@ import com.example.group10.models.Role;
 import com.example.group10.util.PasswordUtility;
 import com.example.group10.util.ResultCallback;
 import com.example.group10.validator.CredentialValidator;
+import com.google.firebase.messaging.FirebaseMessaging;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -59,6 +60,12 @@ public class MainActivity extends AppCompatActivity {
         emailEditText = findViewById(R.id.emailEditField);
         passwordEditText = findViewById(R.id.passwordEditField);
         statusLabel = findViewById(R.id.statusLabel);
+
+        FirebaseMessaging.getInstance().subscribeToTopic("jobs")
+            .addOnCompleteListener(task -> {
+                String msg = task.isSuccessful() ? "Subscribed to jobs topic" : "Failed to subscribe";
+                Log.d("FCM", msg);
+            });
 
         setupLoginButton();
         setupCreateAccountButton();
@@ -109,12 +116,19 @@ public class MainActivity extends AppCompatActivity {
      * @param role The role of the logged-in user, passed to the dashboard.
      */
     private void navigateToDashboard(Role role, String email) {
+        // Store role and email in SharedPreferences
+        getSharedPreferences("app_prefs", MODE_PRIVATE)
+                .edit()
+                .putString("user_role", role.name())
+                .putString("user_email", email)
+                .apply();
+
         Class<?> dashboardClass;
         if(role == Role.EMPLOYEE){
             dashboardClass = EmployeeDashboardActivity.class;
         }
         else if(role == Role.EMPLOYER) {
-            dashboardClass = EmployerDashboardActivity.class;
+            dashboardClass = ReviewApplicationsActivity.class;
         }
         else{
             return;

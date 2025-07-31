@@ -38,6 +38,7 @@ import com.google.android.gms.maps.model.Marker;
 import com.google.android.gms.maps.model.MarkerOptions;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
@@ -47,11 +48,11 @@ public class MapFragment extends Fragment implements OnMapReadyCallback {
     private LocationManager locationManager;
     private LocationListener locationListener;
     private Marker marker;
-
     private ActivityResultLauncher<String> requestPermissionLauncher;
-
     private EditText manualLocationInput;
     private View manualLocationLayout;
+    private boolean hasMovedCameraToUserLocation = false;
+    private final List<Marker> jobMarkers = new ArrayList<>();
 
     private List<LatLng> listOfLocations;
 
@@ -100,29 +101,22 @@ public class MapFragment extends Fragment implements OnMapReadyCallback {
         manualLocationLayout.setVisibility(View.VISIBLE);
     }
 
+
     private void handleManualLocationSubmit() {
         String enteredLocation = manualLocationInput.getText().toString();
         if (!enteredLocation.isEmpty()) {
             Geocoder geocoder = new Geocoder(requireContext(), Locale.getDefault());
-
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                geocoder.getFromLocationName(enteredLocation, 1, new Geocoder.GeocodeListener() {
-                    @Override
-                    public void onGeocode(@NonNull List<Address> addresses) {
-                        if (!addresses.isEmpty()) {
-                            Address address = addresses.get(0);
-                            moveCameraToManualAddress(address, enteredLocation);
-                        } else {
-                            Toast.makeText(requireContext(), "Location not found", Toast.LENGTH_SHORT).show();
-                        }
-                    }
-
-                    @Override
-                    public void onError(String errorMessage) {
-                        // Error fallback
-                        Toast.makeText(requireContext(), "Error retrieving location", Toast.LENGTH_SHORT).show();
-                    }
-                });
+            try {
+                List<Address> addresses = geocoder.getFromLocationName(enteredLocation, 1);
+                if (addresses != null && !addresses.isEmpty()) {
+                    Address address = addresses.get(0);
+                    moveCameraToManualAddress(address, enteredLocation);
+                } else {
+                    Toast.makeText(requireContext(), "Location not found", Toast.LENGTH_SHORT).show();
+                }
+            } catch (IOException e) {
+                e.printStackTrace();
+                Toast.makeText(requireContext(), "Error retrieving location", Toast.LENGTH_SHORT).show();
             }
         } else {
             Toast.makeText(requireContext(), "Please enter a location", Toast.LENGTH_SHORT).show();
@@ -141,6 +135,7 @@ public class MapFragment extends Fragment implements OnMapReadyCallback {
         // Notify activity
         if (getActivity() instanceof EmployeeDashboardActivity activity) {
             activity.updateJobDistances(position);
+            activity.filterJobs();
         }
 
         googleMap.moveCamera(CameraUpdateFactory.newLatLngZoom(position, 11));
@@ -156,10 +151,11 @@ public class MapFragment extends Fragment implements OnMapReadyCallback {
                 LatLng position = new LatLng(latitude, longitude);
 
                 Marker oldPosition = marker;
-                if (marker != null) {
-                    marker.remove();
+                if (marker == null) {
+                    marker = googleMap.addMarker(new MarkerOptions().position(position).title("Current Location Marker"));
+                } else {
+                    marker.setPosition(position);
                 }
-                marker = googleMap.addMarker(new MarkerOptions().position(position).title("Current Location Marker"));
 
                 // Notify activity
                 if (getActivity() instanceof EmployeeDashboardActivity activity) {
@@ -167,9 +163,10 @@ public class MapFragment extends Fragment implements OnMapReadyCallback {
                 }
 
                 // Only center camera if there is a change in position
-                if (oldPosition != null &&
+                if ((oldPosition != null &&
                     (position.latitude != oldPosition.getPosition().latitude ||
-                    position.longitude != oldPosition.getPosition().longitude)) {
+                    position.longitude != oldPosition.getPosition().longitude)) || !hasMovedCameraToUserLocation) {
+                    hasMovedCameraToUserLocation=true;
                     googleMap.setMaxZoomPreference(15);
                     googleMap.moveCamera(CameraUpdateFactory.newLatLngZoom(position, 11));
                 }
@@ -208,24 +205,28 @@ public class MapFragment extends Fragment implements OnMapReadyCallback {
     }
 
     private void addMarkersToMap() {
-
         for (LatLng itemLocation : listOfLocations) {
-            googleMap.addMarker(new MarkerOptions()
+            Marker jobMarker = googleMap.addMarker(new MarkerOptions()
                     .position(itemLocation)
                     .title("Job Location")
                     .icon(BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_ROSE)));
+            jobMarkers.add(jobMarker);
         }
     }
 
 
+
     public void setlistOfLocations(List<LatLng> listOfLocations) {
-        googleMap.clear();
+        // Remove only job markers, preserve user location marker
+        for (Marker jobMarker : jobMarkers) {
+            jobMarker.remove();
+        }
+        jobMarkers.clear();
+
         this.listOfLocations = listOfLocations;
-
-        // If map is already ready, plot them immediately
         addMarkersToMap();
-
     }
+
 
 
     @Override

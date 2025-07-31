@@ -23,7 +23,6 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 
 import com.example.group10.R;
 import com.example.group10.ui.CreateJobPostingActivity;
-import com.example.group10.ui.EmployerDashboardActivity;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -35,12 +34,6 @@ public class JobPostingEspressoTest {
     @Before
     public void setup() {
         scenario = ActivityScenario.launch(CreateJobPostingActivity.class);
-    }
-    @Test
-    public void checkIfNavigatedFromEmployerDashboard() {
-        ActivityScenario.launch(EmployerDashboardActivity.class);
-        onView(withId(R.id.createJobPostingButton)).perform(click());
-        onView(withId(R.id.createJobPostingTextView)).check(matches(isDisplayed()));
     }
 
     @Test
@@ -93,6 +86,11 @@ public class JobPostingEspressoTest {
         onView(withId(R.id.jobCategorySpinner)).perform(click());
         onData(allOf(is(instanceOf(String.class)), is("Technology"))).perform(click());
         onView(withId(R.id.postJobButton)).perform(click());
+        try {
+            Thread.sleep(1000);
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
         onView(withId(R.id.statusLabel)).check(matches(withText(JOB_POSTING_SUCCESS)));
     }
 }
