@@ -19,6 +19,7 @@ public class PaymentResultHandler {
     }
 
     public void handlePaymentResult(String jobId, boolean paymentSuccess) {
+        String fail = "payment failed";
         if (paymentSuccess) {
             jobService.getJob(jobId, new ResultCallback<Job>() {
                 @Override
@@ -32,18 +33,18 @@ public class PaymentResultHandler {
 
                         @Override
                         public void onFailure(String errorMessage) {
-                            toastCallback.showToast("payment failed");
+                            toastCallback.showToast(fail);
                         }
                     });
                 }
 
                 @Override
                 public void onFailure(String errorMessage) {
-                    toastCallback.showToast("payment failed");
+                    toastCallback.showToast(fail);
                 }
             });
         } else {
-            toastCallback.showToast("payment failed");
+            toastCallback.showToast(fail);
         }
     }
 } 

@@ -51,7 +51,7 @@ public class PasswordResetP3Activity extends AppCompatActivity implements View.O
             return insets;
         });
         validator = new CredentialValidator();
-        userService = new UserService(new UserCRUD());
+        userService = UserService.getInstance();
         setupResetPasswordButton();
         setupBackButton();
 

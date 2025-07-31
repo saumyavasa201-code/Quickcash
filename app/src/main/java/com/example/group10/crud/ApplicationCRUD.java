@@ -2,11 +2,13 @@ package com.example.group10.crud;
 
 import static com.example.group10.config.AppConstants.APPLICATION_ALREADY_EXISTS;
 import static com.example.group10.config.AppConstants.APPLICATION_NOT_FOUND;
+import static com.example.group10.config.AppConstants.JOB_ID;
 
 import androidx.annotation.NonNull;
 
 import com.example.group10.models.Application;
 import com.example.group10.models.ApplicationStatus;
+import com.example.group10.services.ApplicationService;
 import com.example.group10.util.ResultCallback;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
@@ -21,6 +23,8 @@ public class ApplicationCRUD implements IApplicationCRUD {
 
     private final DatabaseReference databaseReference;
 
+    private static ApplicationCRUD instance;
+
     public ApplicationCRUD() {
         FirebaseDatabase database = FirebaseDatabase.getInstance();
         databaseReference = database.getReference("applications");
@@ -28,6 +32,13 @@ public class ApplicationCRUD implements IApplicationCRUD {
 
     protected DatabaseReference getDatabaseReference() {
         return databaseReference;
+    }
+
+    public static ApplicationCRUD getInstance() {
+        if (instance == null) {
+            instance = new ApplicationCRUD();
+        }
+        return instance;
     }
 
     @Override
@@ -125,7 +136,7 @@ public class ApplicationCRUD implements IApplicationCRUD {
     }
 
     public void hasUserApplied(String jobId, String userEmail, ResultCallback<Boolean> callback) {
-        getDatabaseReference().orderByChild("jobId").equalTo(jobId)
+        getDatabaseReference().orderByChild(JOB_ID).equalTo(jobId)
                 .addListenerForSingleValueEvent(new ValueEventListener() {
                     @Override
                     public void onDataChange(@NonNull DataSnapshot snapshot) {
@@ -147,7 +158,7 @@ public class ApplicationCRUD implements IApplicationCRUD {
     }
 
     public void isUserAccepted(String jobId, String userEmail, ResultCallback<Boolean> callback) {
-        getDatabaseReference().orderByChild("jobId").equalTo(jobId)
+        getDatabaseReference().orderByChild(JOB_ID).equalTo(jobId)
                 .addListenerForSingleValueEvent(new ValueEventListener() {
                     @Override
                     public void onDataChange(@NonNull DataSnapshot snapshot) {
@@ -170,7 +181,7 @@ public class ApplicationCRUD implements IApplicationCRUD {
     }
 
     public void getApplicationsByJobId(String jobId, ResultCallback<List<Application>> callback) {
-        getDatabaseReference().orderByChild("jobId").equalTo(jobId)
+        getDatabaseReference().orderByChild(JOB_ID).equalTo(jobId)
                 .addListenerForSingleValueEvent(new ValueEventListener() {
                     @Override
                     public void onDataChange(@NonNull DataSnapshot snapshot) {

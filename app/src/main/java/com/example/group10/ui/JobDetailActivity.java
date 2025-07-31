@@ -3,6 +3,7 @@ package com.example.group10.ui;
 import static com.example.group10.config.AppConstants.APPLICATION_DECLINED;
 import static com.example.group10.config.AppConstants.APPLICATION_PENDING;
 import static com.example.group10.config.AppConstants.APPLY_NOW_BUTTON;
+import static com.example.group10.config.AppConstants.JOB_ID_KEY;
 import static com.example.group10.config.AppConstants.MARK_AS_COMPLETE;
 import static com.example.group10.config.AppConstants.PAID_BUTTON;
 import static com.example.group10.config.AppConstants.PAY_BUTTON;
@@ -47,10 +48,12 @@ public class JobDetailActivity extends AppCompatActivity {
     private Job job;
     private String jobId;
     private String userEmail;
-    private Boolean isEmployee;
-    private Boolean applied = false;
+    private boolean isEmployee;
+    private boolean applied = false;
     private boolean jobLoaded = false;
     private boolean appliedLoaded = false;
+
+    private String errorPrefix = "Error: ";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -66,13 +69,13 @@ public class JobDetailActivity extends AppCompatActivity {
             return insets;
         });
 
-        jobService = new JobService(new JobCRUD());
+        jobService = JobService.getInstance();
 
         userEmail = getIntent().getStringExtra(USER_EMAIL_KEY);
         isEmployee = getIntent().getBooleanExtra("IS_EMPLOYEE", false);
 
         // Get jobId from intent
-        jobId = getIntent().getStringExtra("JOB_ID");
+        jobId = getIntent().getStringExtra(JOB_ID_KEY);
         if (jobId == null || jobId.isEmpty()) {
             showJobNotFound();
             return;
@@ -123,7 +126,7 @@ public class JobDetailActivity extends AppCompatActivity {
 
             @Override
             public void onFailure(String errorMessage) {
-                Toast.makeText(JobDetailActivity.this, "Error: " + errorMessage, Toast.LENGTH_LONG).show();
+                Toast.makeText(JobDetailActivity.this, errorPrefix + errorMessage, Toast.LENGTH_LONG).show();
             }
         });
     }
@@ -191,7 +194,7 @@ public class JobDetailActivity extends AppCompatActivity {
 
                 @Override
                 public void onFailure(String errorMessage) {
-                    Toast.makeText(JobDetailActivity.this, "Error: " + errorMessage, Toast.LENGTH_LONG).show();
+                    Toast.makeText(JobDetailActivity.this, errorPrefix + errorMessage, Toast.LENGTH_LONG).show();
                 }
             });
         } else {
@@ -233,28 +236,28 @@ public class JobDetailActivity extends AppCompatActivity {
 
             @Override
             public void onFailure(String errorMessage) {
-                Toast.makeText(JobDetailActivity.this, "Error: " + errorMessage, Toast.LENGTH_LONG).show();
+                Toast.makeText(JobDetailActivity.this, errorPrefix + errorMessage, Toast.LENGTH_LONG).show();
             }
         });
     }
 
     private void handleApplyButtonClick() {
         Intent intent = new Intent(JobDetailActivity.this, JobApplicationActivity.class);
-        intent.putExtra("JOB_ID", jobId);
+        intent.putExtra(JOB_ID_KEY, jobId);
         intent.putExtra(USER_EMAIL_KEY, userEmail);
         startActivity(intent);
     }
 
     private void handleViewApplicationsButtonClick() {
         Intent intent = new Intent(JobDetailActivity.this, SelectApplicationActivity.class);
-        intent.putExtra("JOB_ID", jobId);
+        intent.putExtra(JOB_ID_KEY, jobId);
         intent.putExtra(USER_EMAIL_KEY, userEmail);
         startActivity(intent);
     }
 
     private void handlePayButtonClick() {
         Intent intent = new Intent(JobDetailActivity.this, PayPalLaunchActivity.class);
-        intent.putExtra("JOB_ID", jobId);
+        intent.putExtra(JOB_ID_KEY, jobId);
         intent.putExtra(USER_EMAIL_KEY, userEmail);
         startActivity(intent);
     }

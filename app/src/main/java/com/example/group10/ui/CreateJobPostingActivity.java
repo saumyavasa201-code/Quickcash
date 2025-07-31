@@ -88,7 +88,7 @@ public class CreateJobPostingActivity extends AppCompatActivity {
         postJobButton = findViewById(R.id.postJobButton);
 
         userEmail = getIntent().getStringExtra(USER_EMAIL_KEY);
-        jobService = new JobService(new JobCRUD());
+        jobService = JobService.getInstance();
 
         requestQueue = Volley.newRequestQueue(this);
         FirebaseMessaging.getInstance().subscribeToTopic("jobs")
@@ -162,14 +162,13 @@ public class CreateJobPostingActivity extends AppCompatActivity {
                     Request.Method.POST,
                     PUSH_NOTIFICATION_ENDPOINT,
                     pushNotificationJSONBody,
-                    response -> {
-                        Log.d("FCM", "Notification sent successfully: " + response.toString());
-                    },
+                    response -> Log.d("FCM", "Notification sent successfully: " + response.toString()),
                     error -> {
-                        Log.e("NotificationError", "Error Response: " + error.toString());
+                        String e = "NotificationError";
+                        Log.e(e, "Error Response: " + error.toString());
                         if (error.networkResponse != null) {
-                            Log.e("NotificationError", "Status Code: " + error.networkResponse.statusCode);
-                            Log.e("NotificationError", "Error Data: " + new String(error.networkResponse.data));
+                            Log.e(e, "Status Code: " + error.networkResponse.statusCode);
+                            Log.e(e, "Error Data: " + new String(error.networkResponse.data));
                         }
                         Toast.makeText(this, "Failed to Send Notification", Toast.LENGTH_SHORT).show();
                         error.printStackTrace();
@@ -308,7 +307,7 @@ public class CreateJobPostingActivity extends AppCompatActivity {
         }
     }
     public void setupPostJobButton() {
-        Button postJobButton = findViewById(R.id.postJobButton);
+        postJobButton = findViewById(R.id.postJobButton);
         postJobButton.setOnClickListener(v -> {
             String errorMessage = validateFields();
             setStatusMessage(errorMessage);

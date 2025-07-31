@@ -6,9 +6,7 @@ import static org.junit.Assert.assertTrue;
 import android.content.Context;
 import android.content.Intent;
 
-import androidx.test.core.app.ActivityScenario;
 import androidx.test.core.app.ApplicationProvider;
-import androidx.test.ext.junit.rules.ActivityScenarioRule;
 import androidx.test.uiautomator.By;
 import androidx.test.uiautomator.UiDevice;
 import androidx.test.uiautomator.UiObject;
@@ -19,7 +17,6 @@ import androidx.test.uiautomator.Until;
 import com.example.group10.ui.PayPalLaunchActivity;
 
 import org.junit.Before;
-import org.junit.Rule;
 import org.junit.Test;
 
 public class PaymentUIAutomatorTest {

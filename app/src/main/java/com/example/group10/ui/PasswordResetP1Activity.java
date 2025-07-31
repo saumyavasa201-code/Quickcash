@@ -45,7 +45,7 @@ public class PasswordResetP1Activity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
-        userService = new UserService(new UserCRUD());
+        userService = UserService.getInstance();
         validator = new CredentialValidator();
         setupNextPageButton();
         setupBackButton();

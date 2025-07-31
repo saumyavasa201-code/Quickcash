@@ -1,6 +1,8 @@
 package com.example.group10.services;
 
+import com.example.group10.crud.ApplicationCRUD;
 import com.example.group10.crud.IJobCRUD;
+import com.example.group10.crud.JobCRUD;
 import com.example.group10.models.Job;
 import com.example.group10.models.JobStatus;
 import com.example.group10.util.ResultCallback;
@@ -12,8 +14,17 @@ import java.util.List;
 public class JobService implements IJobService {
     private final IJobCRUD jobCRUD;
 
+    private static JobService instance;
+
     public JobService(IJobCRUD jobCRUD) {
         this.jobCRUD = jobCRUD;
+    }
+
+    public static JobService getInstance() {
+        if (instance == null) {
+            instance = new JobService(JobCRUD.getInstance());
+        }
+        return instance;
     }
 
     /**

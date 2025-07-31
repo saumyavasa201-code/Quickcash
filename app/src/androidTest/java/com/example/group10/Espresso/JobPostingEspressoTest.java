@@ -86,11 +86,6 @@ public class JobPostingEspressoTest {
         onView(withId(R.id.jobCategorySpinner)).perform(click());
         onData(allOf(is(instanceOf(String.class)), is("Technology"))).perform(click());
         onView(withId(R.id.postJobButton)).perform(click());
-        try {
-            Thread.sleep(1000);
-        } catch (InterruptedException e) {
-            e.printStackTrace();
-        }
         onView(withId(R.id.statusLabel)).check(matches(withText(JOB_POSTING_SUCCESS)));
     }
 }

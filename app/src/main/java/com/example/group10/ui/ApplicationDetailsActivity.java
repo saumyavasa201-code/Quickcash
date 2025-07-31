@@ -55,8 +55,8 @@ public class ApplicationDetailsActivity extends AppCompatActivity {
         coverLetter = getIntent().getStringExtra("coverLetter");
         applicantEmail = getIntent().getStringExtra("applicantEmail");
 
-        applicationService = new ApplicationService(new ApplicationCRUD());
-        jobService = new JobService(new JobCRUD());
+        applicationService = ApplicationService.getInstance();
+        jobService = JobService.getInstance();
 
         setupStatusButtons();
         setupLogoutButton();

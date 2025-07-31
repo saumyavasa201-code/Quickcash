@@ -8,7 +8,6 @@ import android.content.SharedPreferences;
 import android.location.Location;
 import android.location.LocationManager;
 import android.os.Build;
-import android.util.Log;
 
 import android.Manifest;
 import android.content.Context;
@@ -41,22 +40,15 @@ public class AppFirebaseMessagingService extends FirebaseMessagingService {
         return EARTH_RADIUS_KM * c;
     }
 
-    @Override
-    public void onNewToken(@NonNull String token) {
-        super.onNewToken(token);
-        Log.d("FCM Token", "Token: " + token);
-    }
 
     @Override
     public void onMessageReceived(@NonNull RemoteMessage message) {
         super.onMessageReceived(message);
 
-        Log.d("FCM", "Message received: " + message.getData().toString());
 
         final Map<String, String> data = message.getData();
 
         if (data.isEmpty()) {
-            Log.w("FCM", "No data payload found.");
             return;
         }
 
@@ -67,12 +59,12 @@ public class AppFirebaseMessagingService extends FirebaseMessagingService {
 
         if (jobId == null || jobLatStr == null || jobLonStr == null) return;
 
-        double jobLat, jobLon;
+        double jobLat;
+        double jobLon;
         try {
             jobLat = Double.parseDouble(jobLatStr);
             jobLon = Double.parseDouble(jobLonStr);
         } catch (NumberFormatException e) {
-            Log.w("FCM", "Invalid latitude or longitude format.");
             return;
         }
 
@@ -80,10 +72,8 @@ public class AppFirebaseMessagingService extends FirebaseMessagingService {
         String userRole = prefs.getString("user_role", "");
         String userEmail = prefs.getString("user_email", "");
 
-        Log.d("FCM", "User role is: " + userRole);
 
         if (!userRole.equalsIgnoreCase("EMPLOYEE")) {
-            Log.d("FCM", "User is not an employee. Skipping notification.");
             return;
         }
 
@@ -102,22 +92,17 @@ public class AppFirebaseMessagingService extends FirebaseMessagingService {
 
         LocationManager locationManager = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
         if (locationManager == null) {
-            Log.d("FCM", "LocationManager is null.");
             return;
         }
 
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED &&
                 ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
-            Log.d("FCM", "Location permission not granted.");
             return;
         }
 
         Location userLocation = locationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER);
         if (userLocation == null) {
             userLocation = locationManager.getLastKnownLocation(LocationManager.NETWORK_PROVIDER);
-            Log.d("FCM", "User location is null.");
-        } else {
-            Log.d("FCM", "User location: " + userLocation.getLatitude() + ", " + userLocation.getLongitude());
         }
 
         if (userLocation != null) {
@@ -125,12 +110,9 @@ public class AppFirebaseMessagingService extends FirebaseMessagingService {
             double userLon = userLocation.getLongitude();
 
             double distance = distanceInKm(userLat, userLon, jobLat, jobLon);
-            Log.d("FCM", "Distance to job: " + distance + " km");
 
             if (distance <= 30) {
                 showNotification(jobId, userEmail, jobTitle, notificationTitle, notificationText);
-            } else {
-                Log.d("FCM", "Job is farther than 30km. Skipping notification.");
             }
         }
     }

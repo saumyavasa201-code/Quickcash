@@ -55,7 +55,7 @@ public class SignupActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
-        firebaseService=new UserService(new UserCRUD());
+        firebaseService = UserService.getInstance();
         this.loadRoleSpinner();
         this.setupSignupButton();
     }
@@ -142,27 +142,6 @@ public class SignupActivity extends AppCompatActivity {
     protected void setStatusMessage(String message) {
         TextView statusLabel = findViewById(R.id.statusLabel);
         statusLabel.setText(message.trim());
-    }
-
-    /**
-     * Navigates the user to the DashboardActivity upon successful login.
-     * @param role The role of the logged-in user, passed to the dashboard.
-     */
-    private void navigateToDashboard(Role role) {
-        Class<?> dashboardClass;
-        if(role == Role.EMPLOYEE){
-            dashboardClass = EmployeeDashboardActivity.class;
-        }
-        else if(role == Role.EMPLOYER) {
-            dashboardClass = ReviewApplicationsActivity.class;
-        }
-        else{
-            return;
-        }
-        Intent intent = new Intent(SignupActivity.this, dashboardClass);
-        intent.putExtra(USER_EMAIL_KEY, getEmailAddress());
-        startActivity(intent);
-        finish();
     }
 
     /**
@@ -305,7 +284,6 @@ public class SignupActivity extends AppCompatActivity {
                     getSecurityAnswer(),
                     Role.valueOf(getRole().toUpperCase()));
 
-            Role roleObject= Role.valueOf(getRole().toUpperCase());
             firebaseService.createUser(user, new ResultCallback<User>(){
 
                 @Override

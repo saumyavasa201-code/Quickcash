@@ -38,6 +38,8 @@ public class AppConstants {
     public static final String JOB_NOT_FOUND = "Job not found";
     public static final String JOB_ALREADY_EXISTS = "Job with this ID already exists";
     public static final String USER_EMAIL_KEY = "userEmail";
+    public static final String JOB_ID = "jobId";
+    public static final String JOB_ID_KEY = "JOB_ID";
     public static final String JOB_TITLE_EMPTY = "Job title is empty";
     public static final String JOB_DESCRIPTION_EMPTY = "Job description is empty";
     public static final String JOB_LOCATION_EMPTY = "Location is required";
