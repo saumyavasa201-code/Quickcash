@@ -103,14 +103,4 @@ public class JobService implements IJobService {
     public void getHiringJobsByEmployer(String employerEmail, ResultCallback<List<Job>> callback) {
         jobCRUD.getHiringJobsByEmployer(employerEmail, callback);
     }
-
-    /**
-     * Get all jobs posted by the currently logged in employer.
-     * @param employerEmail The email of the currently logged in employer.
-     * @param callback Callback for result.
-     */
-    @Override
-    public void getAllJobsByEmployer(String employerEmail, ResultCallback<List<Job>> callback) {
-        jobCRUD.getAllJobsByEmployer(employerEmail, callback);
-    }
 }

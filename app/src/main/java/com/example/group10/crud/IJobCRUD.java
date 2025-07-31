@@ -62,11 +62,4 @@ public interface IJobCRUD {
      * @param callback Callback for result.
      */
     void getHiringJobsByEmployer(String employerEmail, ResultCallback<List<Job>> callback);
-
-    /**
-     * Get all jobs posted by the currently logged in employer.
-     * @param employerEmail The email of the currently logged in employer.
-     * @param callback Callback for result.
-     */
-    void getAllJobsByEmployer (String employerEmail, ResultCallback<List<Job>> callback);
 }

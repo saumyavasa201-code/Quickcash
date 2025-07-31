@@ -13,10 +13,8 @@ import static com.example.group10.config.AppConstants.PASSWORD_INVALID;
 import static com.example.group10.config.AppConstants.ROLE_NOT_SELECTED;
 import static com.example.group10.config.AppConstants.SECURITY_ANSWER_EMPTY;
 import static com.example.group10.config.AppConstants.SECURITY_QUESTION_EMPTY;
-import static com.example.group10.config.AppConstants.USER_EMAIL_KEY;
 import static com.example.group10.validator.CredentialValidator.credentialsMatch;
 
-import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
@@ -154,13 +152,13 @@ public class SignupActivity extends AppCompatActivity {
             dashboardClass = EmployeeDashboardActivity.class;
         }
         else if(role == Role.EMPLOYER) {
-            dashboardClass = ReviewApplicationsActivity.class;
+            dashboardClass = EmployerDashboardActivity.class;
         }
         else{
             return;
         }
         Intent intent = new Intent(SignupActivity.this, dashboardClass);
-        intent.putExtra(USER_EMAIL_KEY, getEmailAddress());
+        intent.putExtra("USER_ROLE", role.name());
         startActivity(intent);
         finish();
     }
@@ -310,9 +308,7 @@ public class SignupActivity extends AppCompatActivity {
 
                 @Override
                 public void onSuccess(User result) {
-                    Intent myIntent = new Intent(SignupActivity.this, MainActivity.class);
-                    SignupActivity.this.startActivity(myIntent);
-                    finish();
+                    navigateToDashboard(roleObject);
                 }
 
                 @Override

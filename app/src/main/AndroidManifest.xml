@@ -29,10 +29,10 @@
             android:name=".ui.ReviewApplicationsActivity"
             android:exported="false" />
         <activity
-            android:name=".ui.JobApplicationActivity"
+            android:name=".ui.JobDetailsPlaceholder"
             android:exported="false" />
         <activity
-            android:name=".ui.MyApplicationsActivity"
+            android:name=".ui.JobApplicationActivity"
             android:exported="false" />
 
         <meta-data
@@ -48,17 +48,6 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <service
-            android:name=".notifications.AppFirebaseMessagingService"
-            android:exported="false">
-            <intent-filter>
-                <action android:name="com.google.firebase.MESSAGING_EVENT" />
-            </intent-filter>
-        </service>
-        <activity
-            android:name=".ui.PayPalLaunchActivity"
-            android:exported="false">
-        </activity>
         <activity
             android:name=".ui.PasswordResetP3Activity"
             android:exported="false" />
@@ -73,6 +62,9 @@
             android:exported="false" />
         <activity
             android:name=".ui.EmployeeDashboardActivity"
+            android:exported="false"/>
+        <activity
+            android:name=".ui.EmployerDashboardActivity"
             android:exported="false"/>
         <activity
             android:name=".ui.JobDetailActivity"

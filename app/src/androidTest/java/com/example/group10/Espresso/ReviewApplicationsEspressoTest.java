@@ -40,7 +40,7 @@ public class ReviewApplicationsEspressoTest {
 
     @Test
     public void checkIfNoJobSelected() {
-        onView(withId(R.id.viewDetailsButton)).perform(click());
+        onView(withId(R.id.viewApplicationsButton)).perform(click());
         onView(withId(R.id.statusLabelReviewApplications)).check(matches(withText(NO_JOB_SELECTED)));
     }
 
@@ -50,7 +50,7 @@ public class ReviewApplicationsEspressoTest {
         intent.putExtra(USER_EMAIL_KEY, "nojobsposted@dal.ca");
         scenario = ActivityScenario.launch(intent);
         onView(withId(R.id.jobSpinner)).check(matches(not(isEnabled())));
-        onView(withId(R.id.viewDetailsButton)).check(matches(not(isEnabled())));
+        onView(withId(R.id.viewApplicationsButton)).check(matches(not(isEnabled())));
         onView(withId(R.id.statusLabelReviewApplications)).check(matches(withText(NO_JOBS_POSTED)));
     }
 }

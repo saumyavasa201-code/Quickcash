@@ -2,6 +2,7 @@ package com.example.group10.ui;
 
 import static com.example.group10.config.AppConstants.USER_EMAIL_KEY;
 
+import android.content.Intent;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -12,11 +13,13 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.group10.R;
 import com.example.group10.models.Job;
 
+import java.util.List;
+import java.util.ArrayList;
+
 public class JobPostingsAdapter extends RecyclerView.Adapter<JobPostingsAdapter.ViewHolder>{
 
     private Job[] jobPostings;
     private String userEmail;
-    private boolean isEmployee;
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
         private final TextView jobTitleTextView;
@@ -50,10 +53,9 @@ public class JobPostingsAdapter extends RecyclerView.Adapter<JobPostingsAdapter.
      * @param jobPostings List<Job> containing the data to populate views to be used
      * by RecyclerView
      */
-    public JobPostingsAdapter(Job[] jobPostings, String userEmail, boolean isEmployee) {
+    public JobPostingsAdapter(Job[] jobPostings, String userEmail) {
         this.jobPostings = jobPostings != null ? jobPostings : new Job[]{};
         this.userEmail = userEmail;
-        this.isEmployee = isEmployee;
     }
 
     public void updateJobs(Job[] jobs) {
@@ -87,7 +89,6 @@ public class JobPostingsAdapter extends RecyclerView.Adapter<JobPostingsAdapter.
             android.content.Intent intent = new android.content.Intent(context, JobDetailActivity.class);
             intent.putExtra("JOB_ID", job.getId());
             intent.putExtra(USER_EMAIL_KEY, userEmail);
-            intent.putExtra("IS_EMPLOYEE", isEmployee);
             context.startActivity(intent);
         });
     }

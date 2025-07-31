@@ -43,12 +43,12 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
 
     private Job[] filteredJobPostings;
     private JobPostingsAdapter jobPostingsAdapter;
-    private String userEmail;
 
     private String lastSearchQuery = "";
     private String lastSelectedCategory = AppConstants.JOB_CATEGORY_DEFAULT_VALUE;
     private int distanceProgress = 50;
     private TextView statusLabel;
+
     private IJobService jobService = new JobService(new JobCRUD());
 
     public void setJobService(IJobService jobService) {
@@ -67,19 +67,18 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
             return insets;
         });
 
+        String userEmail;
         if (savedInstanceState != null) {
             userEmail = savedInstanceState.getString(USER_EMAIL_KEY);
         } else {
             userEmail = getIntent().getStringExtra(USER_EMAIL_KEY);
         }
 
-        //Only employees can ever reach this page
-        boolean isEmployee = true;
-
         //Prevent from crashing
         jobPostings = new Job[]{};
         filteredJobPostings = jobPostings;
-        jobPostingsAdapter = new JobPostingsAdapter(jobPostings, userEmail, isEmployee);
+        jobPostingsAdapter = new JobPostingsAdapter(jobPostings,userEmail);
+
     }
 
     //So we have time to inject mock services for testing
@@ -95,10 +94,9 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
         setupSearchButton();
         setupDistanceSeekBar();
         loadJobCategorySpinner();
-        setupMyApplications(userEmail);
     }
 
-    void filterJobs(){
+    private void filterJobs(){
         Job[] filteredJobsByCategory = JobFilterUtil.filterByCategory(jobPostings, lastSelectedCategory);
         Job[] filteredJobsByCategoryAndQuery = JobFilterUtil.filterByQuery(filteredJobsByCategory, lastSearchQuery);
         filteredJobPostings = JobFilterUtil.filterByDistance(filteredJobsByCategoryAndQuery, distanceProgress);
@@ -136,7 +134,7 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
     }
 
     public void setupLogoutButton() {
-        TextView loginButton = findViewById(R.id.employee_dashboard_logout);
+        TextView loginButton = findViewById(R.id.dashboard_logout);
         loginButton.setOnClickListener(v -> {
             Intent myIntent = new Intent(EmployeeDashboardActivity.this, MainActivity.class);
             EmployeeDashboardActivity.this.startActivity(myIntent);
@@ -244,13 +242,4 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
         });
     }
 
-    public void setupMyApplications(String userEmail){
-        TextView backButton = findViewById(R.id.applications_button);
-        backButton.setOnClickListener(v -> {
-            Intent myIntent = new Intent(EmployeeDashboardActivity.this, MyApplicationsActivity.class);
-            myIntent.putExtra(USER_EMAIL_KEY, userEmail);
-            EmployeeDashboardActivity.this.startActivity(myIntent);
-            finish();
-        });
-    }
 }

@@ -90,7 +90,7 @@ public class LoginUIAutomatorTest {
         passwordBox.setText("Pass123!");
         UiObject loginButton = device.findObject(new UiSelector().text("Login"));
         loginButton.clickAndWaitForNewWindow();
-        UiObject dashboardLabel = device.findObject(new UiSelector().textContains("Job Search"));
+        UiObject dashboardLabel = device.findObject(new UiSelector().textContains("Employee"));
         assertTrue(dashboardLabel.exists());
     }
 
@@ -111,7 +111,7 @@ public class LoginUIAutomatorTest {
         passwordBox.setText("Pass123!");
         UiObject loginButton = device.findObject(new UiSelector().text("Login"));
         loginButton.clickAndWaitForNewWindow();
-        UiObject dashboardLabel = device.findObject(new UiSelector().textContains("Job Postings"));
+        UiObject dashboardLabel = device.findObject(new UiSelector().textContains("Employer"));
         assertTrue(dashboardLabel.exists());
     }
 

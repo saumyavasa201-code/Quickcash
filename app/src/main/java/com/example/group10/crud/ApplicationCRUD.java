@@ -146,29 +146,6 @@ public class ApplicationCRUD implements IApplicationCRUD {
                 });
     }
 
-    public void isUserAccepted(String jobId, String userEmail, ResultCallback<Boolean> callback) {
-        getDatabaseReference().orderByChild("jobId").equalTo(jobId)
-                .addListenerForSingleValueEvent(new ValueEventListener() {
-                    @Override
-                    public void onDataChange(@NonNull DataSnapshot snapshot) {
-                        for (DataSnapshot applicationSnapshot : snapshot.getChildren()) {
-                            Application application = applicationSnapshot.getValue(Application.class);
-                            if (application != null && userEmail.equals(application.getApplicantEmail())
-                                    && application.getStatus() == ApplicationStatus.ACCEPTED) {
-                                callback.onSuccess(true);
-                                return;
-                            }
-                        }
-                        callback.onSuccess(false);
-                    }
-
-                    @Override
-                    public void onCancelled(@NonNull DatabaseError error) {
-                        callback.onFailure(error.getMessage());
-                    }
-                });
-    }
-
     public void getApplicationsByJobId(String jobId, ResultCallback<List<Application>> callback) {
         getDatabaseReference().orderByChild("jobId").equalTo(jobId)
                 .addListenerForSingleValueEvent(new ValueEventListener() {
@@ -181,32 +158,6 @@ public class ApplicationCRUD implements IApplicationCRUD {
                             if (app != null &&
                                     jobId.equals(app.getJobId()) &&
                                     app.getStatus() == ApplicationStatus.APPLIED) {
-
-                                applications.add(app);
-                            }
-                        }
-
-                        callback.onSuccess(applications);
-                    }
-
-                    @Override
-                    public void onCancelled(@NonNull DatabaseError error) {
-                        callback.onFailure(error.getMessage());
-                    }
-                });
-    }
-
-    public void getApplicationsByEmail(String email, ResultCallback<List<Application>> callback) {
-        getDatabaseReference().orderByChild("applicantEmail").equalTo(email)
-                .addListenerForSingleValueEvent(new ValueEventListener() {
-                    @Override
-                    public void onDataChange(@NonNull DataSnapshot snapshot) {
-                        List<Application> applications = new ArrayList<>();
-
-                        for (DataSnapshot snap : snapshot.getChildren()) {
-                            Application app = snap.getValue(Application.class);
-                            if (app != null &&
-                                    email.equals(app.getApplicantEmail())) {
 
                                 applications.add(app);
                             }

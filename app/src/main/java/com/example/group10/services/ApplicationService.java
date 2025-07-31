@@ -63,30 +63,11 @@ public class ApplicationService {
     }
 
     /**
-     * Check if a user has been accepted for a specific job.
-     * @param jobId The job id
-     * @param userEmail The user's email
-     * @param callback Callback returning true if the user is accepted
-     */
-    public void isUserAccepted(String jobId, String userEmail, ResultCallback<Boolean> callback) {
-        applicationCRUD.isUserAccepted(jobId, userEmail, callback);
-    }
-
-    /**
      * Get all applications submitted for a specific job.
      * @param jobId The job id
      * @param callback Callback returning a list of applications
      */
     public void getApplicationsByJobId(String jobId, ResultCallback<List<Application>> callback) {
         applicationCRUD.getApplicationsByJobId(jobId, callback);
-    }
-
-    /**
-     * Get all applications submitted for a specific job.
-     * @param email The job id
-     * @param callback Callback returning a list of applications
-     */
-    public void getApplicationsByEmail(String email, ResultCallback<List<Application>> callback) {
-        applicationCRUD.getApplicationsByEmail(email, callback);
     }
 }

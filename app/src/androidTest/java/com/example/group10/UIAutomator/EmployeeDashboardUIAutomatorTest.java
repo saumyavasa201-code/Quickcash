@@ -1,7 +1,6 @@
 package com.example.group10.UIAutomator;
 
 import static androidx.test.platform.app.InstrumentationRegistry.getInstrumentation;
-import static com.example.group10.config.AppConstants.USER_EMAIL_KEY;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
@@ -62,7 +61,6 @@ public class EmployeeDashboardUIAutomatorTest {
         Intent intent = new Intent(context, EmployeeDashboardActivity.class);
         intent.putExtra("USER_ROLE", Role.EMPLOYEE.name());
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        intent.putExtra(USER_EMAIL_KEY, "testemployeeSaumya@gmail.com");
         ActivityScenario.launch(intent);
 
         device.wait(Until.hasObject(By.pkg(launcherPackage).depth(0)), LAUNCH_TIMEOUT);
@@ -71,11 +69,11 @@ public class EmployeeDashboardUIAutomatorTest {
     @Test
     public void checkIfLandingPageIsDisplayed() throws UiObjectNotFoundException {
         UiObject dashboardLabel = device.findObject(
-                new UiSelector().resourceId("com.example.group10:id/job_search_title"));
+                new UiSelector().resourceId("com.example.group10:id/dashboard_role"));
 
         boolean exists = dashboardLabel.waitForExists(TIMEOUT);
         assertTrue("Dashboard label did not appear in time", exists);
-        assertEquals("Job Search", dashboardLabel.getText());
+        assertEquals("Employee", dashboardLabel.getText());
     }
 
     @Test
@@ -194,19 +192,10 @@ public class EmployeeDashboardUIAutomatorTest {
 
     @Test
     public void checkIfMovedFromEmployeeDashboardToJobDetailsPage() throws UiObjectNotFoundException {
-        UiObject jobPosting = device.findObject(new UiSelector().text("Cybersecurity Analyst"));
+        UiObject jobPosting = device.findObject(new UiSelector().text("Software Engineer"));
         jobPosting.clickAndWaitForNewWindow();
 
         UiObject title = device.findObject(new UiSelector().text("Job Details"));
-        assertTrue(title.exists());
-    }
-
-    @Test
-    public void checkIfMovedFromEmployeeDashboardToMyApplications() throws UiObjectNotFoundException {
-        UiObject applicationsButton = device.findObject(new UiSelector().text("Applications"));
-        applicationsButton.clickAndWaitForNewWindow();
-
-        UiObject title = device.findObject(new UiSelector().text("My Applications"));
         assertTrue(title.exists());
     }
 }

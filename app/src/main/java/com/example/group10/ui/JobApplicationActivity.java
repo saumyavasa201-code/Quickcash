@@ -37,10 +37,9 @@ public class JobApplicationActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_job_application);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_job_application);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.job_application_root), (v, insets) -> {
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
@@ -52,7 +51,6 @@ public class JobApplicationActivity extends AppCompatActivity {
         userEmail = getIntent().getStringExtra(USER_EMAIL_KEY);
 
         this.setupSubmitButton();
-        this.setupLogoutButton();
         this.setUpBackButton();
     }
 
@@ -132,17 +130,9 @@ public class JobApplicationActivity extends AppCompatActivity {
         finish();
     }
 
-    private void setupLogoutButton() {
-        TextView loginButton = findViewById(R.id.application_form_logout);
-        loginButton.setOnClickListener(v -> {
-            Intent myIntent = new Intent(JobApplicationActivity.this, MainActivity.class);
-            JobApplicationActivity.this.startActivity(myIntent);
-            finish();
-        });
-    }
+    public void setUpBackButton() {
 
-    private void setUpBackButton() {
-        Button backButton = findViewById(R.id.backButtonApplicationForm);
+        Button backButton = findViewById(R.id.backButton);
         backButton.setOnClickListener(v -> navigateToEmployeeDashboard());
     }
 }

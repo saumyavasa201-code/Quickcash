@@ -51,7 +51,7 @@ public class SelectApplicationActivity extends AppCompatActivity {
         });
 
         userEmail = getIntent().getStringExtra(USER_EMAIL_KEY);
-        selectedJobId = getIntent().getStringExtra("JOB_ID");
+        selectedJobId = getIntent().getStringExtra("selectedJobId");
         reviewApplicationButton = findViewById(R.id.reviewApplicationDetailsButton);
         applicationSpinner = findViewById(R.id.applicationSpinner);
 
@@ -65,7 +65,7 @@ public class SelectApplicationActivity extends AppCompatActivity {
     }
 
     public void setupLogoutButton() {
-        TextView loginButton = findViewById(R.id.select_application_logout);
+        TextView loginButton = findViewById(R.id.dashboard_logout_4);
         loginButton.setOnClickListener(v -> {
             Intent myIntent = new Intent(SelectApplicationActivity.this, MainActivity.class);
             SelectApplicationActivity.this.startActivity(myIntent);
@@ -144,7 +144,6 @@ public class SelectApplicationActivity extends AppCompatActivity {
         intent.putExtra("applicationId", application.getApplicationId());
         intent.putExtra("subjectLine", application.getSubjectLine());
         intent.putExtra("coverLetter", application.getMessage());
-        intent.putExtra("applicantEmail", application.getApplicantEmail());
         startActivity(intent);
         finish();
     }
