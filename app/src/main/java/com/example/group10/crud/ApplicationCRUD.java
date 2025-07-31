@@ -8,6 +8,7 @@ import androidx.annotation.NonNull;
 
 import com.example.group10.models.Application;
 import com.example.group10.models.ApplicationStatus;
+import com.example.group10.services.ApplicationService;
 import com.example.group10.util.ResultCallback;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
@@ -22,6 +23,8 @@ public class ApplicationCRUD implements IApplicationCRUD {
 
     private final DatabaseReference databaseReference;
 
+    private static ApplicationCRUD instance;
+
     public ApplicationCRUD() {
         FirebaseDatabase database = FirebaseDatabase.getInstance();
         databaseReference = database.getReference("applications");
@@ -29,6 +32,13 @@ public class ApplicationCRUD implements IApplicationCRUD {
 
     protected DatabaseReference getDatabaseReference() {
         return databaseReference;
+    }
+
+    public static ApplicationCRUD getInstance() {
+        if (instance == null) {
+            instance = new ApplicationCRUD();
+        }
+        return instance;
     }
 
     @Override

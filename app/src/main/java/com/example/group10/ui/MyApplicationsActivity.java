@@ -58,8 +58,8 @@ public class MyApplicationsActivity extends AppCompatActivity {
         reviewApplicationButton = findViewById(R.id.reviewApplicationDetailsButton);
         applicationSpinner = findViewById(R.id.applicationSpinner);
 
-        applicationService = new ApplicationService(new ApplicationCRUD());
-        jobService = new JobService(new JobCRUD());
+        applicationService = ApplicationService.getInstance();
+        jobService = JobService.getInstance();
         if(userEmail != null){
             loadApplicationsForEmployee(userEmail);
         }
@@ -108,7 +108,7 @@ public class MyApplicationsActivity extends AppCompatActivity {
                 List<String> displayItems = new ArrayList<>();
                 displayItems.add("Select an application...");
                 for (Application app : applications) {
-                    new JobService(new JobCRUD()).getJob(app.getJobId(), new ResultCallback<Job>() {
+                    JobService.getInstance().getJob(app.getJobId(), new ResultCallback<Job>() {
                         @Override
                         public void onSuccess(Job result) {
                             displayItems.add(result.getTitle() + " - " + result.getStatus());

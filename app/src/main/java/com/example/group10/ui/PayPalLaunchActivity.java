@@ -78,7 +78,7 @@ public class PayPalLaunchActivity extends AppCompatActivity implements PaymentRe
         jobDetailsIntent.putExtra(USER_EMAIL_KEY, userEmail);
         jobDetailsIntent.putExtra("JOB_ID", jobId);
         
-        jobService = new JobService(new JobCRUD());
+        jobService = JobService.getInstance();
         paymentResultHandler = new PaymentResultHandler(jobService, this);
 
         init();

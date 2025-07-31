@@ -46,7 +46,7 @@ public class JobApplicationActivity extends AppCompatActivity {
             return insets;
         });
 
-        applicationService = new ApplicationService(new ApplicationCRUD());
+        applicationService = ApplicationService.getInstance();
 
         jobId = getIntent().getStringExtra("JOB_ID");
         userEmail = getIntent().getStringExtra(USER_EMAIL_KEY);

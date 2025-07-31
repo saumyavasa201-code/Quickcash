@@ -15,9 +15,18 @@ public class UserCRUD implements IUserCRUD {
 
     private final DatabaseReference databaseReference;
 
+    private static UserCRUD instance;
+
     public UserCRUD() {
         FirebaseDatabase database = FirebaseDatabase.getInstance();
         databaseReference = database.getReference("users");
+    }
+
+    public static UserCRUD getInstance() {
+        if (instance == null) {
+            instance = new UserCRUD();
+        }
+        return instance;
     }
 
     @Override

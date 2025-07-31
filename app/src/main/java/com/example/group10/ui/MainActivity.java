@@ -53,7 +53,7 @@ public class MainActivity extends AppCompatActivity {
             return insets;
         });
 
-        IUserService userService = new UserService(new UserCRUD());
+        IUserService userService = UserService.getInstance();
         authenticator = new LoginAuthenticator(userService);
         validator = new CredentialValidator();
 

@@ -88,7 +88,7 @@ public class CreateJobPostingActivity extends AppCompatActivity {
         postJobButton = findViewById(R.id.postJobButton);
 
         userEmail = getIntent().getStringExtra(USER_EMAIL_KEY);
-        jobService = new JobService(new JobCRUD());
+        jobService = JobService.getInstance();
 
         requestQueue = Volley.newRequestQueue(this);
         FirebaseMessaging.getInstance().subscribeToTopic("jobs")

@@ -49,7 +49,7 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
     private String lastSelectedCategory = AppConstants.JOB_CATEGORY_DEFAULT_VALUE;
     private int distanceProgress = 50;
     private TextView statusLabel;
-    private IJobService jobService = new JobService(new JobCRUD());
+    private IJobService jobService = JobService.getInstance();
 
     public void setJobService(IJobService jobService) {
         this.jobService = jobService;

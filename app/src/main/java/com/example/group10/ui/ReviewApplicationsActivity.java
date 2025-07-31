@@ -51,7 +51,7 @@ public class ReviewApplicationsActivity extends AppCompatActivity {
         viewDetailsButton = findViewById(R.id.viewDetailsButton);
         jobSpinner = findViewById(R.id.jobSpinner);
 
-        jobService = new JobService(new JobCRUD());
+        jobService = JobService.getInstance();
 
         loadJobsIntoSpinner();
         setupNextPageButton();

@@ -46,7 +46,7 @@ public class PasswordResetP2Activity extends AppCompatActivity implements View.O
         });
         emailAddress = getIntent().getStringExtra("emailAddress");
 
-        userService = new UserService(new UserCRUD());
+        userService = UserService.getInstance();
         validator = new CredentialValidator();
         setupNextPageButton();
         setupBackButton();

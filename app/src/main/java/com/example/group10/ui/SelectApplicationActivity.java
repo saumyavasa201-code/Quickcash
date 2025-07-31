@@ -55,7 +55,7 @@ public class SelectApplicationActivity extends AppCompatActivity {
         reviewApplicationButton = findViewById(R.id.reviewApplicationDetailsButton);
         applicationSpinner = findViewById(R.id.applicationSpinner);
 
-        applicationService = new ApplicationService(new ApplicationCRUD());
+        applicationService = ApplicationService.getInstance();
         if(selectedJobId != null){
             loadApplicationsForJob(selectedJobId);
         }

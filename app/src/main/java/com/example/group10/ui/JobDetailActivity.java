@@ -69,7 +69,7 @@ public class JobDetailActivity extends AppCompatActivity {
             return insets;
         });
 
-        jobService = new JobService(new JobCRUD());
+        jobService = JobService.getInstance();
 
         userEmail = getIntent().getStringExtra(USER_EMAIL_KEY);
         isEmployee = getIntent().getBooleanExtra("IS_EMPLOYEE", false);

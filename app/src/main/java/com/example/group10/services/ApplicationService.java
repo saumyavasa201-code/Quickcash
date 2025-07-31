@@ -1,5 +1,6 @@
 package com.example.group10.services;
 
+import com.example.group10.crud.ApplicationCRUD;
 import com.example.group10.crud.IApplicationCRUD;
 import com.example.group10.models.Application;
 import com.example.group10.util.ResultCallback;
@@ -12,8 +13,17 @@ import java.util.List;
 public class ApplicationService {
     private final IApplicationCRUD applicationCRUD;
 
+    private static ApplicationService instance;
+
     public ApplicationService(IApplicationCRUD applicationCRUD) {
         this.applicationCRUD = applicationCRUD;
+    }
+
+    public static ApplicationService getInstance() {
+        if (instance == null) {
+            instance = new ApplicationService(ApplicationCRUD.getInstance());
+        }
+        return instance;
     }
 
     /**

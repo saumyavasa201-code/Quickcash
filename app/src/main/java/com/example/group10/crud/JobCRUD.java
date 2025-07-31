@@ -15,9 +15,18 @@ import java.util.List;
 public class JobCRUD implements IJobCRUD {
     private final DatabaseReference databaseReference;
 
+    private static JobCRUD instance;
+
     public JobCRUD() {
         FirebaseDatabase database = FirebaseDatabase.getInstance();
         databaseReference = database.getReference("jobs");
+    }
+
+    public static JobCRUD getInstance() {
+        if (instance == null) {
+            instance = new JobCRUD();
+        }
+        return instance;
     }
 
     @Override

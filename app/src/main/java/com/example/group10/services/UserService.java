@@ -2,7 +2,9 @@ package com.example.group10.services;
 
 import static com.example.group10.config.AppConstants.ANSWER_INCORRECT;
 
+import com.example.group10.crud.ApplicationCRUD;
 import com.example.group10.crud.IUserCRUD;
+import com.example.group10.crud.UserCRUD;
 import com.example.group10.models.User;
 import com.example.group10.util.PasswordUtility;
 import com.example.group10.util.ResultCallback;
@@ -12,6 +14,8 @@ public class UserService implements IUserService {
 
     private final IUserCRUD userCRUD;
 
+    private static UserService instance;
+
     /**
      * Constructs a new UserService.
      *
@@ -19,6 +23,13 @@ public class UserService implements IUserService {
      */
     public UserService(IUserCRUD userCRUD) {
         this.userCRUD = userCRUD;
+    }
+
+    public static UserService getInstance() {
+        if (instance == null) {
+            instance = new UserService(UserCRUD.getInstance());
+        }
+        return instance;
     }
 
     /**
