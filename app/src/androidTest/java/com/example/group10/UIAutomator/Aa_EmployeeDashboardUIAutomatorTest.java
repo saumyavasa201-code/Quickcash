@@ -36,7 +36,7 @@ import org.junit.FixMethodOrder;
 import java.util.regex.Pattern;
 
 @FixMethodOrder(MethodSorters.NAME_ASCENDING)
-public class EmployeeDashboardUIAutomatorTest {
+public class Aa_EmployeeDashboardUIAutomatorTest {
     private static final int LAUNCH_TIMEOUT = 5000;
     private static final int TIMEOUT = 5000;
     final String launcherPackage = "com.example.group10";
