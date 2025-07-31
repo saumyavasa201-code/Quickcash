@@ -1,5 +1,6 @@
 package com.example.group10.ui;
 
+import static com.example.group10.config.AppConstants.JOB_ID_KEY;
 import static com.example.group10.config.AppConstants.NO_APPLICATION_POSTED;
 import static com.example.group10.config.AppConstants.NO_APPLICATION_SELECTED;
 import static com.example.group10.config.AppConstants.USER_EMAIL_KEY;
@@ -51,7 +52,7 @@ public class SelectApplicationActivity extends AppCompatActivity {
         });
 
         userEmail = getIntent().getStringExtra(USER_EMAIL_KEY);
-        selectedJobId = getIntent().getStringExtra("JOB_ID");
+        selectedJobId = getIntent().getStringExtra(JOB_ID_KEY);
         reviewApplicationButton = findViewById(R.id.reviewApplicationDetailsButton);
         applicationSpinner = findViewById(R.id.applicationSpinner);
 

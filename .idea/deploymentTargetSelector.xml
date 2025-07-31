@@ -13,19 +13,19 @@
         </DropdownSelection>
         <DialogSelection />
       </SelectionState>
-      <SelectionState runConfigName="JobDetailEspressoTest">
+      <SelectionState runConfigName="ApplicationDetailsUIAutomatorTest">
         <option name="selectionMode" value="DROPDOWN" />
       </SelectionState>
-      <SelectionState runConfigName="jobDetailsDisplayed_whenJobExists()">
+      <SelectionState runConfigName="checkIfMovedFromApplicationDetailsToReviewApplicationsOnAccept()">
         <option name="selectionMode" value="DROPDOWN" />
       </SelectionState>
-      <SelectionState runConfigName="markAsCompleteDisplayed_whenUserAccepted()">
+      <SelectionState runConfigName="ApplicationDetailsEspressoTest">
         <option name="selectionMode" value="DROPDOWN" />
       </SelectionState>
-      <SelectionState runConfigName="JobApplicationEspressoTest">
+      <SelectionState runConfigName="SelectApplicationEspressoTest">
         <option name="selectionMode" value="DROPDOWN" />
       </SelectionState>
-      <SelectionState runConfigName="checkIfSubjectIsEmpty()">
+      <SelectionState runConfigName="SelectApplicationUIAutomatorTest">
         <option name="selectionMode" value="DROPDOWN" />
       </SelectionState>
     </selectionStates>

@@ -57,7 +57,7 @@ public class ApplicationDetailsUIAutomatorTest {
     public void checkIfMovedFromApplicationDetailsToReviewApplicationsOnAccept() throws UiObjectNotFoundException {
         UiObject acceptApplicationButton = device.findObject(new UiSelector().text("Accept"));
         acceptApplicationButton.clickAndWaitForNewWindow();
-        UiObject newPageLabel = device.findObject(new UiSelector().textContains("Select a job to view applications"));
+        UiObject newPageLabel = device.findObject(new UiSelector().textContains("Select a job to view details"));
         assertTrue(newPageLabel.exists());
     }
 
@@ -65,7 +65,7 @@ public class ApplicationDetailsUIAutomatorTest {
     public void checkIfMovedFromApplicationDetailsToReviewApplicationsOnDecline() throws UiObjectNotFoundException {
         UiObject declineApplicationButton = device.findObject(new UiSelector().text("Decline"));
         declineApplicationButton.clickAndWaitForNewWindow();
-        UiObject newPageLabel = device.findObject(new UiSelector().textContains("Select a job to view applications"));
+        UiObject newPageLabel = device.findObject(new UiSelector().textContains("Select a job to view details"));
         assertTrue(newPageLabel.exists());
     }
 }
