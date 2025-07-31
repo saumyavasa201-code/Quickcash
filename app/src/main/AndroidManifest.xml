@@ -31,6 +31,9 @@
         <activity
             android:name=".ui.JobApplicationActivity"
             android:exported="false" />
+        <activity
+            android:name=".ui.MyApplicationsActivity"
+            android:exported="false" />
 
         <meta-data
             android:name="com.google.android.geo.API_KEY"
@@ -44,6 +47,17 @@
 
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+        </activity>
+        <service
+            android:name=".notifications.AppFirebaseMessagingService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+        <activity
+            android:name=".ui.PayPalLaunchActivity"
+            android:exported="false">
         </activity>
         <activity
             android:name=".ui.PasswordResetP3Activity"

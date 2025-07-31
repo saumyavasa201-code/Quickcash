@@ -198,4 +198,13 @@ public class EmployeeDashboardUIAutomatorTest {
         UiObject title = device.findObject(new UiSelector().text("Job Details"));
         assertTrue(title.exists());
     }
+
+    @Test
+    public void checkIfMovedFromEmployeeDashboardToMyApplications() throws UiObjectNotFoundException {
+        UiObject applicationsButton = device.findObject(new UiSelector().text("Applications"));
+        applicationsButton.clickAndWaitForNewWindow();
+
+        UiObject title = device.findObject(new UiSelector().text("My Applications"));
+        assertTrue(title.exists());
+    }
 }
