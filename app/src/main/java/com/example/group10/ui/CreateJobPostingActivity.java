@@ -303,7 +303,23 @@ public class CreateJobPostingActivity extends AppCompatActivity {
             });
         }
         else{
-            callback.onFailure("Error converting location");
+            ExecutorService executor = Executors.newSingleThreadExecutor();
+            executor.execute(() -> {
+                try {
+                    List<Address> addresses = geocoder.getFromLocationName(location, 1);
+                    if (addresses != null && !addresses.isEmpty()) {
+                        Address address = addresses.get(0);
+                        Double[] coordinate = new Double[2];
+                        coordinate[0] = address.getLatitude();
+                        coordinate[1] = address.getLongitude();
+                        runOnUiThread(() -> callback.onSuccess(coordinate));
+                    } else {
+                        runOnUiThread(() -> callback.onFailure("Location is not found"));
+                    }
+                } catch (IOException e) {
+                    runOnUiThread(() -> callback.onFailure("Error converting" + e.getMessage()));
+                }
+            });
         }
     }
     public void setupPostJobButton() {
